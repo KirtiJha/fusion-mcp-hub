@@ -1,0 +1,204 @@
+'use client';
+
+import { motion } from 'framer-motion';
+import { 
+  Github, 
+  ExternalLink, 
+  Mail, 
+  Globe, 
+  Code, 
+  Database, 
+  Bot,
+  Heart,
+  ArrowUp
+} from 'lucide-react';
+
+export function Footer() {
+  const scrollToTop = () => {
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  };
+
+  const footerLinks = {
+    product: [
+      { name: 'MCP Servers', href: '#servers' },
+      { name: 'Documentation', href: '#docs' },
+      { name: 'API Reference', href: '#api' },
+      { name: 'Getting Started', href: '#start' }
+    ],
+    resources: [
+      { name: 'GitHub', href: '#github', icon: Github },
+      { name: 'Examples', href: '#examples', icon: Code },
+      { name: 'Blog', href: '#blog', icon: Globe },
+      { name: 'Support', href: '#support', icon: Mail }
+    ],
+    technologies: [
+      { name: 'Salesforce', href: '#salesforce' },
+      { name: 'Carbon Design', href: '#carbon' },
+      { name: 'Vector Database', href: '#vector' },
+      { name: 'Claude AI', href: '#claude' }
+    ]
+  };
+
+  return (
+    <footer className="relative overflow-hidden">
+      {/* Background gradient */}
+      <div className="absolute inset-0 bg-gradient-to-t from-slate-900/60 to-slate-800/20 backdrop-blur-xl" />
+      
+      <div className="relative">
+        {/* Main footer content */}
+        <div className="max-w-6xl mx-auto px-4 py-8">
+          <div className="grid grid-cols-1 lg:grid-cols-4 gap-6 mb-6">
+            {/* Brand section */}
+            <div className="lg:col-span-1">
+              <motion.div
+                initial={{ opacity: 0, y: 20 }}
+                whileInView={{ opacity: 1, y: 0 }}
+                transition={{ duration: 0.6 }}
+                viewport={{ once: true }}
+                className="space-y-4"
+              >
+                <div className="flex items-center space-x-2">
+                  <div className="w-8 h-8 rounded-lg bg-gradient-to-br from-blue-500 to-purple-600 flex items-center justify-center">
+                    <Bot className="w-4 h-4 text-white" />
+                  </div>
+                  <div>
+                    <h3 className="text-lg font-bold text-white">ISC Code-Connect</h3>
+                    <p className="text-xs text-gray-400">MCP Hub</p>
+                  </div>
+                </div>
+                <p className="text-sm text-gray-400 leading-relaxed">
+                  AI-powered tools for Salesforce development.
+                </p>
+                <div className="flex space-x-3">
+                  {[
+                    { icon: Code, color: 'text-blue-400' },
+                    { icon: Database, color: 'text-green-400' },
+                    { icon: Bot, color: 'text-purple-400' }
+                  ].map((item, index) => (
+                    <motion.div
+                      key={index}
+                      whileHover={{ scale: 1.1, rotate: 5 }}
+                      className={`w-8 h-8 rounded-lg bg-gradient-to-br from-slate-700/40 to-slate-800/40 backdrop-blur-sm shadow-lg flex items-center justify-center cursor-pointer ${item.color}`}
+                    >
+                      <item.icon className="w-4 h-4" />
+                    </motion.div>
+                  ))}
+                </div>
+              </motion.div>
+            </div>
+
+            {/* Links sections */}
+            <div className="lg:col-span-3 grid grid-cols-1 md:grid-cols-3 gap-6">
+              {/* Product links */}
+              <motion.div
+                initial={{ opacity: 0, y: 20 }}
+                whileInView={{ opacity: 1, y: 0 }}
+                transition={{ duration: 0.6, delay: 0.1 }}
+                viewport={{ once: true }}
+              >
+                <h4 className="text-sm font-semibold text-white mb-4">Product</h4>
+                <ul className="space-y-2">
+                  {footerLinks.product.map((link, index) => (
+                    <li key={index}>
+                      <a 
+                        href={link.href} 
+                        className="text-sm text-gray-400 hover:text-white transition-colors duration-200 flex items-center group"
+                      >
+                        {link.name}
+                        <ExternalLink className="w-3 h-3 ml-1 opacity-0 group-hover:opacity-100 transition-opacity" />
+                      </a>
+                    </li>
+                  ))}
+                </ul>
+              </motion.div>
+
+              {/* Resources links */}
+              <motion.div
+                initial={{ opacity: 0, y: 20 }}
+                whileInView={{ opacity: 1, y: 0 }}
+                transition={{ duration: 0.6, delay: 0.2 }}
+                viewport={{ once: true }}
+              >
+                <h4 className="text-sm font-semibold text-white mb-4">Resources</h4>
+                <ul className="space-y-2">
+                  {footerLinks.resources.map((link, index) => (
+                    <li key={index}>
+                      <a 
+                        href={link.href} 
+                        className="text-sm text-gray-400 hover:text-white transition-colors duration-200 flex items-center group"
+                      >
+                        {link.icon && <link.icon className="w-3 h-3 mr-2" />}
+                        {link.name}
+                      </a>
+                    </li>
+                  ))}
+                </ul>
+              </motion.div>
+
+              {/* Technologies links */}
+              <motion.div
+                initial={{ opacity: 0, y: 20 }}
+                whileInView={{ opacity: 1, y: 0 }}
+                transition={{ duration: 0.6, delay: 0.3 }}
+                viewport={{ once: true }}
+              >
+                <h4 className="text-sm font-semibold text-white mb-4">Technologies</h4>
+                <ul className="space-y-2">
+                  {footerLinks.technologies.map((link, index) => (
+                    <li key={index}>
+                      <a 
+                        href={link.href} 
+                        className="text-sm text-gray-400 hover:text-white transition-colors duration-200 flex items-center group"
+                      >
+                        {link.name}
+                        <ExternalLink className="w-3 h-3 ml-1 opacity-0 group-hover:opacity-100 transition-opacity" />
+                      </a>
+                    </li>
+                  ))}
+                </ul>
+              </motion.div>
+            </div>
+          </div>
+
+          {/* Separator */}
+          <div className="border-t border-slate-700/30 pt-4">
+            <div className="flex flex-col md:flex-row justify-between items-center space-y-3 md:space-y-0">
+              {/* Copyright */}
+              <motion.div
+                initial={{ opacity: 0 }}
+                whileInView={{ opacity: 1 }}
+                transition={{ duration: 0.6, delay: 0.4 }}
+                viewport={{ once: true }}
+                className="flex items-center space-x-2 text-sm text-gray-500"
+              >
+                <span>© 2025 IBM Sales Cloud.</span>
+                <span className="flex items-center">
+                  Built with <Heart className="w-3 h-3 mx-1 text-red-400" /> for Salesforce developers.
+                </span>
+              </motion.div>
+
+              {/* Scroll to top button */}
+              <motion.button
+                initial={{ opacity: 0 }}
+                whileInView={{ opacity: 1 }}
+                transition={{ duration: 0.6, delay: 0.5 }}
+                viewport={{ once: true }}
+                whileHover={{ scale: 1.05 }}
+                whileTap={{ scale: 0.95 }}
+                onClick={scrollToTop}
+                className="bg-gradient-to-r from-slate-800/60 to-slate-700/60 hover:from-slate-700/80 hover:to-slate-600/80 backdrop-blur-sm shadow-lg rounded-lg px-3 py-2 text-gray-400 hover:text-white transition-all duration-200 flex items-center space-x-2"
+              >
+                <ArrowUp className="w-4 h-4" />
+                <span className="text-sm">Back to top</span>
+              </motion.button>
+            </div>
+          </div>
+        </div>
+
+        {/* Decorative elements */}
+        <div className="absolute top-0 left-1/4 w-px h-full bg-gradient-to-b from-transparent via-white/10 to-transparent opacity-50" />
+        <div className="absolute top-0 right-1/4 w-px h-full bg-gradient-to-b from-transparent via-white/10 to-transparent opacity-50" />
+      </div>
+    </footer>
+  );
+}
