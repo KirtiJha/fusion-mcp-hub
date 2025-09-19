@@ -1,29 +1,51 @@
 @import "tailwindcss";
 
-:root {
-  --background: #0f172a;
-  --foreground: #f1f5f9;
+@theme {
+  --color-background: #0f172a;
+  --color-foreground: #f1f5f9;
+  --color-card: #0f172a;
+  --color-card-foreground: #f1f5f9;
+  --color-popover: #0f172a;
+  --color-popover-foreground: #f1f5f9;
+  --color-primary: #f1f5f9;
+  --color-primary-foreground: #0f172a;
+  --color-secondary: #1e293b;
+  --color-secondary-foreground: #f1f5f9;
+  --color-muted: #1e293b;
+  --color-muted-foreground: #94a3b8;
+  --color-accent: #1e293b;
+  --color-accent-foreground: #f1f5f9;
+  --color-destructive: #dc2626;
+  --color-destructive-foreground: #f1f5f9;
+  --color-border: #1e293b;
+  --color-input: #1e293b;
+  --color-ring: #cbd5e1;
+  --color-chart-1: #3b82f6;
+  --color-chart-2: #10b981;
+  --color-chart-3: #f59e0b;
+  --color-chart-4: #8b5cf6;
+  --color-chart-5: #ef4444;
+  --radius: 0.5rem;
 }
 
 * {
-  border-color: hsl(var(--border));
-}
-
-html {
-  scroll-behavior: smooth;
+  border-color: var(--color-border);
 }
 
 body {
-  background: #0f172a;
-  color: #f1f5f9;
+  background-color: var(--color-background);
+  color: var(--color-foreground);
   font-feature-settings: "rlig" 1, "calt" 1;
   background-image: radial-gradient(
       at 40% 20%,
-      rgba(120, 119, 198, 0.3) 0px,
+      rgba(120, 119, 198, 0.1) 0px,
       transparent 50%
     ),
-    radial-gradient(at 80% 0%, rgba(255, 0, 128, 0.15) 0px, transparent 50%),
-    radial-gradient(at 0% 50%, rgba(255, 214, 0, 0.1) 0px, transparent 50%);
+    radial-gradient(at 80% 0%, rgba(255, 0, 128, 0.05) 0px, transparent 50%),
+    radial-gradient(at 0% 50%, rgba(255, 214, 0, 0.05) 0px, transparent 50%);
+}
+html {
+  scroll-behavior: smooth;
 }
 
 h1,
@@ -34,6 +56,19 @@ h5,
 h6 {
   font-weight: 700;
   letter-spacing: -0.025em;
+}
+
+/* Screen reader only utility */
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
 }
 
 /* Line clamp utilities for text truncation */

@@ -1,8 +1,8 @@
 "use client";
 
-import { useState } from 'react';
-import { motion } from 'framer-motion';
-import { Wifi, WifiOff } from 'lucide-react';
+import { useState } from "react";
+import { motion } from "framer-motion";
+import { Wifi, WifiOff } from "lucide-react";
 import type { MCPServer } from "@/data/mcpServers";
 import ToolTestingInterface from "./ToolTestingInterface";
 import { useMCPConnection } from "@/hooks/useMCPConnection";
@@ -12,7 +12,9 @@ interface ServerTestingTabProps {
 }
 
 export default function ServerTestingTab({ server }: ServerTestingTabProps) {
-  const [endpoint, setEndpoint] = useState('ws://localhost:3001');
+  const [endpoint, setEndpoint] = useState(
+    server.defaultEndpoint || "ws://localhost:3001"
+  );
   const { getConnection, connect, loading } = useMCPConnection();
   const connection = getConnection(server.id);
 
@@ -21,7 +23,7 @@ export default function ServerTestingTab({ server }: ServerTestingTabProps) {
     try {
       await connect(server.id, endpoint.trim());
     } catch (error) {
-      console.error('Connection failed:', error);
+      console.error("Connection failed:", error);
     }
   };
 
@@ -36,17 +38,22 @@ export default function ServerTestingTab({ server }: ServerTestingTabProps) {
         <div className="mb-8 p-6 bg-slate-800/30 rounded-xl">
           <div className="flex items-center gap-3 mb-4">
             <WifiOff className="w-5 h-5 text-slate-400" />
-            <h3 className="text-lg font-semibold text-slate-200">Connect to MCP Server</h3>
+            <h3 className="text-lg font-semibold text-slate-200">
+              Connect to MCP Server
+            </h3>
           </div>
           <p className="text-sm text-slate-400 mb-4">
-            Connect to the MCP server to test tools with live data. Make sure your MCP server is running.
+            Connect to the MCP server to test tools with live data. Make sure
+            your MCP server is running.
           </p>
           <div className="flex gap-3">
             <input
               type="text"
               value={endpoint}
               onChange={(e) => setEndpoint(e.target.value)}
-              placeholder="WebSocket endpoint (e.g., ws://localhost:3001)"
+              placeholder={`WebSocket endpoint (e.g., ${
+                server.defaultEndpoint || "ws://localhost:3001"
+              })`}
               className="flex-1 px-4 py-2 bg-slate-700/50 border border-slate-600 rounded-lg text-slate-200 placeholder-slate-500 focus:border-blue-400 focus:outline-none transition-colors"
             />
             <button
@@ -76,8 +83,12 @@ export default function ServerTestingTab({ server }: ServerTestingTabProps) {
           <div className="flex items-center gap-3">
             <Wifi className="w-5 h-5 text-green-400" />
             <div>
-              <h3 className="text-sm font-medium text-green-400">Connected to MCP Server</h3>
-              <p className="text-xs text-slate-400">Ready to test tools with live data</p>
+              <h3 className="text-sm font-medium text-green-400">
+                Connected to MCP Server
+              </h3>
+              <p className="text-xs text-slate-400">
+                Ready to test tools with live data
+              </p>
             </div>
           </div>
         </div>

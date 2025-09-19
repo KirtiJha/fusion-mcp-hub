@@ -12,9 +12,10 @@ import {
   Globe
 } from 'lucide-react'
 import type { MCPServer } from '../data/mcpServers'
+import type { MCPServerDocument } from '@/types/community'
 
 interface MCPServerCardProps {
-  server: MCPServer
+  server: MCPServer | MCPServerDocument
   index: number
   onCardClick: (serverId: string) => void
 }

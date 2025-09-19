@@ -1,28 +1,80 @@
 # ISC Code-Connect MCP Hub
 
-A modern, interactive web interface showcasing three specialized Model Context Protocol (MCP) servers designed for Salesforce developers in the IBM Sales Cloud project. This hub provides comprehensive documentation, setup guides, and tool references for enhanced AI-powered Salesforce development workflows.
+A modern, interactive web interface showcasing specialized Model Context Protocol (MCP) servers designed for Salesforce developers in the IBM Sales Cloud project. This hub provides comprehensive documentation, setup guides, and tool references for enhanced AI-powered Salesforce development workflows.
 
 ## 🚀 Featured MCP Servers
 
-### 1. Salesforce MCP Server
-**The Complete Salesforce Management Solution**
-- **59 specialized tools** for comprehensive Salesforce operations
-- **Data Management**: CRUD operations, bulk processing, import/export
-- **Development Tools**: Apex code management, testing, debugging
-- **DevOps**: Deployments, change sets, sandbox management
-- **Security**: User management, permissions, field-level security
-- **Analytics**: Reports, dashboards, platform events
+### Salesforce MCP Servers (Role-Based Specialization)
 
-### 2. Carbon for Salesforce MCP Server  
+#### 1. Salesforce Admin MCP Server 🔧
+
+**Complete System Administration Solution**
+
+- **16 specialized administrative tools** for comprehensive system management
+- **User Management**: Profiles, permission sets, roles, security analysis
+- **Object & Field Management**: Custom objects/fields with automated permissions
+- **Security & Compliance**: Connected apps, territory management, approval processes
+- **Monitoring & Analytics**: Org limits, audit trails, performance tracking
+- **Port**: 3002
+
+#### 2. Salesforce DevOps MCP Server 🚀
+
+**Deployment & Environment Management Hub**
+
+- **10 specialized DevOps tools** for CI/CD workflows and environment management
+- **Change Management**: Change sets, package management, deployment validation
+- **Environment Management**: Scratch orgs, sandboxes, environment comparison
+- **Code Quality**: Static analysis, test execution, code coverage tracking
+- **Monitoring & Debugging**: Debug logs, error tracking, usage analytics
+- **Port**: 3003
+
+#### 3. Salesforce Developer MCP Server 💻
+
+**Apex Development & Integration Platform**
+
+- **10 specialized development tools** for Apex coding and integration workflows
+- **Apex Development**: Read/write classes and triggers with intelligent assistance
+- **Anonymous Execution**: Test code snippets and debug logic interactively
+- **Real-time Integration**: Platform Events, Streaming API, Change Data Capture
+- **External Integration**: REST/SOAP callouts with comprehensive testing
+- **Heroku Connect**: Bi-directional data synchronization setup
+- **Port**: 3004
+
+#### 4. Salesforce Business MCP Server 💼
+
+**Business Operations & Data Management Suite**
+
+- **26 specialized business tools** for comprehensive data and process management
+- **Core Data Operations**: SOQL/SOSL queries, CRUD, bulk processing, import/export
+- **Analytics & Reporting**: Dashboards, reports, forecasting, Einstein Analytics
+- **Business Automation**: Flows, Process Builder, Workflow Rules, approval processes
+- **Communication**: Email templates, Chatter posts, Knowledge articles, file management
+- **Customer Service**: Case escalation, SLA management, territory assignment
+- **Port**: 3005
+
+#### 5. Original Salesforce MCP Server (Legacy)
+
+**Complete Salesforce Management Solution**
+
+- **59 specialized tools** for comprehensive Salesforce operations (now split into role-based servers above)
+- **Port**: 3001
+
+### Additional Specialized Servers
+
+#### Carbon for Salesforce MCP Server
+
 **Design System Integration Hub**
+
 - **Carbon Design System** integration for Salesforce components
 - **Repository Access**: Browse and search Carbon component libraries
 - **Code Discovery**: Find implementation patterns and examples
 - **Metadata Access**: Component schemas and documentation
 - **GitHub Integration**: Direct access to Carbon repositories
 
-### 3. Milvus MCP Server
+#### Milvus MCP Server
+
 **AI-Powered Code Intelligence**
+
 - **Vector Database**: Semantic code search and discovery
 - **RAG Tools**: Retrieval Augmented Generation for code assistance
 - **Similarity Search**: Find related code patterns and implementations
@@ -31,11 +83,15 @@ A modern, interactive web interface showcasing three specialized Model Context P
 
 ## 🎯 Key Benefits
 
+- **Role-Based Specialization**: Connect to only the tools you need for your specific role
 - **AI-Powered Development**: Leverage AI for smarter Salesforce development
+- **Improved Performance**: Smaller, focused servers with faster startup times
+- **Better Organization**: Tools grouped by business function and user role
 - **Design System Integration**: Direct access to Carbon components and patterns
 - **Semantic Code Search**: Find relevant code using natural language queries
-- **Comprehensive Salesforce Tools**: 59+ tools covering all aspects of Salesforce
+- **Comprehensive Salesforce Tools**: 62+ tools covering all aspects of Salesforce
 - **Enterprise Ready**: Built for IBM Sales Cloud with enterprise-grade features
+- **Scalable Architecture**: Easy to add more specialized servers in the future
 - **Open Source**: All servers are open source and extensible
 
 ## 🛠️ Tech Stack
@@ -51,23 +107,27 @@ A modern, interactive web interface showcasing three specialized Model Context P
 ## 🛠 Quick Start
 
 ### Prerequisites
-- Node.js 18+ 
+
+- Node.js 18+
 - npm or yarn
 
 ### Development Setup
 
 1. **Clone the repository**:
+
    ```bash
    git clone https://github.com/your-org/isc-code-connect-mcp-hub
    cd isc-code-connect-mcp-hub
    ```
 
 2. **Install dependencies**:
+
    ```bash
    npm install
    ```
 
 3. **Start the development server**:
+
    ```bash
    npm run dev
    ```
@@ -79,9 +139,97 @@ A modern, interactive web interface showcasing three specialized Model Context P
 
 ### MCP Server Setup
 
-Each MCP server has its own setup requirements:
+Each MCP server has its own setup requirements. For the specialized Salesforce servers, you'll need to set up the bridge services:
 
-#### Salesforce MCP Server
+#### Quick Start with WebSocket Bridges
+
+The easiest way to test the MCP servers locally is using the included WebSocket bridge scripts:
+
+1. **Install and build all specialized Salesforce servers**:
+
+   ```bash
+   # Clone and setup each server
+   git clone https://github.com/kirtijha/salesforce-admin-mcp-server
+   git clone https://github.com/kirtijha/salesforce-devops-mcp-server
+   git clone https://github.com/kirtijha/salesforce-developer-mcp-server
+   git clone https://github.com/kirtijha/salesforce-business-mcp-server
+
+   # Build each server
+   cd salesforce-admin-mcp-server && npm install && npm run build && cd ..
+   cd salesforce-devops-mcp-server && npm install && npm run build && cd ..
+   cd salesforce-developer-mcp-server && npm install && npm run build && cd ..
+   cd salesforce-business-mcp-server && npm install && npm run build && cd ..
+   ```
+
+2. **Configure Salesforce credentials** (same for all servers):
+
+   ```bash
+   # Create .env file in each server directory
+   SALESFORCE_USERNAME="your_username"
+   SALESFORCE_PASSWORD="your_password_and_security_token"
+   SALESFORCE_LOGIN_URL="https://login.salesforce.com"  # or test.salesforce.com for sandbox
+   ```
+
+3. **Start individual bridge servers**:
+
+   ```bash
+   # From the hub directory, start any bridge:
+   node mcp-bridge-admin.js      # Starts Admin server on port 3002
+   node mcp-bridge-devops.js     # Starts DevOps server on port 3003
+   node mcp-bridge-developer.js  # Starts Developer server on port 3004
+   node mcp-bridge-business.js   # Starts Business server on port 3005
+   ```
+
+4. **Connect and test in the hub**:
+   - Navigate to any server page in the hub
+   - The connection form will auto-populate with the correct WebSocket endpoint
+   - Click "Connect to Server" to establish connection
+   - Use the "Server Testing" tab to test individual tools
+
+#### Detailed Server Setup
+
+##### Salesforce Admin MCP Server (Port 3002)
+
+```bash
+git clone https://github.com/kirtijha/salesforce-admin-mcp-server
+cd salesforce-admin-mcp-server
+npm install && npm run build
+# Configure .env file with Salesforce credentials
+# Start bridge: node ../isc-code-connect-mcp-hub/mcp-bridge-admin.js
+```
+
+##### Salesforce DevOps MCP Server (Port 3003)
+
+```bash
+git clone https://github.com/kirtijha/salesforce-devops-mcp-server
+cd salesforce-devops-mcp-server
+npm install && npm run build
+# Configure .env file with Salesforce credentials
+# Start bridge: node ../isc-code-connect-mcp-hub/mcp-bridge-devops.js
+```
+
+##### Salesforce Developer MCP Server (Port 3004)
+
+```bash
+git clone https://github.com/kirtijha/salesforce-developer-mcp-server
+cd salesforce-developer-mcp-server
+npm install && npm run build
+# Configure .env file with Salesforce credentials
+# Start bridge: node ../isc-code-connect-mcp-hub/mcp-bridge-developer.js
+```
+
+##### Salesforce Business MCP Server (Port 3005)
+
+```bash
+git clone https://github.com/kirtijha/salesforce-business-mcp-server
+cd salesforce-business-mcp-server
+npm install && npm run build
+# Configure .env file with Salesforce credentials
+# Start bridge: node ../isc-code-connect-mcp-hub/mcp-bridge-business.js
+```
+
+##### Original Salesforce MCP Server (Legacy - Port 3001)
+
 ```bash
 npm install @kirtijha/salesforce-mcp-server
 # Configure Salesforce credentials
@@ -90,17 +238,85 @@ export SALESFORCE_PASSWORD="your_password_and_security_token"
 ```
 
 #### Carbon for Salesforce MCP Server
+
 ```bash
 git clone https://github.com/your-org/carbon-salesforce-mcp-server
 npm install && npm run build
 ```
 
 #### Milvus MCP Server
+
 ```bash
 git clone https://github.com/your-org/mcp-server-isc-milvus
 pip install -r requirements.txt
 python run_server.py
 ```
+
+## 🧪 Testing & Connection Guide
+
+### Step-by-Step Testing Process
+
+1. **Start the Hub**:
+
+   ```bash
+   cd isc-code-connect-mcp-hub
+   npm run dev
+   # Hub runs on http://localhost:3000
+   ```
+
+2. **Start a Bridge Server** (example with Admin server):
+
+   ```bash
+   # In a new terminal
+   cd isc-code-connect-mcp-hub
+   node mcp-bridge-admin.js
+   # Bridge runs on ws://localhost:3002
+   ```
+
+3. **Connect in the Hub**:
+
+   - Navigate to "Salesforce Admin MCP Server" page
+   - Connection form shows `ws://localhost:3002` (auto-populated)
+   - Click "Connect to Server"
+   - Status shows "Connected" with green indicator
+
+4. **Test Tools**:
+   - Switch to "Server Testing" tab
+   - Select any tool from the dropdown (e.g., "salesforce_org_limits")
+   - Fill in required parameters
+   - Click "Execute Tool" to test with live Salesforce data
+
+### Connection Endpoints
+
+Each specialized server runs on a different port:
+
+| Server        | Default Endpoint      | Port | Tools                   |
+| ------------- | --------------------- | ---- | ----------------------- |
+| **Admin**     | `ws://localhost:3002` | 3002 | 16 administrative tools |
+| **DevOps**    | `ws://localhost:3003` | 3003 | 10 deployment tools     |
+| **Developer** | `ws://localhost:3004` | 3004 | 10 development tools    |
+| **Business**  | `ws://localhost:3005` | 3005 | 26 business tools       |
+| **Legacy**    | `ws://localhost:3001` | 3001 | 59 legacy tools         |
+
+### Troubleshooting
+
+**Connection Issues:**
+
+- Ensure the bridge server is running and showing "WebSocket server listening on port XXXX"
+- Check that Salesforce credentials are configured in the server's .env file
+- Verify the endpoint URL matches the running bridge port
+
+**Tool Execution Issues:**
+
+- Check Salesforce credentials and org access
+- Verify required parameters are provided correctly
+- Check the bridge terminal for detailed error messages
+
+**Build Issues:**
+
+- Ensure Node.js 18+ is installed
+- Run `npm install` in each server directory
+- Check that TypeScript compilation completes without errors
 
 ## 📁 Project Structure
 
@@ -127,18 +343,21 @@ isc-code-connect-mcp-hub/
 ## 🎨 Features
 
 ### Interactive UI
+
 - **Responsive Design**: Works on all devices and screen sizes
 - **Smooth Animations**: Framer Motion powered transitions
 - **Modern Design**: Clean, professional interface with gradients
 - **Accessible**: Built with accessibility best practices
 
 ### Comprehensive Information
+
 - **Tool Documentation**: Detailed information about each MCP tool
 - **Setup Guides**: Step-by-step installation instructions
 - **Use Cases**: Real-world application examples
 - **Code Examples**: Practical implementation snippets
 
 ### Enhanced UX
+
 - **Expandable Sections**: Accordion-style tool and setup information
 - **Visual Hierarchy**: Clear organization of information
 - **Interactive Cards**: Hover effects and smooth transitions
@@ -156,6 +375,7 @@ This hub showcases a modern approach to AI-powered development tooling:
 ## 📚 Documentation
 
 Each MCP server includes:
+
 - Comprehensive tool documentation
 - Setup and configuration guides
 - Code examples and use cases
@@ -165,6 +385,7 @@ Each MCP server includes:
 ## 🚀 Deployment
 
 ### Vercel (Recommended)
+
 ```bash
 npm run build
 # Deploy to Vercel
@@ -172,6 +393,7 @@ vercel --prod
 ```
 
 ### Docker
+
 ```bash
 # Build the application
 npm run build
@@ -186,6 +408,7 @@ docker run -p 3000:3000 mcp-hub
 ## 🤝 Contributing
 
 These MCP servers are open source and welcome contributions:
+
 - Bug reports and feature requests
 - Code contributions and improvements
 - Documentation enhancements
@@ -194,6 +417,7 @@ These MCP servers are open source and welcome contributions:
 ## 📞 Support
 
 For questions, issues, or support:
+
 - Check individual server documentation
 - Open GitHub issues in respective repositories
 - Contact the IBM Sales Cloud development team

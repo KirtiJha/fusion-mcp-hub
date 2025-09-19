@@ -58,10 +58,10 @@ export function Hero() {
             Supercharge your Salesforce development with
             <span className="text-blue-400 font-semibold">
               {" "}
-              AI-powered MCP servers
+              role-based AI-powered MCP servers
             </span>
-            . Access Carbon design patterns, leverage vector search, and
-            automate workflows with{" "}
+            . Access specialized tools for Admin, DevOps, Development, and
+            Business operations with{" "}
             <span className="text-purple-400 font-semibold">
               intelligent agents
             </span>
@@ -76,10 +76,10 @@ export function Hero() {
             className="flex flex-wrap justify-center gap-3 mb-8"
           >
             {[
-              { icon: Code, label: "Code Intelligence", color: "blue" },
-              { icon: Database, label: "Vector Search", color: "green" },
-              { icon: Bot, label: "AI Agents", color: "purple" },
-              { icon: Zap, label: "59+ Tools", color: "yellow" },
+              { icon: Code, label: "Admin Tools", color: "red" },
+              { icon: Database, label: "DevOps Tools", color: "blue" },
+              { icon: Bot, label: "Dev Tools", color: "purple" },
+              { icon: Zap, label: "Business Tools", color: "green" },
             ].map((feature, index) => (
               <motion.div
                 key={feature.label}
@@ -142,18 +142,88 @@ export function Hero() {
             <div className="bg-gradient-to-br from-slate-800/40 to-slate-900/40 backdrop-blur-xl shadow-2xl rounded-xl p-6">
               <div className="grid grid-cols-3 gap-6 text-center">
                 <div>
-                  <div className="text-2xl font-bold text-blue-400 mb-1">3</div>
-                  <div className="text-gray-400 text-xs">MCP Servers</div>
+                  <div className="text-2xl font-bold text-blue-400 mb-1">5</div>
+                  <div className="text-gray-400 text-xs">
+                    Role-Based Servers
+                  </div>
                 </div>
                 <div>
                   <div className="text-2xl font-bold text-purple-400 mb-1">
-                    59+
+                    62+
                   </div>
-                  <div className="text-gray-400 text-xs">AI Tools</div>
+                  <div className="text-gray-400 text-xs">Specialized Tools</div>
                 </div>
                 <div>
                   <div className="text-2xl font-bold text-pink-400 mb-1">∞</div>
                   <div className="text-gray-400 text-xs">Possibilities</div>
+                </div>
+              </div>
+            </div>
+          </motion.div>
+
+          {/* Quick Start Instructions */}
+          <motion.div
+            initial={{ opacity: 0, y: 30 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.8, delay: 1.4 }}
+            className="mt-16 max-w-4xl mx-auto"
+          >
+            <div className="bg-gradient-to-br from-slate-800/60 to-slate-900/60 backdrop-blur-xl rounded-2xl p-8">
+              <div className="text-center mb-6">
+                <h3 className="text-xl font-bold text-white mb-2">
+                  🚀 Quick Start Testing
+                </h3>
+                <p className="text-gray-400">
+                  Test any MCP server locally in 3 simple steps
+                </p>
+              </div>
+
+              <div className="grid md:grid-cols-3 gap-6 text-sm">
+                <div className="bg-slate-800/40 rounded-xl p-4">
+                  <div className="text-blue-400 font-semibold mb-2">
+                    1. Start Bridge
+                  </div>
+                  <code className="block bg-black/30 p-2 rounded text-xs text-gray-300">
+                    node mcp-bridge-admin.js
+                  </code>
+                  <div className="text-gray-400 text-xs mt-1">
+                    Starts server on port 3002
+                  </div>
+                </div>
+
+                <div className="bg-slate-800/40 rounded-xl p-4">
+                  <div className="text-purple-400 font-semibold mb-2">
+                    2. Connect
+                  </div>
+                  <div className="text-gray-300 text-xs">
+                    • Navigate to server page
+                    <br />
+                    • Click &quot;Connect to Server&quot;
+                    <br />• Endpoint auto-fills
+                  </div>
+                </div>
+
+                <div className="bg-slate-800/40 rounded-xl p-4">
+                  <div className="text-green-400 font-semibold mb-2">
+                    3. Test Tools
+                  </div>
+                  <div className="text-gray-300 text-xs">
+                    • Use &quot;Server Testing&quot; tab
+                    <br />
+                    • Select any tool
+                    <br />• Execute with live data
+                  </div>
+                </div>
+              </div>
+
+              <div className="mt-6 p-4 bg-amber-500/10 rounded-lg">
+                <div className="text-amber-400 font-medium text-sm mb-1">
+                  💡 Pro Tip
+                </div>
+                <div className="text-gray-300 text-xs">
+                  Each server runs on a different port. Choose the one that
+                  matches your role: Admin (3002), DevOps (3003), Developer
+                  (3004), or Business (3005).
                 </div>
               </div>
             </div>
