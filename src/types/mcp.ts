@@ -2,7 +2,7 @@
 export interface MCPConnection {
   id: string;
   serverId: string;
-  status: 'connecting' | 'connected' | 'disconnected' | 'error';
+  status: "connecting" | "connected" | "disconnected" | "error";
   endpoint?: string;
   lastConnected?: Date;
   error?: string;
@@ -10,7 +10,7 @@ export interface MCPConnection {
 
 export interface MCPToolParameter {
   name: string;
-  type: 'string' | 'number' | 'boolean' | 'array' | 'object';
+  type: "string" | "number" | "boolean" | "array" | "object";
   description?: string;
   required?: boolean;
   default?: string | number | boolean | string[] | Record<string, unknown>;
@@ -23,7 +23,7 @@ export interface MCPToolSchema {
   name: string;
   description: string;
   inputSchema: {
-    type: 'object';
+    type: "object";
     properties: Record<string, MCPToolParameter>;
     required?: string[];
   };
@@ -43,10 +43,14 @@ export interface MCPToolResponse {
 export interface MCPToolExecution {
   id: string;
   toolName: string;
-  parameters: Record<string, string | number | boolean | string[] | Record<string, unknown>>;
+  parameters: Record<
+    string,
+    string | number | boolean | string[] | Record<string, unknown>
+  >;
   response?: MCPToolResponse;
-  status: 'pending' | 'success' | 'error';
+  status: "pending" | "success" | "error";
   timestamp: Date;
+  error?: string;
 }
 
 export interface MCPServerCapabilities {

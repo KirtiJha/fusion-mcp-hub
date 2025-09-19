@@ -5,9 +5,9 @@
  * Bridges WebSocket connections to STDIO MCP servers
  */
 
-const WebSocket = require('ws');
-const { spawn } = require('child_process');
-const path = require('path');
+const WebSocket = require("ws");
+const { spawn } = require("child_process");
+const path = require("path");
 
 const PORT = process.env.PORT || 3003; // Use different port
 
@@ -17,62 +17,65 @@ const wss = new WebSocket.Server({ port: PORT });
 console.log(`Carbon Salesforce MCP WebSocket Bridge running on port ${PORT}`);
 console.log(`Connect from browser using: ws://localhost:${PORT}`);
 
-wss.on('connection', (ws) => {
-  console.log('Client connected');
-  
+wss.on("connection", (ws) => {
+  console.log("Client connected");
+
   // Spawn the Carbon Salesforce MCP server
-  const carbonPath = path.join(__dirname, '../carbon-salesforce-mcp-server');
-  const mcpServer = spawn('node', ['dist/index.js'], {
-    stdio: ['pipe', 'pipe', 'inherit'],
+  const carbonPath = path.join(__dirname, "../carbon-salesforce-mcp-server");
+  const mcpServer = spawn("node", ["dist/index.js"], {
+    stdio: ["pipe", "pipe", "inherit"],
     cwd: carbonPath,
-    env: process.env
+    env: process.env,
   });
 
   let isConnected = true;
-  let responseBuffer = ''; // Buffer for incomplete responses
+  let responseBuffer = ""; // Buffer for incomplete responses
 
   // Bridge WebSocket → STDIO
-  ws.on('message', (data) => {
+  ws.on("message", (data) => {
     if (isConnected && mcpServer.stdin) {
-      console.log('→ Sending to MCP server:', data.toString());
-      mcpServer.stdin.write(data + '\n');
+      console.log("→ Sending to MCP server:", data.toString());
+      mcpServer.stdin.write(data + "\n");
     }
   });
 
   // Bridge STDIO → WebSocket with proper buffering for large responses
-  mcpServer.stdout.on('data', (data) => {
+  mcpServer.stdout.on("data", (data) => {
     if (isConnected && ws.readyState === WebSocket.OPEN) {
       const chunk = data.toString();
       responseBuffer += chunk;
-      
-      // Try to parse complete JSON messages from the buffer
-      let messages = responseBuffer.split('\n');
-      responseBuffer = messages.pop() || ''; // Keep the last incomplete message in buffer
-      
-      messages.forEach(message => {
-        if (message.trim()) {
+
+      // Process complete JSON messages from the buffer
+      while (responseBuffer.includes("\n")) {
+        const newlineIndex = responseBuffer.indexOf("\n");
+        const message = responseBuffer.slice(0, newlineIndex).trim();
+        responseBuffer = responseBuffer.slice(newlineIndex + 1);
+
+        if (message) {
           try {
             // Validate it's complete JSON
-            JSON.parse(message.trim());
-            console.log('← Received from MCP server:', message.trim());
-            ws.send(message.trim());
+            JSON.parse(message);
+            console.log("← Received from MCP server:", message);
+            ws.send(message);
           } catch {
-            // Not complete JSON yet, put it back in buffer
-            responseBuffer = message + '\n' + responseBuffer;
+            // If JSON is incomplete, it might be split across chunks
+            // Put it back and wait for more data
+            responseBuffer = message + "\n" + responseBuffer;
+            break;
           }
         }
-      });
+      }
     }
   });
 
   // Handle server errors
   if (mcpServer.stderr) {
-    mcpServer.stderr.on('data', (data) => {
-      console.error('MCP server error:', data.toString());
+    mcpServer.stderr.on("data", (data) => {
+      console.error("MCP server error:", data.toString());
     });
   }
 
-  mcpServer.on('close', (code) => {
+  mcpServer.on("close", (code) => {
     console.log(`MCP server exited with code ${code}`);
     isConnected = false;
     if (ws.readyState === WebSocket.OPEN) {
@@ -80,8 +83,8 @@ wss.on('connection', (ws) => {
     }
   });
 
-  mcpServer.on('error', (error) => {
-    console.error('MCP server spawn error:', error);
+  mcpServer.on("error", (error) => {
+    console.error("MCP server spawn error:", error);
     isConnected = false;
     if (ws.readyState === WebSocket.OPEN) {
       ws.close();
@@ -89,16 +92,16 @@ wss.on('connection', (ws) => {
   });
 
   // Handle WebSocket close
-  ws.on('close', () => {
-    console.log('Client disconnected');
+  ws.on("close", () => {
+    console.log("Client disconnected");
     isConnected = false;
     if (mcpServer && !mcpServer.killed) {
       mcpServer.kill();
     }
   });
 
-  ws.on('error', (error) => {
-    console.error('WebSocket error:', error);
+  ws.on("error", (error) => {
+    console.error("WebSocket error:", error);
     isConnected = false;
     if (mcpServer && !mcpServer.killed) {
       mcpServer.kill();
@@ -107,8 +110,8 @@ wss.on('connection', (ws) => {
 });
 
 // Handle bridge shutdown
-process.on('SIGINT', () => {
-  console.log('\nShutting down MCP bridge...');
+process.on("SIGINT", () => {
+  console.log("\nShutting down MCP bridge...");
   wss.close();
   process.exit(0);
 });
