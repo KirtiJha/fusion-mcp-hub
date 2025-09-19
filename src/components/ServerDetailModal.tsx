@@ -4,6 +4,7 @@ import { motion, AnimatePresence } from 'framer-motion'
 import { useState } from 'react'
 import { X, ChevronLeft, Github, ExternalLink, Copy, Check, Code, FileText, Terminal, Settings, Zap, Database, Search, Play } from 'lucide-react'
 import type { MCPServer } from '../data/mcpServers'
+import ConnectionModeSelector from './ConnectionModeSelector'
 
 interface ServerDetailModalProps {
   server: MCPServer | null
@@ -309,6 +310,13 @@ export default function ServerDetailModal({ server, isOpen, onClose }: ServerDet
                       Follow these steps to install and configure the {server.name}.
                     </p>
                   </div>
+
+                  {/* Connection Mode Selection */}
+                  {server.connectionModes && (
+                    <div className="mb-8">
+                      <ConnectionModeSelector server={server} />
+                    </div>
+                  )}
                   
                   <div className="space-y-6">
                     {server.setupInstructions.map((step, i) => (

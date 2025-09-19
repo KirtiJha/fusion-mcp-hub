@@ -12,48 +12,47 @@ interface ServerInstallationProps {
 export default function ServerInstallation({ server }: ServerInstallationProps) {
   const [copiedStep, setCopiedStep] = useState<number | null>(null);
 
-  const installSteps = [
-    {
-      title: 'Install via npm',
-      description: 'Install the MCP server using your preferred package manager',
-      commands: [
-        `npm install ${server.id}`,
-        `# or with yarn`,
-        `yarn add ${server.id}`
-      ]
-    },
-    {
-      title: 'Configure MCP Client',
-      description: 'Add the server to your MCP client configuration',
-      commands: [
-        `{`,
-        `  "mcpServers": {`,
-        `    "${server.id}": {`,
-        `      "command": "npx",`,
-        `      "args": ["${server.id}"]`,
-        `    }`,
-        `  }`,
-        `}`
-      ]
-    },
-    {
-      title: 'Environment Setup',
-      description: 'Set up required environment variables',
-      commands: [
-        `export SALESFORCE_USERNAME="your-username"`,
-        `export SALESFORCE_PASSWORD="your-password"`,
-        `export SALESFORCE_SECURITY_TOKEN="your-token"`
-      ]
-    },
-    {
-      title: 'Verify Installation',
-      description: 'Test that the server is working correctly',
-      commands: [
-        `# Start your MCP client`,
-        `# The server should now be available in your tools list`
-      ]
-    }
-  ];
+  // Use server.setupInstructions if available, otherwise fall back to generic steps
+  const installSteps = server.setupInstructions && server.setupInstructions.length > 0 
+    ? server.setupInstructions.map(step => ({
+        title: step.title,
+        description: step.description,
+        commands: step.code ? step.code.split('\n') : []
+      }))
+    : [
+        {
+          title: 'Install via npm',
+          description: 'Install the MCP server using your preferred package manager',
+          commands: [
+            `npm install ${server.id}`,
+            `# or with yarn`,
+            `yarn add ${server.id}`
+          ]
+        },
+        {
+          title: 'Configure MCP Client',
+          description: 'Add the server to your MCP client configuration',
+          commands: [
+            `{`,
+            `  "mcpServers": {`,
+            `    "${server.id}": {`,
+            `      "command": "npx",`,
+            `      "args": ["${server.id}"]`,
+            `    }`,
+            `  }`,
+            `}`
+          ]
+        },
+        {
+          title: 'Environment Setup',
+          description: 'Set up required environment variables',
+          commands: [
+            `export SALESFORCE_USERNAME="your-username"`,
+            `export SALESFORCE_PASSWORD="your-password"`,
+            `export SALESFORCE_SECURITY_TOKEN="your-token"`
+          ]
+        }
+      ];
 
   const copyToClipboard = async (text: string, stepIndex: number) => {
     try {

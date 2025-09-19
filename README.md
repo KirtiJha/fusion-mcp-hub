@@ -1,12 +1,117 @@
-# ISC Code-Connect MCP Hub
+# ISC Code Connect MCP Hub
 
-A modern, interactive web interface showcasing specialized Model Context Protocol (MCP) servers designed for Salesforce developers in the IBM Sales Cloud project. This hub provides comprehensive documentation, setup guides, and tool references for enhanced AI-powered Salesforce development workflows.
+A comprehensive Model Context Protocol (MCP) hub providing 7 specialized servers with 169 total tools for Salesforce, IBM Carbon Design System, and Milvus vector database operations.
 
-## 🚀 Featured MCP Servers
+## 🌟 **Complete MCP Server Ecosystem**
 
-### Salesforce MCP Servers (Role-Based Specialization)
+### 📊 Server Overview
 
-#### 1. Salesforce Admin MCP Server 🔧
+| Server | Port | Tools | Focus Area | Status |
+|--------|------|-------|------------|--------|
+| [Salesforce Main](./salesforce-mcp-server/) | 3000 | 39 | Complete Salesforce API | ✅ Active |
+| [Salesforce Business](./salesforce-business-mcp-server/) | 3001 | 25 | Business Operations | ✅ Active |
+| [Salesforce Developer](./salesforce-developer-mcp-server/) | 3002 | 29 | Code Development | ✅ Active |
+| [Salesforce DevOps](./salesforce-devops-mcp-server/) | 3003 | 29 | Deployment & Testing | ✅ Active |
+| [Salesforce Admin](./salesforce-admin-mcp-server/) | 3004 | 29 | System Administration | ✅ Active |
+| [Carbon Salesforce](./carbon-salesforce-mcp-server/) | 3005 | 4 | IBM Design System | ✅ Active |
+| [Milvus Vector](./mcp-server-isc-milvus/) | 3006 | 14 | Vector Database | ✅ Active |
+| **Total** | | **169** | **Enterprise Integration** | |
+
+## 🚀 **Quick Start All Servers**
+
+### Start All HTTP Servers
+
+```bash
+# Clone all repositories
+git clone https://github.com/kirtijha/isc-code-connect-mcp-hub.git
+cd isc-code-connect-mcp-hub
+
+# Start all servers (requires separate terminals)
+./start-all-servers.sh
+```
+
+### Health Check All Servers
+
+```bash
+# Check all server status
+curl http://localhost:3000/health  # Salesforce Main (39 tools)
+curl http://localhost:3001/health  # Salesforce Business (25 tools)
+curl http://localhost:3002/health  # Salesforce Developer (29 tools)  
+curl http://localhost:3003/health  # Salesforce DevOps (29 tools)
+curl http://localhost:3004/health  # Salesforce Admin (29 tools)
+curl http://localhost:3005/health  # Carbon Salesforce (4 tools)
+curl http://localhost:3006/health  # Milvus Vector (14 tools)
+```
+
+## 🔄 **Dual Connection Architecture**
+
+All servers support **both HTTP and WebSocket connections** for maximum deployment flexibility:
+
+### **HTTP Connections (Modern)**
+Direct REST API access - ideal for production deployments:
+
+```bash
+# Direct HTTP connections (no bridge required)
+http://localhost:3000  # Salesforce Main
+http://localhost:3001  # Salesforce Business  
+http://localhost:3002  # Salesforce Developer
+http://localhost:3003  # Salesforce DevOps
+http://localhost:3004  # Salesforce Admin
+http://localhost:3005  # Carbon Salesforce
+http://localhost:3006  # Milvus Vector
+```
+
+### **WebSocket Connections (Legacy)**
+Bridge-based connections for compatibility with existing setups:
+
+```bash
+# WebSocket connections (via bridge files)
+ws://localhost:3001   # Salesforce Main (via mcp-bridge.js)
+ws://localhost:3008   # Salesforce Business (via mcp-bridge-business.js)
+ws://localhost:3007   # Salesforce Developer (via mcp-bridge-developer.js)
+ws://localhost:3006   # Salesforce DevOps (via mcp-bridge-devops.js)
+ws://localhost:3005   # Salesforce Admin (via mcp-bridge-admin.js)
+ws://localhost:3009   # Carbon Salesforce (via mcp-bridge-carbon.js)
+ws://localhost:3010   # Milvus Vector (via mcp-bridge-milvus.js)
+```
+
+### **Connection Benefits**
+
+| Connection Type | Use Case | Benefits |
+|----------------|----------|----------|
+| **HTTP** | Production, Cloud, CI/CD | No bridge dependency, simpler deployment, better performance |
+| **WebSocket** | Legacy, Development, Compatibility | Existing workflow compatibility, stdio protocol support |
+
+**Choose Your Connection Method:**
+- 🚀 **HTTP**: Recommended for new deployments and production environments
+- 🔄 **WebSocket**: Use for existing setups or when bridge functionality is required
+
+## 🌐 **Production Deployment**
+
+### **IBM Cloud Ready**
+All servers are designed for seamless IBM Cloud deployment:
+
+```bash
+# Production endpoints (after IBM Cloud deployment)
+https://salesforce-main-mcp.us-south.cf.appdomain.cloud      # 39 tools
+https://salesforce-business-mcp.us-south.cf.appdomain.cloud  # 25 tools  
+https://salesforce-developer-mcp.us-south.cf.appdomain.cloud # 29 tools
+https://salesforce-devops-mcp.us-south.cf.appdomain.cloud    # 29 tools
+https://salesforce-admin-mcp.us-south.cf.appdomain.cloud     # 29 tools
+https://carbon-salesforce-mcp.us-south.cf.appdomain.cloud    # 4 tools
+https://milvus-vector-mcp.us-south.cf.appdomain.cloud        # 14 tools
+```
+
+**Key Benefits:**
+- ✅ **No Bridge Required** - Direct HTTP API access eliminates bridge middleware
+- ✅ **Cloud Native** - Built for IBM Cloud Foundry and Code Engine
+- ✅ **Scalable** - Auto-scaling with load balancing
+- ✅ **Enterprise Security** - IBM API Gateway integration
+- ✅ **Simple Migration** - Just update endpoints in Claude Desktop config
+
+📖 **[Complete IBM Cloud Deployment Guide](./IBM_CLOUD_DEPLOYMENT.md)**
+
+## 📋 **Server Details**
 
 **Complete System Administration Solution**
 

@@ -85,12 +85,29 @@ export default function MCPServerCard({ server, index, onCardClick }: MCPServerC
             </div>
           </div>
           
-          {/* Status Badge */}
+          {/* Connection Types Badge */}
           <div className="flex items-center gap-1 text-xs flex-shrink-0 ml-2">
-            <span className="flex items-center gap-1 text-slate-400">
-              <Globe className="w-3 h-3" />
-              <span className="hidden sm:inline">Remote</span>
-            </span>
+            {server.connectionModes ? (
+              <div className="flex items-center gap-1">
+                {server.connectionModes.http?.enabled && (
+                  <span className="flex items-center gap-1 text-green-400" title="HTTP API Available">
+                    <Globe className="w-3 h-3" />
+                    <span className="hidden sm:inline">HTTP</span>
+                  </span>
+                )}
+                {server.connectionModes.websocket?.enabled && (
+                  <span className="flex items-center gap-1 text-blue-400" title="WebSocket Available">
+                    <Zap className="w-3 h-3" />
+                    <span className="hidden sm:inline">WS</span>
+                  </span>
+                )}
+              </div>
+            ) : (
+              <span className="flex items-center gap-1 text-slate-400">
+                <Globe className="w-3 h-3" />
+                <span className="hidden sm:inline">Remote</span>
+              </span>
+            )}
           </div>
         </div>
 

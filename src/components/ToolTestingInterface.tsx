@@ -26,6 +26,8 @@ interface ToolTestingInterfaceProps {
   server: MCPServer;
 }
 
+type ConnectionMode = 'websocket' | 'http';
+
 type UnifiedTool = Tool | MCPToolSchema;
 
 interface ParameterInputProps {
@@ -178,6 +180,7 @@ export default function ToolTestingInterface({
   const [copiedResponse, setCopiedResponse] = useState<string | null>(null);
   const [searchTerm, setSearchTerm] = useState("");
   const [isExecuting, setIsExecuting] = useState(false);
+  const [connectionMode, setConnectionMode] = useState<ConnectionMode>('http');
 
   const {
     executions,
@@ -304,6 +307,47 @@ export default function ToolTestingInterface({
             {isLiveConnection ? "Connected" : "Not Connected"}
           </div>
         </div>
+
+        {/* Connection Mode Selector */}
+        {server.connectionModes && (
+          <div className="mb-4 p-3 bg-slate-800/30 rounded-lg">
+            <label className="block text-sm font-medium text-slate-300 mb-2">
+              Connection Mode
+            </label>
+            <div className="flex gap-2">
+              {server.connectionModes.http?.enabled && (
+                <button
+                  onClick={() => setConnectionMode('http')}
+                  className={`flex items-center gap-2 px-3 py-2 rounded-lg text-sm transition-colors ${
+                    connectionMode === 'http'
+                      ? 'bg-blue-500/20 text-blue-400 border border-blue-500/30'
+                      : 'bg-slate-700/50 text-slate-400 hover:bg-slate-700'
+                  }`}
+                >
+                  <Zap className="w-4 h-4" />
+                  HTTP
+                </button>
+              )}
+              {server.connectionModes.websocket?.enabled && (
+                <button
+                  onClick={() => setConnectionMode('websocket')}
+                  className={`flex items-center gap-2 px-3 py-2 rounded-lg text-sm transition-colors ${
+                    connectionMode === 'websocket'
+                      ? 'bg-green-500/20 text-green-400 border border-green-500/30'
+                      : 'bg-slate-700/50 text-slate-400 hover:bg-slate-700'
+                  }`}
+                >
+                  <Plug className="w-4 h-4" />
+                  WebSocket
+                </button>
+              )}
+            </div>
+            <div className="mt-2 text-xs text-slate-500">
+              {connectionMode === 'http' && server.connectionModes.http?.description}
+              {connectionMode === 'websocket' && server.connectionModes.websocket?.description}
+            </div>
+          </div>
+        )}
 
         {/* Search */}
         <div className="relative mb-4">

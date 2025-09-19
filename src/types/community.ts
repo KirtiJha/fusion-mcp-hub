@@ -44,6 +44,23 @@ export interface MCPServerDocument {
   npmPackage?: string;
   defaultEndpoint?: string;
 
+  // Connection modes
+  connectionModes?: {
+    websocket?: {
+      enabled: boolean;
+      port: number;
+      endpoint: string;
+      bridge?: string;
+      description: string;
+    };
+    http?: {
+      enabled: boolean;
+      port: number;
+      endpoint: string;
+      description: string;
+    };
+  };
+
   // Community fields
   status: "pending" | "approved" | "rejected" | "archived";
   submittedBy: string;

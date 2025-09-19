@@ -1,17 +1,20 @@
-"use client";
+'use client'
 
 import { motion } from "framer-motion";
+import { useState } from 'react'
 import {
   Code,
   Database,
   Bot,
-  ArrowRight,
   Sparkles,
   Zap,
-  Star,
+  ChevronDown,
+  ChevronUp
 } from "lucide-react";
 
 export function Hero() {
+  const [isQuickStartExpanded, setIsQuickStartExpanded] = useState(false);
+
   return (
     <section className="relative overflow-hidden">
       <div className="relative z-10 max-w-6xl mx-auto px-4 py-20">
@@ -40,8 +43,8 @@ export function Hero() {
             className="text-center mb-6"
           >
             <h1 className="text-4xl sm:text-5xl lg:text-6xl font-black mb-4 leading-tight">
-              <span className="block text-white">ISC</span>
-              <span className="block text-gradient">Code-Connect</span>
+              <span className="text-white">ISC </span>
+              <span className="text-gradient">Code-Connect</span>
               <span className="block text-lg sm:text-xl lg:text-2xl font-light text-gray-400 mt-2">
                 MCP Hub
               </span>
@@ -58,7 +61,7 @@ export function Hero() {
             Supercharge your Salesforce development with
             <span className="text-blue-400 font-semibold">
               {" "}
-              role-based AI-powered MCP servers
+              AI-powered MCP servers
             </span>
             . Access specialized tools for Admin, DevOps, Development, and
             Business operations with{" "}
@@ -101,7 +104,7 @@ export function Hero() {
           </motion.div>
 
           {/* CTA Buttons */}
-          <motion.div
+          {/* <motion.div
             initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.8, delay: 1 }}
@@ -130,7 +133,7 @@ export function Hero() {
                 View Documentation
               </div>
             </motion.button>
-          </motion.div>
+          </motion.div> */}
 
           {/* Stats */}
           <motion.div
@@ -142,14 +145,12 @@ export function Hero() {
             <div className="bg-gradient-to-br from-slate-800/40 to-slate-900/40 backdrop-blur-xl shadow-2xl rounded-xl p-6">
               <div className="grid grid-cols-3 gap-6 text-center">
                 <div>
-                  <div className="text-2xl font-bold text-blue-400 mb-1">5</div>
-                  <div className="text-gray-400 text-xs">
-                    Role-Based Servers
-                  </div>
+                  <div className="text-2xl font-bold text-blue-400 mb-1">7</div>
+                  <div className="text-gray-400 text-xs">MCP Servers</div>
                 </div>
                 <div>
                   <div className="text-2xl font-bold text-purple-400 mb-1">
-                    62+
+                    150+
                   </div>
                   <div className="text-gray-400 text-xs">Specialized Tools</div>
                 </div>
@@ -170,45 +171,106 @@ export function Hero() {
           >
             <div className="bg-gradient-to-br from-slate-800/60 to-slate-900/60 backdrop-blur-xl rounded-2xl p-8">
               <div className="text-center mb-6">
-                <h3 className="text-xl font-bold text-white mb-2">
-                  🚀 Quick Start Testing
-                </h3>
-                <p className="text-gray-400">
-                  Test any MCP server locally in 3 simple steps
+                <button
+                  onClick={() => setIsQuickStartExpanded(!isQuickStartExpanded)}
+                  className="flex items-center justify-center gap-3 mx-auto hover:bg-slate-700/30 rounded-lg px-4 py-2 transition-colors group"
+                >
+                  <h3 className="text-xl font-bold text-white">
+                    🚀 Quick Start Testing
+                  </h3>
+                  {isQuickStartExpanded ? (
+                    <ChevronUp className="w-5 h-5 text-gray-400 group-hover:text-white transition-colors" />
+                  ) : (
+                    <ChevronDown className="w-5 h-5 text-gray-400 group-hover:text-white transition-colors" />
+                  )}
+                </button>
+                <p className="text-gray-400 mt-2">
+                  Test any MCP server locally with HTTP or WebSocket connections
                 </p>
               </div>
 
-              <div className="grid md:grid-cols-3 gap-6 text-sm">
-                <div className="bg-slate-800/40 rounded-xl p-4">
-                  <div className="text-blue-400 font-semibold mb-2">
-                    1. Start Bridge
+              {isQuickStartExpanded && (
+                <motion.div
+                  initial={{ opacity: 0, height: 0 }}
+                  animate={{ opacity: 1, height: "auto" }}
+                  exit={{ opacity: 0, height: 0 }}
+                  transition={{ duration: 0.3 }}
+                  className="overflow-hidden"
+                >
+
+              <div className="grid md:grid-cols-2 gap-6 mb-6">
+                {/* HTTP Connection Method */}
+                <div className="bg-blue-500/10 border border-blue-500/20 rounded-xl p-4">
+                  <div className="text-blue-400 font-semibold mb-3 flex items-center gap-2">
+                    ⚡ HTTP Connection (Modern)
                   </div>
-                  <code className="block bg-black/30 p-2 rounded text-xs text-gray-300">
-                    node mcp-bridge-admin.js
-                  </code>
-                  <div className="text-gray-400 text-xs mt-1">
-                    Starts server on port 3002
+                  <div className="space-y-3 text-xs">
+                    <div>
+                      <div className="text-gray-300 font-medium">1. Start HTTP Server</div>
+                      <code className="block bg-black/30 p-2 rounded text-gray-300 mt-1">
+                        npm run start:http
+                      </code>
+                      <div className="text-gray-400 mt-1">Direct API access on port 3000-3006</div>
+                    </div>
+                    <div>
+                      <div className="text-gray-300 font-medium">2. Connect & Test</div>
+                      <div className="text-gray-400">• Select &quot;HTTP&quot; mode in server details<br />• No bridge required</div>
+                    </div>
+                  </div>
+                </div>
+
+                {/* WebSocket Connection Method */}
+                <div className="bg-green-500/10 border border-green-500/20 rounded-xl p-4">
+                  <div className="text-green-400 font-semibold mb-3 flex items-center gap-2">
+                    🔌 WebSocket Connection (Legacy)
+                  </div>
+                  <div className="space-y-3 text-xs">
+                    <div>
+                      <div className="text-gray-300 font-medium">1. Start Bridge</div>
+                      <code className="block bg-black/30 p-2 rounded text-gray-300 mt-1">
+                        node mcp-bridge-admin.js
+                      </code>
+                      <div className="text-gray-400 mt-1">Bridge server on WebSocket ports</div>
+                    </div>
+                    <div>
+                      <div className="text-gray-300 font-medium">2. Connect & Test</div>
+                      <div className="text-gray-400">• Select &quot;WebSocket&quot; mode in server details<br />• Compatible with existing setups</div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <div className="grid md:grid-cols-3 gap-4 text-sm">
+                <div className="bg-slate-800/40 rounded-xl p-4">
+                  <div className="text-purple-400 font-semibold mb-2">
+                    Navigate
+                  </div>
+                  <div className="text-gray-300 text-xs">
+                    • Click any server card
+                    <br />
+                    • Go to &quot;Setup&quot; tab
+                    <br />• Choose connection mode
                   </div>
                 </div>
 
                 <div className="bg-slate-800/40 rounded-xl p-4">
-                  <div className="text-purple-400 font-semibold mb-2">
-                    2. Connect
+                  <div className="text-blue-400 font-semibold mb-2">
+                    Connect
                   </div>
                   <div className="text-gray-300 text-xs">
-                    • Navigate to server page
+                    • Copy endpoint from setup
                     <br />
                     • Click &quot;Connect to Server&quot;
-                    <br />• Endpoint auto-fills
+                    <br />• Auto-detects connection type
                   </div>
                 </div>
 
                 <div className="bg-slate-800/40 rounded-xl p-4">
                   <div className="text-green-400 font-semibold mb-2">
-                    3. Test Tools
+                    Test Tools
                   </div>
                   <div className="text-gray-300 text-xs">
-                    • Use &quot;Server Testing&quot; tab
+                    • Use &quot;Test Tools&quot; tab
                     <br />
                     • Select any tool
                     <br />• Execute with live data
@@ -222,10 +284,12 @@ export function Hero() {
                 </div>
                 <div className="text-gray-300 text-xs">
                   Each server runs on a different port. Choose the one that
-                  matches your role: Admin (3002), DevOps (3003), Developer
-                  (3004), or Business (3005).
+                  matches your role: Admin (3004), DevOps (3003), Developer
+                  (3002), or Business (3001).
                 </div>
               </div>
+                </motion.div>
+              )}
             </div>
           </motion.div>
         </div>

@@ -13,6 +13,29 @@ export interface MCPServer {
   icon: string;
   color: string;
   defaultEndpoint?: string;
+  httpEndpoint?: string;
+  websocketEndpoint?: string;
+  supportsHttp?: boolean;
+  supportsWebSocket?: boolean;
+  // New dual connection support
+  connectionModes?: {
+    websocket?: {
+      enabled: boolean;
+      port: number;
+      endpoint: string;
+      bridge?: string;
+      description: string;
+    };
+    http?: {
+      enabled: boolean;
+      port: number;
+      baseUrl?: string;
+      healthEndpoint?: string;
+      toolsEndpoint?: string;
+      endpoint?: string;
+      description: string;
+    };
+  };
 }
 
 export interface Tool {
@@ -914,6 +937,40 @@ export const mcpServers: MCPServer[] = [
       },
       {
         step: 4,
+        title: "Claude Desktop Configuration - Local Setup",
+        description: "Configure Claude Desktop for local development",
+        code: `{
+  "mcpServers": {
+    "salesforce-mcp-server": {
+      "command": "node",
+      "args": ["path/to/salesforce-mcp-server/dist/index.js"],
+      "env": {
+        "SALESFORCE_USERNAME": "your_username",
+        "SALESFORCE_PASSWORD": "your_password_and_security_token",
+        "SALESFORCE_INSTANCE_URL": "https://your-domain.salesforce.com"
+      }
+    }
+  }
+}`,
+      },
+      {
+        step: 5,
+        title: "Claude Desktop Configuration - Remote/Production",
+        description: "Configure Claude Desktop for remote HTTP API access",
+        code: `{
+  "mcpServers": {
+    "salesforce-mcp-server": {
+      "command": "uvx",
+      "args": ["mcp", "--server", "http://localhost:3000"],
+      "env": {
+        "MCP_API_KEY": "your_api_key"
+      }
+    }
+  }
+}`,
+      },
+      {
+        step: 6,
         title: "Test Connection",
         description: "Verify the server is working with a simple query",
         code: "Test with: salesforce_query_records to fetch sample data",
@@ -935,6 +992,25 @@ export const mcpServers: MCPServer[] = [
     ],
     githubUrl: "https://github.com/kirtijha/salesforce-mcp-server",
     defaultEndpoint: "ws://localhost:3001",
+    httpEndpoint: "http://localhost:3000",
+    websocketEndpoint: "ws://localhost:3001",
+    supportsHttp: true,
+    supportsWebSocket: true,
+    connectionModes: {
+      websocket: {
+        enabled: true,
+        port: 3001,
+        endpoint: "ws://localhost:3001",
+        bridge: "mcp-bridge.js",
+        description: "Legacy WebSocket connection via bridge (compatible with existing setup)"
+      },
+      http: {
+        enabled: true,
+        port: 3000,
+        endpoint: "http://localhost:3000",
+        description: "Direct HTTP API connection (recommended for production)"
+      }
+    },
   },
   {
     id: "salesforce-admin-mcp-server",
@@ -1200,6 +1276,40 @@ export const mcpServers: MCPServer[] = [
         description: "Compile TypeScript and start the MCP server",
         code: "npm run build\nnpm start",
       },
+      {
+        step: 4,
+        title: "Claude Desktop Configuration - Local Setup",
+        description: "Configure Claude Desktop for local development",
+        code: `{
+  "mcpServers": {
+    "salesforce-admin-mcp-server": {
+      "command": "node",
+      "args": ["path/to/salesforce-admin-mcp-server/dist/index.js"],
+      "env": {
+        "SALESFORCE_USERNAME": "your_username",
+        "SALESFORCE_PASSWORD": "your_password_with_security_token",
+        "SALESFORCE_LOGIN_URL": "https://login.salesforce.com"
+      }
+    }
+  }
+}`,
+      },
+      {
+        step: 5,
+        title: "Claude Desktop Configuration - Remote/Production",
+        description: "Configure Claude Desktop for remote HTTP API access",
+        code: `{
+  "mcpServers": {
+    "salesforce-admin-mcp-server": {
+      "command": "uvx",
+      "args": ["mcp", "--server", "http://localhost:3004"],
+      "env": {
+        "MCP_API_KEY": "your_api_key"
+      }
+    }
+  }
+}`,
+      },
     ],
     useCases: [
       "System administration and user lifecycle management",
@@ -1215,6 +1325,21 @@ export const mcpServers: MCPServer[] = [
     ],
     githubUrl: "https://github.com/kirtijha/salesforce-admin-mcp-server",
     defaultEndpoint: "ws://localhost:3002",
+    connectionModes: {
+      websocket: {
+        enabled: true,
+        port: 3005,
+        endpoint: "ws://localhost:3005",
+        bridge: "mcp-bridge-admin.js",
+        description: "Legacy WebSocket connection via bridge (compatible with existing setup)"
+      },
+      http: {
+        enabled: true,
+        port: 3004,
+        endpoint: "http://localhost:3004",
+        description: "Direct HTTP API connection (recommended for production)"
+      }
+    },
   },
   {
     id: "salesforce-devops-mcp-server",
@@ -1421,7 +1546,24 @@ export const mcpServers: MCPServer[] = [
       "Debug log management and error investigation",
     ],
     githubUrl: "https://github.com/kirtijha/salesforce-devops-mcp-server",
-    defaultEndpoint: "ws://localhost:3003",
+    defaultEndpoint: "ws://localhost:3006",
+    connectionModes: {
+      websocket: {
+        enabled: true,
+        port: 3006,
+        endpoint: "ws://localhost:3006",
+        bridge: "mcp-bridge-devops.js",
+        description: "Legacy WebSocket connection via bridge (compatible with existing setup)"
+      },
+      http: {
+        enabled: true,
+        port: 3003,
+        baseUrl: "http://localhost:3003",
+        healthEndpoint: "/health",
+        toolsEndpoint: "/tools",
+        description: "Direct HTTP API access (modern, no bridge required)"
+      }
+    },
   },
   {
     id: "salesforce-developer-mcp-server",
@@ -1602,6 +1744,40 @@ export const mcpServers: MCPServer[] = [
         description: "Compile TypeScript and start the MCP server",
         code: "npm run build\nnpm start",
       },
+      {
+        step: 4,
+        title: "Claude Desktop Configuration - Local Setup",
+        description: "Configure Claude Desktop for local development",
+        code: `{
+  "mcpServers": {
+    "salesforce-developer-mcp-server": {
+      "command": "node",
+      "args": ["path/to/salesforce-developer-mcp-server/dist/index.js"],
+      "env": {
+        "SALESFORCE_USERNAME": "your_username",
+        "SALESFORCE_PASSWORD": "your_password_with_security_token",
+        "SALESFORCE_LOGIN_URL": "https://login.salesforce.com"
+      }
+    }
+  }
+}`,
+      },
+      {
+        step: 5,
+        title: "Claude Desktop Configuration - Remote/Production",
+        description: "Configure Claude Desktop for remote HTTP API access",
+        code: `{
+  "mcpServers": {
+    "salesforce-developer-mcp-server": {
+      "command": "uvx",
+      "args": ["mcp", "--server", "http://localhost:3002"],
+      "env": {
+        "MCP_API_KEY": "your_api_key"
+      }
+    }
+  }
+}`,
+      },
     ],
     useCases: [
       "Apex class and trigger development with intelligent assistance",
@@ -1616,7 +1792,24 @@ export const mcpServers: MCPServer[] = [
       "API performance testing and optimization",
     ],
     githubUrl: "https://github.com/kirtijha/salesforce-developer-mcp-server",
-    defaultEndpoint: "ws://localhost:3004",
+    defaultEndpoint: "ws://localhost:3007",
+    connectionModes: {
+      websocket: {
+        enabled: true,
+        port: 3007,
+        endpoint: "ws://localhost:3007",
+        bridge: "mcp-bridge-developer.js",
+        description: "Legacy WebSocket connection via bridge (compatible with existing setup)"
+      },
+      http: {
+        enabled: true,
+        port: 3002,
+        baseUrl: "http://localhost:3002",
+        healthEndpoint: "/health",
+        toolsEndpoint: "/tools",
+        description: "Direct HTTP API access (modern, no bridge required)"
+      }
+    },
   },
   {
     id: "salesforce-business-mcp-server",
@@ -2028,7 +2221,24 @@ export const mcpServers: MCPServer[] = [
       "Business process automation and workflow optimization",
     ],
     githubUrl: "https://github.com/kirtijha/salesforce-business-mcp-server",
-    defaultEndpoint: "ws://localhost:3005",
+    defaultEndpoint: "ws://localhost:3008",
+    connectionModes: {
+      websocket: {
+        enabled: true,
+        port: 3008,
+        endpoint: "ws://localhost:3008",
+        bridge: "mcp-bridge-business.js",
+        description: "Legacy WebSocket connection via bridge (compatible with existing setup)"
+      },
+      http: {
+        enabled: true,
+        port: 3001,
+        baseUrl: "http://localhost:3001",
+        healthEndpoint: "/health",
+        toolsEndpoint: "/tools",
+        description: "Direct HTTP API access (modern, no bridge required)"
+      }
+    },
   },
   {
     id: "carbon-salesforce-mcp",
@@ -2108,6 +2318,24 @@ export const mcpServers: MCPServer[] = [
       "Design system consistency checks",
     ],
     githubUrl: "https://github.com/your-org/carbon-salesforce-mcp-server",
+    defaultEndpoint: "ws://localhost:3009",
+    connectionModes: {
+      websocket: {
+        enabled: true,
+        port: 3009,
+        endpoint: "ws://localhost:3009",
+        bridge: "mcp-bridge-carbon.js",
+        description: "Legacy WebSocket connection via bridge (compatible with existing setup)"
+      },
+      http: {
+        enabled: true,
+        port: 3005,
+        baseUrl: "http://localhost:3005",
+        healthEndpoint: "/health",
+        toolsEndpoint: "/tools",
+        description: "Direct HTTP API access (modern, no bridge required)"
+      }
+    },
   },
   {
     id: "milvus-mcp-server",
@@ -2335,5 +2563,23 @@ export const mcpServers: MCPServer[] = [
       "Real-time code search integration for IDE and development tools",
     ],
     githubUrl: "https://github.com/kirtijha/mcp-server-isc-milvus",
+    defaultEndpoint: "ws://localhost:3010",
+    connectionModes: {
+      websocket: {
+        enabled: true,
+        port: 3010,
+        endpoint: "ws://localhost:3010",
+        bridge: "mcp-bridge-milvus.js",
+        description: "Legacy WebSocket connection via bridge (compatible with existing setup)"
+      },
+      http: {
+        enabled: true,
+        port: 3006,
+        baseUrl: "http://localhost:3006",
+        healthEndpoint: "/health",
+        toolsEndpoint: "/tools",
+        description: "Direct HTTP API access (modern, no bridge required)"
+      }
+    },
   },
 ];
