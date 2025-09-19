@@ -1,16 +1,21 @@
 "use client";
 
 import { useState } from "react";
-import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
+import {
+  Dialog,
+  DialogContent,
+  DialogHeader,
+  DialogTitle,
+} from "@/components/ui/dialog";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Alert, AlertDescription } from "@/components/ui/alert";
-import { 
-  CheckCircle, 
-  XCircle, 
+import {
+  CheckCircle,
+  XCircle,
   Clock,
   AlertTriangle,
   User,
@@ -20,7 +25,7 @@ import {
   ExternalLink,
   Mail,
   Tag,
-  Loader2
+  Loader2,
 } from "lucide-react";
 import type { ServerSubmissionDocument } from "@/types/community";
 
@@ -31,11 +36,11 @@ interface SubmissionReviewModalProps {
   onReviewComplete: () => void;
 }
 
-export function SubmissionReviewModal({ 
-  submission, 
-  isOpen, 
-  onClose, 
-  onReviewComplete 
+export function SubmissionReviewModal({
+  submission,
+  isOpen,
+  onClose,
+  onReviewComplete,
 }: SubmissionReviewModalProps) {
   const [reviewNotes, setReviewNotes] = useState("");
   const [isSubmitting, setIsSubmitting] = useState(false);
@@ -51,14 +56,17 @@ export function SubmissionReviewModal({
     setError("");
 
     try {
-      const response = await fetch(`/api/admin/submissions/${submission.submissionId}`, {
-        method: "PUT",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          action,
-          reviewNotes: reviewNotes.trim(),
-        }),
-      });
+      const response = await fetch(
+        `/api/admin/submissions/${submission.submissionId}`,
+        {
+          method: "PUT",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            action,
+            reviewNotes: reviewNotes.trim(),
+          }),
+        }
+      );
 
       if (!response.ok) {
         throw new Error("Failed to submit review");
@@ -116,7 +124,9 @@ export function SubmissionReviewModal({
             <Badge className={`border ${getStatusColor(submission.status)}`}>
               <div className="flex items-center gap-1">
                 {getStatusIcon(submission.status)}
-                <span className="capitalize">{submission.status.replace('_', ' ')}</span>
+                <span className="capitalize">
+                  {submission.status.replace("_", " ")}
+                </span>
               </div>
             </Badge>
           </DialogTitle>
@@ -134,41 +144,59 @@ export function SubmissionReviewModal({
           <TabsContent value="overview" className="space-y-6">
             <Card className="bg-gray-800/50 border-gray-700">
               <CardHeader>
-                <CardTitle className="text-lg text-white">Basic Information</CardTitle>
+                <CardTitle className="text-lg text-white">
+                  Basic Information
+                </CardTitle>
               </CardHeader>
               <CardContent className="space-y-4">
                 <div className="grid grid-cols-2 gap-4">
                   <div>
-                    <label className="text-sm font-medium text-gray-300">Name</label>
+                    <label className="text-sm font-medium text-gray-300">
+                      Name
+                    </label>
                     <p className="text-white">{serverData.name}</p>
                   </div>
                   <div>
-                    <label className="text-sm font-medium text-gray-300">Version</label>
+                    <label className="text-sm font-medium text-gray-300">
+                      Version
+                    </label>
                     <p className="text-white flex items-center gap-2">
                       <GitBranch className="h-4 w-4" />
                       {serverData.version}
                     </p>
                   </div>
                   <div>
-                    <label className="text-sm font-medium text-gray-300">Category</label>
+                    <label className="text-sm font-medium text-gray-300">
+                      Category
+                    </label>
                     <p className="text-white">{serverData.category}</p>
                   </div>
                   <div>
-                    <label className="text-sm font-medium text-gray-300">Language</label>
+                    <label className="text-sm font-medium text-gray-300">
+                      Language
+                    </label>
                     <p className="text-white">{serverData.language}</p>
                   </div>
                 </div>
-                
+
                 <div>
-                  <label className="text-sm font-medium text-gray-300">Description</label>
+                  <label className="text-sm font-medium text-gray-300">
+                    Description
+                  </label>
                   <p className="text-white mt-1">{serverData.description}</p>
                 </div>
 
                 <div>
-                  <label className="text-sm font-medium text-gray-300">Tags</label>
+                  <label className="text-sm font-medium text-gray-300">
+                    Tags
+                  </label>
                   <div className="flex flex-wrap gap-2 mt-1">
                     {serverData.tags?.map((tag, index) => (
-                      <Badge key={index} variant="outline" className="border-gray-600">
+                      <Badge
+                        key={index}
+                        variant="outline"
+                        className="border-gray-600"
+                      >
                         <Tag className="h-3 w-3 mr-1" />
                         {tag}
                       </Badge>
@@ -180,19 +208,25 @@ export function SubmissionReviewModal({
 
             <Card className="bg-gray-800/50 border-gray-700">
               <CardHeader>
-                <CardTitle className="text-lg text-white">Author Information</CardTitle>
+                <CardTitle className="text-lg text-white">
+                  Author Information
+                </CardTitle>
               </CardHeader>
               <CardContent className="space-y-4">
                 <div className="grid grid-cols-2 gap-4">
                   <div>
-                    <label className="text-sm font-medium text-gray-300">Author</label>
+                    <label className="text-sm font-medium text-gray-300">
+                      Author
+                    </label>
                     <p className="text-white flex items-center gap-2">
                       <User className="h-4 w-4" />
                       {serverData.author?.name}
                     </p>
                   </div>
                   <div>
-                    <label className="text-sm font-medium text-gray-300">Email</label>
+                    <label className="text-sm font-medium text-gray-300">
+                      Email
+                    </label>
                     <p className="text-white flex items-center gap-2">
                       <Mail className="h-4 w-4" />
                       {serverData.author?.email}
@@ -204,19 +238,25 @@ export function SubmissionReviewModal({
 
             <Card className="bg-gray-800/50 border-gray-700">
               <CardHeader>
-                <CardTitle className="text-lg text-white">Submission Details</CardTitle>
+                <CardTitle className="text-lg text-white">
+                  Submission Details
+                </CardTitle>
               </CardHeader>
               <CardContent className="space-y-4">
                 <div className="grid grid-cols-2 gap-4">
                   <div>
-                    <label className="text-sm font-medium text-gray-300">Submitted</label>
+                    <label className="text-sm font-medium text-gray-300">
+                      Submitted
+                    </label>
                     <p className="text-white flex items-center gap-2">
                       <Calendar className="h-4 w-4" />
                       {new Date(submission.submittedAt).toLocaleString()}
                     </p>
                   </div>
                   <div>
-                    <label className="text-sm font-medium text-gray-300">Submission Type</label>
+                    <label className="text-sm font-medium text-gray-300">
+                      Submission Type
+                    </label>
                     <p className="text-white">{submission.submissionType}</p>
                   </div>
                 </div>
@@ -228,15 +268,19 @@ export function SubmissionReviewModal({
           <TabsContent value="details" className="space-y-6">
             <Card className="bg-gray-800/50 border-gray-700">
               <CardHeader>
-                <CardTitle className="text-lg text-white">Repository & Links</CardTitle>
+                <CardTitle className="text-lg text-white">
+                  Repository & Links
+                </CardTitle>
               </CardHeader>
               <CardContent className="space-y-4">
                 {serverData.githubUrl && (
                   <div>
-                    <label className="text-sm font-medium text-gray-300">GitHub Repository</label>
-                    <a 
-                      href={serverData.githubUrl} 
-                      target="_blank" 
+                    <label className="text-sm font-medium text-gray-300">
+                      GitHub Repository
+                    </label>
+                    <a
+                      href={serverData.githubUrl}
+                      target="_blank"
                       rel="noopener noreferrer"
                       className="text-blue-400 hover:text-blue-300 flex items-center gap-2 mt-1"
                     >
@@ -249,14 +293,18 @@ export function SubmissionReviewModal({
 
                 {serverData.npmPackage && (
                   <div>
-                    <label className="text-sm font-medium text-gray-300">NPM Package</label>
+                    <label className="text-sm font-medium text-gray-300">
+                      NPM Package
+                    </label>
                     <p className="text-white mt-1">{serverData.npmPackage}</p>
                   </div>
                 )}
 
                 {serverData.license && (
                   <div>
-                    <label className="text-sm font-medium text-gray-300">License</label>
+                    <label className="text-sm font-medium text-gray-300">
+                      License
+                    </label>
                     <p className="text-white mt-1">{serverData.license}</p>
                   </div>
                 )}
@@ -271,7 +319,10 @@ export function SubmissionReviewModal({
                 <CardContent>
                   <ul className="space-y-2">
                     {serverData.features.map((feature, index) => (
-                      <li key={index} className="text-white flex items-start gap-2">
+                      <li
+                        key={index}
+                        className="text-white flex items-start gap-2"
+                      >
                         <CheckCircle className="h-4 w-4 text-green-500 mt-0.5 flex-shrink-0" />
                         {feature}
                       </li>
@@ -281,37 +332,51 @@ export function SubmissionReviewModal({
               </Card>
             )}
 
-            {serverData.setupInstructions && serverData.setupInstructions.length > 0 && (
-              <Card className="bg-gray-800/50 border-gray-700">
-                <CardHeader>
-                  <CardTitle className="text-lg text-white">Setup Instructions</CardTitle>
-                </CardHeader>
-                <CardContent>
-                  <div className="space-y-4">
-                    {serverData.setupInstructions.map((instruction, index) => (
-                      <div key={index} className="border-l-2 border-blue-500 pl-4">
-                        <h4 className="font-medium text-white">
-                          Step {instruction.step}: {instruction.title}
-                        </h4>
-                        <p className="text-gray-300 mt-1">{instruction.description}</p>
-                        {instruction.code && (
-                          <pre className="bg-gray-900 p-3 rounded mt-2 text-sm overflow-x-auto">
-                            <code className="text-green-400">{instruction.code}</code>
-                          </pre>
-                        )}
-                      </div>
-                    ))}
-                  </div>
-                </CardContent>
-              </Card>
-            )}
+            {serverData.setupInstructions &&
+              serverData.setupInstructions.length > 0 && (
+                <Card className="bg-gray-800/50 border-gray-700">
+                  <CardHeader>
+                    <CardTitle className="text-lg text-white">
+                      Setup Instructions
+                    </CardTitle>
+                  </CardHeader>
+                  <CardContent>
+                    <div className="space-y-4">
+                      {serverData.setupInstructions.map(
+                        (instruction, index) => (
+                          <div
+                            key={index}
+                            className="border-l-2 border-blue-500 pl-4"
+                          >
+                            <h4 className="font-medium text-white">
+                              Step {instruction.step}: {instruction.title}
+                            </h4>
+                            <p className="text-gray-300 mt-1">
+                              {instruction.description}
+                            </p>
+                            {instruction.code && (
+                              <pre className="bg-gray-900 p-3 rounded mt-2 text-sm overflow-x-auto">
+                                <code className="text-green-400">
+                                  {instruction.code}
+                                </code>
+                              </pre>
+                            )}
+                          </div>
+                        )
+                      )}
+                    </div>
+                  </CardContent>
+                </Card>
+              )}
           </TabsContent>
 
           {/* Validation Tab */}
           <TabsContent value="validation" className="space-y-6">
             <Card className="bg-gray-800/50 border-gray-700">
               <CardHeader>
-                <CardTitle className="text-lg text-white">Validation Results</CardTitle>
+                <CardTitle className="text-lg text-white">
+                  Validation Results
+                </CardTitle>
               </CardHeader>
               <CardContent className="space-y-4">
                 <div className="grid grid-cols-3 gap-4">
@@ -329,7 +394,9 @@ export function SubmissionReviewModal({
                     ) : (
                       <XCircle className="h-4 w-4 text-red-500" />
                     )}
-                    <span className="text-sm text-gray-300">GitHub Accessible</span>
+                    <span className="text-sm text-gray-300">
+                      GitHub Accessible
+                    </span>
                   </div>
                   <div className="flex items-center gap-2">
                     {validationResults.npmPackageExists ? (
@@ -337,7 +404,9 @@ export function SubmissionReviewModal({
                     ) : (
                       <XCircle className="h-4 w-4 text-red-500" />
                     )}
-                    <span className="text-sm text-gray-300">NPM Package Exists</span>
+                    <span className="text-sm text-gray-300">
+                      NPM Package Exists
+                    </span>
                   </div>
                 </div>
 
@@ -348,7 +417,9 @@ export function SubmissionReviewModal({
                       <div className="font-medium mb-2">Validation Errors:</div>
                       <ul className="space-y-1">
                         {validationResults.errors.map((error, index) => (
-                          <li key={index} className="text-sm">• {error}</li>
+                          <li key={index} className="text-sm">
+                            • {error}
+                          </li>
                         ))}
                       </ul>
                     </AlertDescription>
@@ -359,10 +430,14 @@ export function SubmissionReviewModal({
                   <Alert className="border-yellow-500/20 bg-yellow-500/10">
                     <AlertTriangle className="h-4 w-4 text-yellow-500" />
                     <AlertDescription className="text-yellow-300">
-                      <div className="font-medium mb-2">Validation Warnings:</div>
+                      <div className="font-medium mb-2">
+                        Validation Warnings:
+                      </div>
                       <ul className="space-y-1">
                         {validationResults.warnings.map((warning, index) => (
-                          <li key={index} className="text-sm">• {warning}</li>
+                          <li key={index} className="text-sm">
+                            • {warning}
+                          </li>
                         ))}
                       </ul>
                     </AlertDescription>
@@ -376,7 +451,9 @@ export function SubmissionReviewModal({
           <TabsContent value="review" className="space-y-6">
             <Card className="bg-gray-800/50 border-gray-700">
               <CardHeader>
-                <CardTitle className="text-lg text-white">Review Submission</CardTitle>
+                <CardTitle className="text-lg text-white">
+                  Review Submission
+                </CardTitle>
               </CardHeader>
               <CardContent className="space-y-4">
                 <div>

@@ -418,11 +418,13 @@ export class ServerService {
     );
   }
 
-  async getAllSubmissions(filters: {
-    status?: "pending" | "approved" | "rejected" | "needs_changes";
-    limit?: number;
-    skip?: number;
-  } = {}) {
+  async getAllSubmissions(
+    filters: {
+      status?: "pending" | "approved" | "rejected" | "needs_changes";
+      limit?: number;
+      skip?: number;
+    } = {}
+  ) {
     const collection = await getSubmissionsCollection();
 
     const query: Record<string, unknown> = {};
@@ -434,7 +436,12 @@ export class ServerService {
     const skip = filters.skip || 0;
 
     const [submissions, total] = await Promise.all([
-      collection.find(query).sort({ submittedAt: -1 }).limit(limit).skip(skip).toArray(),
+      collection
+        .find(query)
+        .sort({ submittedAt: -1 })
+        .limit(limit)
+        .skip(skip)
+        .toArray(),
       collection.countDocuments(query),
     ]);
 

@@ -2,15 +2,15 @@
 
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
-import { 
-  Users, 
-  Clock, 
-  CheckCircle, 
-  XCircle, 
+import {
+  Users,
+  Clock,
+  CheckCircle,
+  XCircle,
   AlertTriangle,
   TrendingUp,
   Calendar,
-  BarChart
+  BarChart,
 } from "lucide-react";
 import type { ServerSubmissionDocument } from "@/types/community";
 
@@ -21,10 +21,11 @@ interface AdminStatsProps {
 export function AdminStats({ submissions }: AdminStatsProps) {
   const stats = {
     total: submissions.length,
-    pending: submissions.filter(s => s.status === "pending").length,
-    approved: submissions.filter(s => s.status === "approved").length,
-    rejected: submissions.filter(s => s.status === "rejected").length,
-    needsChanges: submissions.filter(s => s.status === "needs_changes").length,
+    pending: submissions.filter((s) => s.status === "pending").length,
+    approved: submissions.filter((s) => s.status === "approved").length,
+    rejected: submissions.filter((s) => s.status === "rejected").length,
+    needsChanges: submissions.filter((s) => s.status === "needs_changes")
+      .length,
   };
 
   const today = new Date();
@@ -32,12 +33,17 @@ export function AdminStats({ submissions }: AdminStatsProps) {
   const thisMonth = new Date(today.getFullYear(), today.getMonth(), 1);
 
   const recentStats = {
-    today: submissions.filter(s => new Date(s.submittedAt) >= new Date(today.toDateString())).length,
-    thisWeek: submissions.filter(s => new Date(s.submittedAt) >= thisWeek).length,
-    thisMonth: submissions.filter(s => new Date(s.submittedAt) >= thisMonth).length,
+    today: submissions.filter(
+      (s) => new Date(s.submittedAt) >= new Date(today.toDateString())
+    ).length,
+    thisWeek: submissions.filter((s) => new Date(s.submittedAt) >= thisWeek)
+      .length,
+    thisMonth: submissions.filter((s) => new Date(s.submittedAt) >= thisMonth)
+      .length,
   };
 
-  const approvalRate = stats.total > 0 ? Math.round((stats.approved / stats.total) * 100) : 0;
+  const approvalRate =
+    stats.total > 0 ? Math.round((stats.approved / stats.total) * 100) : 0;
 
   return (
     <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
@@ -67,9 +73,7 @@ export function AdminStats({ submissions }: AdminStatsProps) {
         </CardHeader>
         <CardContent>
           <div className="text-2xl font-bold text-white">{stats.pending}</div>
-          <p className="text-xs text-gray-400">
-            Requires attention
-          </p>
+          <p className="text-xs text-gray-400">Requires attention</p>
         </CardContent>
       </Card>
 
@@ -83,9 +87,7 @@ export function AdminStats({ submissions }: AdminStatsProps) {
         </CardHeader>
         <CardContent>
           <div className="text-2xl font-bold text-white">{approvalRate}%</div>
-          <p className="text-xs text-gray-400">
-            {stats.approved} approved
-          </p>
+          <p className="text-xs text-gray-400">{stats.approved} approved</p>
         </CardContent>
       </Card>
 
@@ -98,10 +100,10 @@ export function AdminStats({ submissions }: AdminStatsProps) {
           <Calendar className="h-4 w-4 text-purple-500" />
         </CardHeader>
         <CardContent>
-          <div className="text-2xl font-bold text-white">{recentStats.thisWeek}</div>
-          <p className="text-xs text-gray-400">
-            +{recentStats.today} today
-          </p>
+          <div className="text-2xl font-bold text-white">
+            {recentStats.thisWeek}
+          </div>
+          <p className="text-xs text-gray-400">+{recentStats.today} today</p>
         </CardContent>
       </Card>
 
@@ -124,7 +126,7 @@ export function AdminStats({ submissions }: AdminStatsProps) {
                 {stats.approved}
               </Badge>
             </div>
-            
+
             <div className="flex items-center gap-3">
               <div className="flex items-center gap-2">
                 <Clock className="h-4 w-4 text-yellow-500" />
@@ -134,7 +136,7 @@ export function AdminStats({ submissions }: AdminStatsProps) {
                 {stats.pending}
               </Badge>
             </div>
-            
+
             <div className="flex items-center gap-3">
               <div className="flex items-center gap-2">
                 <AlertTriangle className="h-4 w-4 text-orange-500" />
@@ -144,7 +146,7 @@ export function AdminStats({ submissions }: AdminStatsProps) {
                 {stats.needsChanges}
               </Badge>
             </div>
-            
+
             <div className="flex items-center gap-3">
               <div className="flex items-center gap-2">
                 <XCircle className="h-4 w-4 text-red-500" />
