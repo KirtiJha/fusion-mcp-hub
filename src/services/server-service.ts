@@ -418,6 +418,90 @@ export class ServerService {
     );
   }
 
+  async getAllSubmissions(filters: {
+    status?: "pending" | "approved" | "rejected" | "needs_changes";
+    limit?: number;
+    skip?: number;
+  } = {}) {
+    const collection = await getSubmissionsCollection();
+
+    const query: Record<string, unknown> = {};
+    if (filters.status) {
+      query.status = filters.status;
+    }
+
+    const limit = Math.min(filters.limit || 50, 100);
+    const skip = filters.skip || 0;
+
+    const [submissions, total] = await Promise.all([
+      collection.find(query).sort({ submittedAt: -1 }).limit(limit).skip(skip).toArray(),
+      collection.countDocuments(query),
+    ]);
+
+    const pagination = {
+      page: Math.floor(skip / limit) + 1,
+      limit,
+      total,
+      totalPages: Math.ceil(total / limit),
+      hasNext: skip + limit < total,
+      hasPrev: skip > 0,
+    };
+
+    return { submissions, pagination };
+  }
+
+  async getSubmissionById(submissionId: string) {
+    const collection = await getSubmissionsCollection();
+    return await collection.findOne({ submissionId });
+  }
+
+  async reviewSubmission(
+    submissionId: string,
+    action: "approve" | "reject",
+    reviewedBy: string,
+    reviewNotes?: string
+  ) {
+    const submissionsCollection = await getSubmissionsCollection();
+    const serversCollection = await getServersCollection();
+
+    const submission = await submissionsCollection.findOne({ submissionId });
+    if (!submission) {
+      throw new Error("Submission not found");
+    }
+
+    const now = new Date();
+    const updateData = {
+      status: action === "approve" ? "approved" : "rejected",
+      reviewedBy,
+      reviewedAt: now,
+      reviewNotes,
+    };
+
+    // Update submission status
+    await submissionsCollection.updateOne(
+      { submissionId },
+      { $set: updateData }
+    );
+
+    // If approved, add to servers collection
+    if (action === "approve") {
+      const serverData = {
+        ...submission.serverData,
+        status: "approved" as const,
+        approvedBy: reviewedBy,
+        approvedAt: now,
+        lastUpdated: now,
+      };
+
+      await serversCollection.insertOne({
+        ...serverData,
+        _id: new ObjectId(),
+      });
+    }
+
+    return { ...submission, ...updateData };
+  }
+
   private convertToPublicServer(doc: MCPServerDocument): MCPServer {
     // eslint-disable-next-line @typescript-eslint/no-unused-vars
     const { _id, ...server } = doc;

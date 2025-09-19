@@ -229,10 +229,51 @@ export function CommunityHub({
     license: string;
   }) => {
     try {
-      const response = await fetch("/api/community/servers/submit", {
+      // Transform form data to match API expectations
+      const transformedData = {
+        name: data.name,
+        description: data.description,
+        version: data.version,
+        language: "TypeScript", // Default language since form doesn't have this field
+        category: data.category,
+        icon: "🔧", // Default icon
+        color: "#3b82f6", // Default color
+        githubUrl: data.githubUrl,
+        license: data.license,
+        tags: data.tags
+          .split(",")
+          .map((tag: string) => tag.trim())
+          .filter((tag: string) => tag.length > 0),
+        author: {
+          name: data.authorName,
+          email: data.authorEmail,
+        },
+        features: [],
+        useCases: [],
+        tools: [],
+        setupInstructions: [
+          {
+            step: 1,
+            title: "Requirements",
+            description: data.requirements || "No special requirements",
+          },
+          {
+            step: 2,
+            title: "Installation",
+            description: data.installation,
+          },
+          {
+            step: 3,
+            title: "Configuration",
+            description: data.configuration || "No configuration required",
+          },
+        ],
+      };
+
+      const response = await fetch("/api/servers/submit", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(data),
+        body: JSON.stringify(transformedData),
       });
 
       if (!response.ok) {
