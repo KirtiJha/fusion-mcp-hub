@@ -1002,14 +1002,15 @@ export const mcpServers: MCPServer[] = [
         port: 3001,
         endpoint: "ws://localhost:3001",
         bridge: "mcp-bridge.js",
-        description: "Legacy WebSocket connection via bridge (compatible with existing setup)"
+        description:
+          "Legacy WebSocket connection via bridge (compatible with existing setup)",
       },
       http: {
         enabled: true,
         port: 3000,
         endpoint: "http://localhost:3000",
-        description: "Direct HTTP API connection (recommended for production)"
-      }
+        description: "Direct HTTP API connection (recommended for production)",
+      },
     },
   },
   {
@@ -1331,14 +1332,15 @@ export const mcpServers: MCPServer[] = [
         port: 3005,
         endpoint: "ws://localhost:3005",
         bridge: "mcp-bridge-admin.js",
-        description: "Legacy WebSocket connection via bridge (compatible with existing setup)"
+        description:
+          "Legacy WebSocket connection via bridge (compatible with existing setup)",
       },
       http: {
         enabled: true,
         port: 3004,
         endpoint: "http://localhost:3004",
-        description: "Direct HTTP API connection (recommended for production)"
-      }
+        description: "Direct HTTP API connection (recommended for production)",
+      },
     },
   },
   {
@@ -1553,7 +1555,8 @@ export const mcpServers: MCPServer[] = [
         port: 3006,
         endpoint: "ws://localhost:3006",
         bridge: "mcp-bridge-devops.js",
-        description: "Legacy WebSocket connection via bridge (compatible with existing setup)"
+        description:
+          "Legacy WebSocket connection via bridge (compatible with existing setup)",
       },
       http: {
         enabled: true,
@@ -1561,8 +1564,8 @@ export const mcpServers: MCPServer[] = [
         baseUrl: "http://localhost:3003",
         healthEndpoint: "/health",
         toolsEndpoint: "/tools",
-        description: "Direct HTTP API access (modern, no bridge required)"
-      }
+        description: "Direct HTTP API access (modern, no bridge required)",
+      },
     },
   },
   {
@@ -1799,7 +1802,8 @@ export const mcpServers: MCPServer[] = [
         port: 3007,
         endpoint: "ws://localhost:3007",
         bridge: "mcp-bridge-developer.js",
-        description: "Legacy WebSocket connection via bridge (compatible with existing setup)"
+        description:
+          "Legacy WebSocket connection via bridge (compatible with existing setup)",
       },
       http: {
         enabled: true,
@@ -1807,8 +1811,8 @@ export const mcpServers: MCPServer[] = [
         baseUrl: "http://localhost:3002",
         healthEndpoint: "/health",
         toolsEndpoint: "/tools",
-        description: "Direct HTTP API access (modern, no bridge required)"
-      }
+        description: "Direct HTTP API access (modern, no bridge required)",
+      },
     },
   },
   {
@@ -2228,7 +2232,8 @@ export const mcpServers: MCPServer[] = [
         port: 3008,
         endpoint: "ws://localhost:3008",
         bridge: "mcp-bridge-business.js",
-        description: "Legacy WebSocket connection via bridge (compatible with existing setup)"
+        description:
+          "Legacy WebSocket connection via bridge (compatible with existing setup)",
       },
       http: {
         enabled: true,
@@ -2236,8 +2241,8 @@ export const mcpServers: MCPServer[] = [
         baseUrl: "http://localhost:3001",
         healthEndpoint: "/health",
         toolsEndpoint: "/tools",
-        description: "Direct HTTP API access (modern, no bridge required)"
-      }
+        description: "Direct HTTP API access (modern, no bridge required)",
+      },
     },
   },
   {
@@ -2325,7 +2330,8 @@ export const mcpServers: MCPServer[] = [
         port: 3009,
         endpoint: "ws://localhost:3009",
         bridge: "mcp-bridge-carbon.js",
-        description: "Legacy WebSocket connection via bridge (compatible with existing setup)"
+        description:
+          "Legacy WebSocket connection via bridge (compatible with existing setup)",
       },
       http: {
         enabled: true,
@@ -2333,8 +2339,8 @@ export const mcpServers: MCPServer[] = [
         baseUrl: "http://localhost:3005",
         healthEndpoint: "/health",
         toolsEndpoint: "/tools",
-        description: "Direct HTTP API access (modern, no bridge required)"
-      }
+        description: "Direct HTTP API access (modern, no bridge required)",
+      },
     },
   },
   {
@@ -2570,7 +2576,8 @@ export const mcpServers: MCPServer[] = [
         port: 3010,
         endpoint: "ws://localhost:3010",
         bridge: "mcp-bridge-milvus.js",
-        description: "Legacy WebSocket connection via bridge (compatible with existing setup)"
+        description:
+          "Legacy WebSocket connection via bridge (compatible with existing setup)",
       },
       http: {
         enabled: true,
@@ -2578,8 +2585,8 @@ export const mcpServers: MCPServer[] = [
         baseUrl: "http://localhost:3006",
         healthEndpoint: "/health",
         toolsEndpoint: "/tools",
-        description: "Direct HTTP API access (modern, no bridge required)"
-      }
+        description: "Direct HTTP API access (modern, no bridge required)",
+      },
     },
   },
 ];

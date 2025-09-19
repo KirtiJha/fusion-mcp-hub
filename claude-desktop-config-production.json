@@ -2,7 +2,10 @@
   "mcpServers": {
     "salesforce-main": {
       "command": "node",
-      "args": ["-e", "require('node-fetch')('https://your-salesforce-main.ibmcloud.com/tools').then(r=>r.json()).then(console.log)"],
+      "args": [
+        "-e",
+        "require('node-fetch')('https://your-salesforce-main.ibmcloud.com/tools').then(r=>r.json()).then(console.log)"
+      ],
       "env": {
         "MCP_SERVER_URL": "https://your-salesforce-main.ibmcloud.com",
         "SALESFORCE_USERNAME": "your.username@company.com",
@@ -10,8 +13,11 @@
       }
     },
     "salesforce-business": {
-      "command": "node", 
-      "args": ["-e", "require('node-fetch')('https://your-salesforce-business.ibmcloud.com/tools').then(r=>r.json()).then(console.log)"],
+      "command": "node",
+      "args": [
+        "-e",
+        "require('node-fetch')('https://your-salesforce-business.ibmcloud.com/tools').then(r=>r.json()).then(console.log)"
+      ],
       "env": {
         "MCP_SERVER_URL": "https://your-salesforce-business.ibmcloud.com",
         "SALESFORCE_USERNAME": "your.username@company.com",
@@ -20,7 +26,10 @@
     },
     "salesforce-developer": {
       "command": "node",
-      "args": ["-e", "require('node-fetch')('https://your-salesforce-developer.ibmcloud.com/tools').then(r=>r.json()).then(console.log)"],
+      "args": [
+        "-e",
+        "require('node-fetch')('https://your-salesforce-developer.ibmcloud.com/tools').then(r=>r.json()).then(console.log)"
+      ],
       "env": {
         "MCP_SERVER_URL": "https://your-salesforce-developer.ibmcloud.com",
         "SALESFORCE_USERNAME": "your.username@company.com",
@@ -29,7 +38,10 @@
     },
     "salesforce-devops": {
       "command": "node",
-      "args": ["-e", "require('node-fetch')('https://your-salesforce-devops.ibmcloud.com/tools').then(r=>r.json()).then(console.log)"],
+      "args": [
+        "-e",
+        "require('node-fetch')('https://your-salesforce-devops.ibmcloud.com/tools').then(r=>r.json()).then(console.log)"
+      ],
       "env": {
         "MCP_SERVER_URL": "https://your-salesforce-devops.ibmcloud.com",
         "SALESFORCE_USERNAME": "your.username@company.com",
@@ -38,7 +50,10 @@
     },
     "salesforce-admin": {
       "command": "node",
-      "args": ["-e", "require('node-fetch')('https://your-salesforce-admin.ibmcloud.com/tools').then(r=>r.json()).then(console.log)"],
+      "args": [
+        "-e",
+        "require('node-fetch')('https://your-salesforce-admin.ibmcloud.com/tools').then(r=>r.json()).then(console.log)"
+      ],
       "env": {
         "MCP_SERVER_URL": "https://your-salesforce-admin.ibmcloud.com",
         "SALESFORCE_USERNAME": "your.username@company.com",
@@ -47,7 +62,10 @@
     },
     "carbon-salesforce": {
       "command": "node",
-      "args": ["-e", "require('node-fetch')('https://your-carbon-salesforce.ibmcloud.com/tools').then(r=>r.json()).then(console.log)"],
+      "args": [
+        "-e",
+        "require('node-fetch')('https://your-carbon-salesforce.ibmcloud.com/tools').then(r=>r.json()).then(console.log)"
+      ],
       "env": {
         "MCP_SERVER_URL": "https://your-carbon-salesforce.ibmcloud.com",
         "GITHUB_TOKEN": "your_github_enterprise_token",
@@ -56,7 +74,10 @@
     },
     "milvus-vector": {
       "command": "node",
-      "args": ["-e", "require('node-fetch')('https://your-milvus-vector.ibmcloud.com/tools').then(r=>r.json()).then(console.log)"],
+      "args": [
+        "-e",
+        "require('node-fetch')('https://your-milvus-vector.ibmcloud.com/tools').then(r=>r.json()).then(console.log)"
+      ],
       "env": {
         "MCP_SERVER_URL": "https://your-milvus-vector.ibmcloud.com",
         "MILVUS_URI": "https://your-milvus-cluster.zillizcloud.com:19530",

@@ -9,12 +9,16 @@ const inter = Inter({
 });
 
 export const metadata: Metadata = {
-  title: "ISC Code-Connect MCP Hub",
-  description: "Empowering Salesforce developers with AI-powered Model Context Protocol servers. Access Carbon design patterns, leverage vector search, and automate development workflows.",
-  keywords: ["Salesforce", "MCP", "Model Context Protocol", "AI", "Development", "Carbon", "Vector Search"],
-  authors: [{ name: "IBM Sales Cloud Team" }],
+  title: "Code-Connect MCP Hub",
+  description:
+    "AI-powered MCP servers for Salesforce development. Streamline your workflow with intelligent automation tools.",
+  icons: {
+    icon: "/favicon.svg",
+    shortcut: "/favicon.svg",
+    apple: "/favicon.svg",
+  },
   openGraph: {
-    title: "ISC Code-Connect MCP Hub",
+    title: "Code-Connect MCP Hub",
     description: "AI-powered MCP servers for Salesforce development",
     type: "website",
   },
@@ -27,7 +31,9 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="en">
-      <body className={`${inter.variable} font-sans antialiased min-h-screen bg-gray-950 relative`}>
+      <body
+        className={`${inter.variable} font-sans antialiased min-h-screen bg-gray-950 relative`}
+      >
         {/* Global Hero-style background for entire application */}
         <div className="fixed inset-0 bg-gray-950 z-0">
           {/* Gradient Orbs - exact same as Hero */}
@@ -37,7 +43,7 @@ export default function RootLayout({
 
           {/* Grid Pattern - exact same as Hero */}
           <div className="absolute inset-0 bg-[linear-gradient(rgba(255,255,255,.05)_1px,transparent_1px),linear-gradient(90deg,rgba(255,255,255,.05)_1px,transparent_1px)] bg-[size:50px_50px] [mask-image:radial-gradient(ellipse_80%_80%_at_50%_50%,black,transparent)]"></div>
-          
+
           {/* Floating Particles - simplified version */}
           <div className="absolute inset-0">
             <div className="absolute top-[20%] left-[15%] w-1 h-1 bg-white/30 rounded-full animate-pulse"></div>
@@ -53,9 +59,7 @@ export default function RootLayout({
 
         {/* Content wrapper with relative positioning */}
         <div className="relative z-10 min-h-screen">
-          <MCPProvider>
-            {children}
-          </MCPProvider>
+          <MCPProvider>{children}</MCPProvider>
         </div>
       </body>
     </html>

@@ -1,58 +1,62 @@
 "use client";
 
-import { motion } from 'framer-motion';
-import { Copy, Check, Terminal, Package } from 'lucide-react';
-import { useState } from 'react';
-import type { MCPServer } from '@/data/mcpServers';
+import { motion } from "framer-motion";
+import { Copy, Check, Terminal, Package } from "lucide-react";
+import { useState } from "react";
+import type { MCPServer } from "@/data/mcpServers";
 
 interface ServerInstallationProps {
   server: MCPServer;
 }
 
-export default function ServerInstallation({ server }: ServerInstallationProps) {
+export default function ServerInstallation({
+  server,
+}: ServerInstallationProps) {
   const [copiedStep, setCopiedStep] = useState<number | null>(null);
 
   // Use server.setupInstructions if available, otherwise fall back to generic steps
-  const installSteps = server.setupInstructions && server.setupInstructions.length > 0 
-    ? server.setupInstructions.map(step => ({
-        title: step.title,
-        description: step.description,
-        commands: step.code ? step.code.split('\n') : []
-      }))
-    : [
-        {
-          title: 'Install via npm',
-          description: 'Install the MCP server using your preferred package manager',
-          commands: [
-            `npm install ${server.id}`,
-            `# or with yarn`,
-            `yarn add ${server.id}`
-          ]
-        },
-        {
-          title: 'Configure MCP Client',
-          description: 'Add the server to your MCP client configuration',
-          commands: [
-            `{`,
-            `  "mcpServers": {`,
-            `    "${server.id}": {`,
-            `      "command": "npx",`,
-            `      "args": ["${server.id}"]`,
-            `    }`,
-            `  }`,
-            `}`
-          ]
-        },
-        {
-          title: 'Environment Setup',
-          description: 'Set up required environment variables',
-          commands: [
-            `export SALESFORCE_USERNAME="your-username"`,
-            `export SALESFORCE_PASSWORD="your-password"`,
-            `export SALESFORCE_SECURITY_TOKEN="your-token"`
-          ]
-        }
-      ];
+  const installSteps =
+    server.setupInstructions && server.setupInstructions.length > 0
+      ? server.setupInstructions.map((step) => ({
+          title: step.title,
+          description: step.description,
+          commands: step.code ? step.code.split("\n") : [],
+        }))
+      : [
+          {
+            title: "Install via npm",
+            description:
+              "Install the MCP server using your preferred package manager",
+            commands: [
+              `npm install ${server.id}`,
+              `# or with yarn`,
+              `yarn add ${server.id}`,
+            ],
+          },
+          {
+            title: "Configure MCP Client",
+            description: "Add the server to your MCP client configuration",
+            commands: [
+              `{`,
+              `  "mcpServers": {`,
+              `    "${server.id}": {`,
+              `      "command": "npx",`,
+              `      "args": ["${server.id}"]`,
+              `    }`,
+              `  }`,
+              `}`,
+            ],
+          },
+          {
+            title: "Environment Setup",
+            description: "Set up required environment variables",
+            commands: [
+              `export SALESFORCE_USERNAME="your-username"`,
+              `export SALESFORCE_PASSWORD="your-password"`,
+              `export SALESFORCE_SECURITY_TOKEN="your-token"`,
+            ],
+          },
+        ];
 
   const copyToClipboard = async (text: string, stepIndex: number) => {
     try {
@@ -60,7 +64,7 @@ export default function ServerInstallation({ server }: ServerInstallationProps) 
       setCopiedStep(stepIndex);
       setTimeout(() => setCopiedStep(null), 2000);
     } catch (err) {
-      console.error('Failed to copy:', err);
+      console.error("Failed to copy:", err);
     }
   };
 
@@ -74,9 +78,12 @@ export default function ServerInstallation({ server }: ServerInstallationProps) 
         {/* Main Installation Steps */}
         <div className="lg:col-span-2 space-y-6">
           <div>
-            <h2 className="text-xl font-semibold text-white mb-2">Installation Guide</h2>
+            <h2 className="text-xl font-semibold text-white mb-2">
+              Installation Guide
+            </h2>
             <p className="text-white/70">
-              Follow these steps to install and configure the {server.name} MCP server.
+              Follow these steps to install and configure the {server.name} MCP
+              server.
             </p>
           </div>
 
@@ -93,15 +100,21 @@ export default function ServerInstallation({ server }: ServerInstallationProps) 
                   {index + 1}
                 </div>
                 <div className="flex-1">
-                  <h3 className="font-semibold text-white mb-2">{step.title}</h3>
-                  <p className="text-white/70 text-sm mb-4">{step.description}</p>
-                  
+                  <h3 className="font-semibold text-white mb-2">
+                    {step.title}
+                  </h3>
+                  <p className="text-white/70 text-sm mb-4">
+                    {step.description}
+                  </p>
+
                   <div className="relative">
                     <pre className="bg-black/30 rounded-lg p-4 text-sm text-white/80 font-mono overflow-x-auto">
-                      {step.commands.join('\n')}
+                      {step.commands.join("\n")}
                     </pre>
                     <button
-                      onClick={() => copyToClipboard(step.commands.join('\n'), index)}
+                      onClick={() =>
+                        copyToClipboard(step.commands.join("\n"), index)
+                      }
                       className="absolute top-3 right-3 p-2 bg-gradient-to-r from-slate-700/80 to-slate-600/80 hover:from-slate-600/90 hover:to-slate-500/90 rounded-xl transition-all shadow-lg backdrop-blur-sm"
                       title="Copy to clipboard"
                     >

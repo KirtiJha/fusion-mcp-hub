@@ -2,7 +2,14 @@
   "mcpServers": {
     "salesforce-main": {
       "command": "npx",
-      "args": ["-y", "@kirtijha/salesforce-mcp-server", "--transport", "http", "--port", "3000"],
+      "args": [
+        "-y",
+        "@kirtijha/salesforce-mcp-server",
+        "--transport",
+        "http",
+        "--port",
+        "3000"
+      ],
       "env": {
         "SALESFORCE_USERNAME": "your.username@company.com",
         "SALESFORCE_PASSWORD": "your_password_with_security_token",
@@ -10,8 +17,15 @@
       }
     },
     "salesforce-business": {
-      "command": "npx", 
-      "args": ["-y", "@kirtijha/salesforce-business-mcp-server", "--transport", "http", "--port", "3001"],
+      "command": "npx",
+      "args": [
+        "-y",
+        "@kirtijha/salesforce-business-mcp-server",
+        "--transport",
+        "http",
+        "--port",
+        "3001"
+      ],
       "env": {
         "SALESFORCE_USERNAME": "your.username@company.com",
         "SALESFORCE_PASSWORD": "your_password_with_security_token",
@@ -20,25 +34,46 @@
     },
     "salesforce-developer": {
       "command": "npx",
-      "args": ["-y", "@kirtijha/salesforce-developer-mcp-server", "--transport", "http", "--port", "3002"],
+      "args": [
+        "-y",
+        "@kirtijha/salesforce-developer-mcp-server",
+        "--transport",
+        "http",
+        "--port",
+        "3002"
+      ],
       "env": {
-        "SALESFORCE_USERNAME": "your.username@company.com", 
+        "SALESFORCE_USERNAME": "your.username@company.com",
         "SALESFORCE_PASSWORD": "your_password_with_security_token",
         "PORT": "3002"
       }
     },
     "salesforce-devops": {
       "command": "npx",
-      "args": ["-y", "@kirtijha/salesforce-devops-mcp-server", "--transport", "http", "--port", "3003"],
+      "args": [
+        "-y",
+        "@kirtijha/salesforce-devops-mcp-server",
+        "--transport",
+        "http",
+        "--port",
+        "3003"
+      ],
       "env": {
         "SALESFORCE_USERNAME": "your.username@company.com",
-        "SALESFORCE_PASSWORD": "your_password_with_security_token", 
+        "SALESFORCE_PASSWORD": "your_password_with_security_token",
         "PORT": "3003"
       }
     },
     "salesforce-admin": {
       "command": "npx",
-      "args": ["-y", "@kirtijha/salesforce-admin-mcp-server", "--transport", "http", "--port", "3004"],
+      "args": [
+        "-y",
+        "@kirtijha/salesforce-admin-mcp-server",
+        "--transport",
+        "http",
+        "--port",
+        "3004"
+      ],
       "env": {
         "SALESFORCE_USERNAME": "your.username@company.com",
         "SALESFORCE_PASSWORD": "your_password_with_security_token",
@@ -47,7 +82,14 @@
     },
     "carbon-salesforce": {
       "command": "npx",
-      "args": ["-y", "@kirtijha/carbon-salesforce-mcp-server", "--transport", "http", "--port", "3005"],
+      "args": [
+        "-y",
+        "@kirtijha/carbon-salesforce-mcp-server",
+        "--transport",
+        "http",
+        "--port",
+        "3005"
+      ],
       "env": {
         "GITHUB_TOKEN": "your_github_enterprise_token",
         "GITHUB_API_URL": "https://github.your-company.com/api/v3",

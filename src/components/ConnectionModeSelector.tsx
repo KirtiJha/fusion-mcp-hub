@@ -1,38 +1,43 @@
-'use client'
+"use client";
 
-import React, { useState } from 'react'
-import { motion, AnimatePresence } from 'framer-motion'
-import { 
-  Globe, 
-  Zap, 
-  Copy, 
-  Check, 
+import React, { useState } from "react";
+import { motion, AnimatePresence } from "framer-motion";
+import {
+  Globe,
+  Zap,
+  Copy,
+  Check,
   ExternalLink,
   Terminal,
   Play,
-  Settings
-} from 'lucide-react'
-import type { MCPServer } from '../data/mcpServers'
+  Settings,
+} from "lucide-react";
+import type { MCPServer } from "../data/mcpServers";
 
 interface ConnectionModeSelectorProps {
-  server: MCPServer
-  onModeChange?: (mode: 'http' | 'websocket') => void
+  server: MCPServer;
+  onModeChange?: (mode: "http" | "websocket") => void;
 }
 
-export default function ConnectionModeSelector({ server, onModeChange }: ConnectionModeSelectorProps) {
-  const [selectedMode, setSelectedMode] = useState<'http' | 'websocket'>('http')
-  const [copiedItem, setCopiedItem] = useState<string | null>(null)
+export default function ConnectionModeSelector({
+  server,
+  onModeChange,
+}: ConnectionModeSelectorProps) {
+  const [selectedMode, setSelectedMode] = useState<"http" | "websocket">(
+    "http"
+  );
+  const [copiedItem, setCopiedItem] = useState<string | null>(null);
 
-  const handleModeChange = (mode: 'http' | 'websocket') => {
-    setSelectedMode(mode)
-    onModeChange?.(mode)
-  }
+  const handleModeChange = (mode: "http" | "websocket") => {
+    setSelectedMode(mode);
+    onModeChange?.(mode);
+  };
 
   const copyToClipboard = (text: string, item: string) => {
-    navigator.clipboard.writeText(text)
-    setCopiedItem(item)
-    setTimeout(() => setCopiedItem(null), 2000)
-  }
+    navigator.clipboard.writeText(text);
+    setCopiedItem(item);
+    setTimeout(() => setCopiedItem(null), 2000);
+  };
 
   if (!server.connectionModes) {
     return (
@@ -41,12 +46,12 @@ export default function ConnectionModeSelector({ server, onModeChange }: Connect
           Connection modes not configured for this server.
         </p>
       </div>
-    )
+    );
   }
 
-  const httpMode = server.connectionModes.http
-  const wsMode = server.connectionModes.websocket
-  const currentMode = selectedMode === 'http' ? httpMode : wsMode
+  const httpMode = server.connectionModes.http;
+  const wsMode = server.connectionModes.websocket;
+  const currentMode = selectedMode === "http" ? httpMode : wsMode;
 
   return (
     <div className="space-y-6">
@@ -54,11 +59,11 @@ export default function ConnectionModeSelector({ server, onModeChange }: Connect
       <div className="flex gap-2">
         {httpMode?.enabled && (
           <motion.button
-            onClick={() => handleModeChange('http')}
+            onClick={() => handleModeChange("http")}
             className={`flex items-center gap-2 px-4 py-2 rounded-lg text-sm font-medium transition-all ${
-              selectedMode === 'http'
-                ? 'bg-green-500/20 text-green-400 border border-green-500/30'
-                : 'bg-slate-700/50 text-slate-400 hover:bg-slate-700 hover:text-slate-300'
+              selectedMode === "http"
+                ? "bg-green-500/20 text-green-400 border border-green-500/30"
+                : "bg-slate-700/50 text-slate-400 hover:bg-slate-700 hover:text-slate-300"
             }`}
             whileHover={{ scale: 1.02 }}
             whileTap={{ scale: 0.98 }}
@@ -73,11 +78,11 @@ export default function ConnectionModeSelector({ server, onModeChange }: Connect
 
         {wsMode?.enabled && (
           <motion.button
-            onClick={() => handleModeChange('websocket')}
+            onClick={() => handleModeChange("websocket")}
             className={`flex items-center gap-2 px-4 py-2 rounded-lg text-sm font-medium transition-all ${
-              selectedMode === 'websocket'
-                ? 'bg-blue-500/20 text-blue-400 border border-blue-500/30'
-                : 'bg-slate-700/50 text-slate-400 hover:bg-slate-700 hover:text-slate-300'
+              selectedMode === "websocket"
+                ? "bg-blue-500/20 text-blue-400 border border-blue-500/30"
+                : "bg-slate-700/50 text-slate-400 hover:bg-slate-700 hover:text-slate-300"
             }`}
             whileHover={{ scale: 1.02 }}
             whileTap={{ scale: 0.98 }}
@@ -106,18 +111,22 @@ export default function ConnectionModeSelector({ server, onModeChange }: Connect
               {/* Header */}
               <div className="flex items-center justify-between">
                 <h3 className="text-lg font-semibold text-white flex items-center gap-2">
-                  {selectedMode === 'http' ? (
+                  {selectedMode === "http" ? (
                     <Globe className="w-5 h-5 text-green-400" />
                   ) : (
                     <Zap className="w-5 h-5 text-blue-400" />
                   )}
-                  {selectedMode === 'http' ? 'HTTP API Connection' : 'WebSocket Connection'}
+                  {selectedMode === "http"
+                    ? "HTTP API Connection"
+                    : "WebSocket Connection"}
                 </h3>
-                <span className={`px-2 py-1 rounded text-xs font-medium ${
-                  selectedMode === 'http' 
-                    ? 'bg-green-500/20 text-green-400' 
-                    : 'bg-blue-500/20 text-blue-400'
-                }`}>
+                <span
+                  className={`px-2 py-1 rounded text-xs font-medium ${
+                    selectedMode === "http"
+                      ? "bg-green-500/20 text-green-400"
+                      : "bg-blue-500/20 text-blue-400"
+                  }`}
+                >
                   Port {currentMode.port}
                 </span>
               </div>
@@ -139,12 +148,14 @@ export default function ConnectionModeSelector({ server, onModeChange }: Connect
                       {currentMode.endpoint}
                     </code>
                     <motion.button
-                      onClick={() => copyToClipboard(currentMode.endpoint || '', 'endpoint')}
+                      onClick={() =>
+                        copyToClipboard(currentMode.endpoint || "", "endpoint")
+                      }
                       className="text-slate-400 hover:text-white transition-colors"
                       whileHover={{ scale: 1.1 }}
                       whileTap={{ scale: 0.9 }}
                     >
-                      {copiedItem === 'endpoint' ? (
+                      {copiedItem === "endpoint" ? (
                         <Check className="w-4 h-4 text-green-400" />
                       ) : (
                         <Copy className="w-4 h-4" />
@@ -154,7 +165,7 @@ export default function ConnectionModeSelector({ server, onModeChange }: Connect
                 </div>
 
                 {/* Bridge File (WebSocket only) */}
-                {selectedMode === 'websocket' && wsMode?.bridge && (
+                {selectedMode === "websocket" && wsMode?.bridge && (
                   <div>
                     <label className="block text-sm font-medium text-slate-400 mb-1">
                       Bridge File
@@ -164,12 +175,14 @@ export default function ConnectionModeSelector({ server, onModeChange }: Connect
                         {wsMode.bridge}
                       </code>
                       <motion.button
-                        onClick={() => copyToClipboard(wsMode.bridge!, 'bridge')}
+                        onClick={() =>
+                          copyToClipboard(wsMode.bridge!, "bridge")
+                        }
                         className="text-slate-400 hover:text-white transition-colors"
                         whileHover={{ scale: 1.1 }}
                         whileTap={{ scale: 0.9 }}
                       >
-                        {copiedItem === 'bridge' ? (
+                        {copiedItem === "bridge" ? (
                           <Check className="w-4 h-4 text-green-400" />
                         ) : (
                           <Copy className="w-4 h-4" />
@@ -181,10 +194,15 @@ export default function ConnectionModeSelector({ server, onModeChange }: Connect
 
                 {/* Quick Actions */}
                 <div className="flex gap-2 pt-2">
-                  {selectedMode === 'http' && (
+                  {selectedMode === "http" && (
                     <>
                       <motion.button
-                        onClick={() => window.open(`${currentMode.endpoint}/health`, '_blank')}
+                        onClick={() =>
+                          window.open(
+                            `${currentMode.endpoint}/health`,
+                            "_blank"
+                          )
+                        }
                         className="flex items-center gap-2 px-3 py-2 bg-green-500/20 text-green-400 rounded-lg hover:bg-green-500/30 transition-colors text-sm"
                         whileHover={{ scale: 1.02 }}
                         whileTap={{ scale: 0.98 }}
@@ -193,9 +211,11 @@ export default function ConnectionModeSelector({ server, onModeChange }: Connect
                         Test Health
                         <ExternalLink className="w-3 h-3" />
                       </motion.button>
-                      
+
                       <motion.button
-                        onClick={() => window.open(`${currentMode.endpoint}/tools`, '_blank')}
+                        onClick={() =>
+                          window.open(`${currentMode.endpoint}/tools`, "_blank")
+                        }
                         className="flex items-center gap-2 px-3 py-2 bg-green-500/20 text-green-400 rounded-lg hover:bg-green-500/30 transition-colors text-sm"
                         whileHover={{ scale: 1.02 }}
                         whileTap={{ scale: 0.98 }}
@@ -207,15 +227,19 @@ export default function ConnectionModeSelector({ server, onModeChange }: Connect
                     </>
                   )}
 
-                  {selectedMode === 'websocket' && (
+                  {selectedMode === "websocket" && (
                     <motion.button
-                      onClick={() => copyToClipboard(`node ${wsMode?.bridge}`, 'command')}
+                      onClick={() =>
+                        copyToClipboard(`node ${wsMode?.bridge}`, "command")
+                      }
                       className="flex items-center gap-2 px-3 py-2 bg-blue-500/20 text-blue-400 rounded-lg hover:bg-blue-500/30 transition-colors text-sm"
                       whileHover={{ scale: 1.02 }}
                       whileTap={{ scale: 0.98 }}
                     >
                       <Terminal className="w-4 h-4" />
-                      {copiedItem === 'command' ? 'Copied!' : 'Copy Start Command'}
+                      {copiedItem === "command"
+                        ? "Copied!"
+                        : "Copy Start Command"}
                     </motion.button>
                   )}
                 </div>
@@ -228,14 +252,18 @@ export default function ConnectionModeSelector({ server, onModeChange }: Connect
                 </label>
                 <div className="bg-slate-900/50 border border-slate-600/50 rounded-lg overflow-hidden">
                   <div className="flex items-center justify-between bg-slate-800/50 px-3 py-2 border-b border-slate-600/50">
-                    <span className="text-xs text-slate-400 font-mono">JSON</span>
+                    <span className="text-xs text-slate-400 font-mono">
+                      JSON
+                    </span>
                     <motion.button
-                      onClick={() => copyToClipboard(getClaudeConfig(), 'config')}
+                      onClick={() =>
+                        copyToClipboard(getClaudeConfig(), "config")
+                      }
                       className="text-slate-400 hover:text-white transition-colors"
                       whileHover={{ scale: 1.1 }}
                       whileTap={{ scale: 0.9 }}
                     >
-                      {copiedItem === 'config' ? (
+                      {copiedItem === "config" ? (
                         <Check className="w-4 h-4 text-green-400" />
                       ) : (
                         <Copy className="w-4 h-4" />
@@ -252,37 +280,49 @@ export default function ConnectionModeSelector({ server, onModeChange }: Connect
         </motion.div>
       </AnimatePresence>
     </div>
-  )
+  );
 
   function getClaudeConfig(): string {
-    if (selectedMode === 'http' && httpMode) {
-      return JSON.stringify({
-        mcpServers: {
-          [server.id]: {
-            command: "curl",
-            args: [
-              "-X", "POST",
-              `${httpMode.endpoint}/tools/{tool_name}`,
-              "-H", "Content-Type: application/json",
-              "-H", "Authorization: Bearer your-token",
-              "-d", "@-"
-            ]
-          }
-        }
-      }, null, 2)
-    } else if (selectedMode === 'websocket' && wsMode) {
-      return JSON.stringify({
-        mcpServers: {
-          [server.id]: {
-            command: "node",
-            args: [wsMode.bridge || "bridge.js"],
-            env: {
-              "SERVER_ENDPOINT": wsMode.endpoint
-            }
-          }
-        }
-      }, null, 2)
+    if (selectedMode === "http" && httpMode) {
+      return JSON.stringify(
+        {
+          mcpServers: {
+            [server.id]: {
+              command: "curl",
+              args: [
+                "-X",
+                "POST",
+                `${httpMode.endpoint}/tools/{tool_name}`,
+                "-H",
+                "Content-Type: application/json",
+                "-H",
+                "Authorization: Bearer your-token",
+                "-d",
+                "@-",
+              ],
+            },
+          },
+        },
+        null,
+        2
+      );
+    } else if (selectedMode === "websocket" && wsMode) {
+      return JSON.stringify(
+        {
+          mcpServers: {
+            [server.id]: {
+              command: "node",
+              args: [wsMode.bridge || "bridge.js"],
+              env: {
+                SERVER_ENDPOINT: wsMode.endpoint,
+              },
+            },
+          },
+        },
+        null,
+        2
+      );
     }
-    return '{}'
+    return "{}";
   }
 }

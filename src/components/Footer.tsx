@@ -1,49 +1,50 @@
-'use client';
+"use client";
 
-import { motion } from 'framer-motion';
-import { 
-  Github, 
-  ExternalLink, 
-  Mail, 
-  Globe, 
-  Code, 
-  Database, 
+import { motion } from "framer-motion";
+import {
+  Github,
+  ExternalLink,
+  Mail,
+  Globe,
+  Code,
+  Database,
   Bot,
   Heart,
-  ArrowUp
-} from 'lucide-react';
+  ArrowUp,
+} from "lucide-react";
+import { Logo } from "@/components/Logo";
 
 export function Footer() {
   const scrollToTop = () => {
-    window.scrollTo({ top: 0, behavior: 'smooth' });
+    window.scrollTo({ top: 0, behavior: "smooth" });
   };
 
   const footerLinks = {
     product: [
-      { name: 'MCP Servers', href: '#servers' },
-      { name: 'Documentation', href: '#docs' },
-      { name: 'API Reference', href: '#api' },
-      { name: 'Getting Started', href: '#start' }
+      { name: "MCP Servers", href: "#servers" },
+      { name: "Documentation", href: "#docs" },
+      { name: "API Reference", href: "#api" },
+      { name: "Getting Started", href: "#start" },
     ],
     resources: [
-      { name: 'GitHub', href: '#github', icon: Github },
-      { name: 'Examples', href: '#examples', icon: Code },
-      { name: 'Blog', href: '#blog', icon: Globe },
-      { name: 'Support', href: '#support', icon: Mail }
+      { name: "GitHub", href: "#github", icon: Github },
+      { name: "Examples", href: "#examples", icon: Code },
+      { name: "Blog", href: "#blog", icon: Globe },
+      { name: "Support", href: "#support", icon: Mail },
     ],
     technologies: [
-      { name: 'Salesforce', href: '#salesforce' },
-      { name: 'Carbon Design', href: '#carbon' },
-      { name: 'Vector Database', href: '#vector' },
-      { name: 'Claude AI', href: '#claude' }
-    ]
+      { name: "Salesforce", href: "#salesforce" },
+      { name: "Carbon Design", href: "#carbon" },
+      { name: "Vector Database", href: "#vector" },
+      { name: "Claude AI", href: "#claude" },
+    ],
   };
 
   return (
     <footer className="relative overflow-hidden">
       {/* Background gradient */}
       <div className="absolute inset-0 bg-gradient-to-t from-slate-900/60 to-slate-800/20 backdrop-blur-xl" />
-      
+
       <div className="relative">
         {/* Main footer content */}
         <div className="max-w-6xl mx-auto px-4 py-8">
@@ -57,23 +58,23 @@ export function Footer() {
                 viewport={{ once: true }}
                 className="space-y-4"
               >
-                <div className="flex items-center space-x-2">
-                  <div className="w-8 h-8 rounded-lg bg-gradient-to-br from-blue-500 to-purple-600 flex items-center justify-center">
-                    <Bot className="w-4 h-4 text-white" />
-                  </div>
+                <div className="flex items-center space-x-3">
+                  <Logo size="sm" animated={false} />
                   <div>
-                    <h3 className="text-lg font-bold text-white">ISC Code-Connect</h3>
-                    <p className="text-xs text-gray-400">MCP Hub</p>
+                    <h3 className="text-lg font-bold text-white">
+                      ISC <span className="text-gradient">Code-Connect</span>
+                    </h3>
+                    <p className="text-xs text-blue-300">MCP Hub</p>
                   </div>
                 </div>
                 <p className="text-sm text-gray-400 leading-relaxed">
-                  AI-powered tools for Salesforce development.
+                  Your comprehensive hub for Model Context Protocol servers.
                 </p>
                 <div className="flex space-x-3">
                   {[
-                    { icon: Code, color: 'text-blue-400' },
-                    { icon: Database, color: 'text-green-400' },
-                    { icon: Bot, color: 'text-purple-400' }
+                    { icon: Code, color: "text-blue-400" },
+                    { icon: Database, color: "text-green-400" },
+                    { icon: Bot, color: "text-purple-400" },
                   ].map((item, index) => (
                     <motion.div
                       key={index}
@@ -96,12 +97,14 @@ export function Footer() {
                 transition={{ duration: 0.6, delay: 0.1 }}
                 viewport={{ once: true }}
               >
-                <h4 className="text-sm font-semibold text-white mb-4">Product</h4>
+                <h4 className="text-sm font-semibold text-white mb-4">
+                  Product
+                </h4>
                 <ul className="space-y-2">
                   {footerLinks.product.map((link, index) => (
                     <li key={index}>
-                      <a 
-                        href={link.href} 
+                      <a
+                        href={link.href}
                         className="text-sm text-gray-400 hover:text-white transition-colors duration-200 flex items-center group"
                       >
                         {link.name}
@@ -119,12 +122,14 @@ export function Footer() {
                 transition={{ duration: 0.6, delay: 0.2 }}
                 viewport={{ once: true }}
               >
-                <h4 className="text-sm font-semibold text-white mb-4">Resources</h4>
+                <h4 className="text-sm font-semibold text-white mb-4">
+                  Resources
+                </h4>
                 <ul className="space-y-2">
                   {footerLinks.resources.map((link, index) => (
                     <li key={index}>
-                      <a 
-                        href={link.href} 
+                      <a
+                        href={link.href}
                         className="text-sm text-gray-400 hover:text-white transition-colors duration-200 flex items-center group"
                       >
                         {link.icon && <link.icon className="w-3 h-3 mr-2" />}
@@ -142,12 +147,14 @@ export function Footer() {
                 transition={{ duration: 0.6, delay: 0.3 }}
                 viewport={{ once: true }}
               >
-                <h4 className="text-sm font-semibold text-white mb-4">Technologies</h4>
+                <h4 className="text-sm font-semibold text-white mb-4">
+                  Technologies
+                </h4>
                 <ul className="space-y-2">
                   {footerLinks.technologies.map((link, index) => (
                     <li key={index}>
-                      <a 
-                        href={link.href} 
+                      <a
+                        href={link.href}
                         className="text-sm text-gray-400 hover:text-white transition-colors duration-200 flex items-center group"
                       >
                         {link.name}
@@ -173,7 +180,8 @@ export function Footer() {
               >
                 <span>© 2025 IBM Sales Cloud.</span>
                 <span className="flex items-center">
-                  Built with <Heart className="w-3 h-3 mx-1 text-red-400" /> for Salesforce developers.
+                  Built with <Heart className="w-3 h-3 mx-1 text-red-400" /> for
+                  Salesforce developers.
                 </span>
               </motion.div>
 

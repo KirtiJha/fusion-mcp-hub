@@ -5,6 +5,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { Button } from "@/components/ui/button";
 import { Menu, X, Home, Plus } from "lucide-react";
+import { Logo } from "@/components/Logo";
 
 export function Navigation() {
   const [isOpen, setIsOpen] = useState(false);
@@ -18,13 +19,20 @@ export function Navigation() {
         <div className="flex justify-between h-16">
           {/* Logo and brand */}
           <div className="flex items-center">
-            <Link href="/" className="flex items-center space-x-2">
-              <div className="w-8 h-8 bg-gradient-to-br from-blue-500 to-purple-600 rounded-lg flex items-center justify-center">
-                <span className="text-white font-bold text-sm">MCP</span>
+            <Link href="/" className="flex items-center space-x-3 group">
+              <Logo
+                size="md"
+                animated={false}
+                className="transition-transform duration-300 group-hover:scale-105"
+              />
+              <div className="flex flex-col">
+                <span className="text-xl font-black tracking-tight leading-none">
+                  ISC <span className="text-gradient">Code-Connect</span>
+                </span>
+                <span className="text-xs font-medium text-blue-300 tracking-wider">
+                  MCP Hub
+                </span>
               </div>
-              <span className="text-xl font-bold text-white">
-                ISC Code-Connect MCP Hub
-              </span>
             </Link>
           </div>
 

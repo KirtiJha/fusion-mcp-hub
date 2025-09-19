@@ -28,7 +28,7 @@ function convertMCPServerToMongoFormat(mcpServer: (typeof mcpServers)[0]) {
     icon: mcpServer.icon,
     color: mcpServer.color,
     defaultEndpoint: mcpServer.defaultEndpoint,
-    
+
     // New connection modes for dual connection support
     connectionModes: mcpServer.connectionModes,
 

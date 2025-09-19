@@ -1,12 +1,47 @@
 // Utility script to add connection modes to all MCP servers
 const serverConfigs = [
-  { id: "salesforce-mcp-server", httpPort: 3000, wsPort: 3001, bridge: "mcp-bridge.js" },
-  { id: "salesforce-admin-mcp-server", httpPort: 3004, wsPort: 3005, bridge: "mcp-bridge-admin.js" },
-  { id: "salesforce-devops-mcp-server", httpPort: 3003, wsPort: 3006, bridge: "mcp-bridge-devops.js" },
-  { id: "salesforce-developer-mcp-server", httpPort: 3002, wsPort: 3007, bridge: "mcp-bridge-developer.js" },
-  { id: "salesforce-business-mcp-server", httpPort: 3001, wsPort: 3008, bridge: "mcp-bridge-business.js" },
-  { id: "carbon-salesforce-mcp", httpPort: 3005, wsPort: 3009, bridge: "mcp-bridge-carbon.js" },
-  { id: "milvus-mcp-server", httpPort: 3006, wsPort: 3010, bridge: "mcp-bridge-milvus.js" }
+  {
+    id: "salesforce-mcp-server",
+    httpPort: 3000,
+    wsPort: 3001,
+    bridge: "mcp-bridge.js",
+  },
+  {
+    id: "salesforce-admin-mcp-server",
+    httpPort: 3004,
+    wsPort: 3005,
+    bridge: "mcp-bridge-admin.js",
+  },
+  {
+    id: "salesforce-devops-mcp-server",
+    httpPort: 3003,
+    wsPort: 3006,
+    bridge: "mcp-bridge-devops.js",
+  },
+  {
+    id: "salesforce-developer-mcp-server",
+    httpPort: 3002,
+    wsPort: 3007,
+    bridge: "mcp-bridge-developer.js",
+  },
+  {
+    id: "salesforce-business-mcp-server",
+    httpPort: 3001,
+    wsPort: 3008,
+    bridge: "mcp-bridge-business.js",
+  },
+  {
+    id: "carbon-salesforce-mcp",
+    httpPort: 3005,
+    wsPort: 3009,
+    bridge: "mcp-bridge-carbon.js",
+  },
+  {
+    id: "milvus-mcp-server",
+    httpPort: 3006,
+    wsPort: 3010,
+    bridge: "mcp-bridge-milvus.js",
+  },
 ];
 
 function generateConnectionModes(config) {
@@ -28,8 +63,8 @@ function generateConnectionModes(config) {
 }
 
 // Generate connection modes for all servers
-serverConfigs.forEach(config => {
+serverConfigs.forEach((config) => {
   console.log(`// ${config.id}`);
   console.log(generateConnectionModes(config));
-  console.log('');
+  console.log("");
 });

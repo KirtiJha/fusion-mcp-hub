@@ -24,72 +24,72 @@
 
 ```yaml
 applications:
-- name: salesforce-main-mcp
-  memory: 512M
-  instances: 2
-  buildpack: nodejs_buildpack
-  path: ./salesforce-mcp-server
-  env:
-    NODE_ENV: production
-    PORT: 8080
-    SALESFORCE_USERNAME: ((salesforce-username))
-    SALESFORCE_PASSWORD: ((salesforce-password))
-  services:
-  - salesforce-mcp-logs
-  
-- name: salesforce-business-mcp
-  memory: 512M
-  instances: 2
-  buildpack: nodejs_buildpack
-  path: ./salesforce-business-mcp-server
-  env:
-    NODE_ENV: production
-    PORT: 8080
-    
-- name: salesforce-developer-mcp
-  memory: 512M
-  instances: 2
-  buildpack: nodejs_buildpack
-  path: ./salesforce-developer-mcp-server
-  env:
-    NODE_ENV: production
-    PORT: 8080
-    
-- name: salesforce-devops-mcp
-  memory: 512M
-  instances: 2
-  buildpack: nodejs_buildpack
-  path: ./salesforce-devops-mcp-server
-  env:
-    NODE_ENV: production
-    PORT: 8080
-    
-- name: salesforce-admin-mcp
-  memory: 512M
-  instances: 2
-  buildpack: nodejs_buildpack
-  path: ./salesforce-admin-mcp-server
-  env:
-    NODE_ENV: production
-    PORT: 8080
-    
-- name: carbon-salesforce-mcp
-  memory: 256M
-  instances: 1
-  buildpack: nodejs_buildpack
-  path: ./carbon-salesforce-mcp-server
-  env:
-    NODE_ENV: production
-    PORT: 8080
-    
-- name: milvus-vector-mcp
-  memory: 512M
-  instances: 1
-  buildpack: python_buildpack
-  path: ./mcp-server-isc-milvus
-  env:
-    PYTHONPATH: /home/vcap/app
-    PORT: 8080
+  - name: salesforce-main-mcp
+    memory: 512M
+    instances: 2
+    buildpack: nodejs_buildpack
+    path: ./salesforce-mcp-server
+    env:
+      NODE_ENV: production
+      PORT: 8080
+      SALESFORCE_USERNAME: ((salesforce-username))
+      SALESFORCE_PASSWORD: ((salesforce-password))
+    services:
+      - salesforce-mcp-logs
+
+  - name: salesforce-business-mcp
+    memory: 512M
+    instances: 2
+    buildpack: nodejs_buildpack
+    path: ./salesforce-business-mcp-server
+    env:
+      NODE_ENV: production
+      PORT: 8080
+
+  - name: salesforce-developer-mcp
+    memory: 512M
+    instances: 2
+    buildpack: nodejs_buildpack
+    path: ./salesforce-developer-mcp-server
+    env:
+      NODE_ENV: production
+      PORT: 8080
+
+  - name: salesforce-devops-mcp
+    memory: 512M
+    instances: 2
+    buildpack: nodejs_buildpack
+    path: ./salesforce-devops-mcp-server
+    env:
+      NODE_ENV: production
+      PORT: 8080
+
+  - name: salesforce-admin-mcp
+    memory: 512M
+    instances: 2
+    buildpack: nodejs_buildpack
+    path: ./salesforce-admin-mcp-server
+    env:
+      NODE_ENV: production
+      PORT: 8080
+
+  - name: carbon-salesforce-mcp
+    memory: 256M
+    instances: 1
+    buildpack: nodejs_buildpack
+    path: ./carbon-salesforce-mcp-server
+    env:
+      NODE_ENV: production
+      PORT: 8080
+
+  - name: milvus-vector-mcp
+    memory: 512M
+    instances: 1
+    buildpack: python_buildpack
+    path: ./mcp-server-isc-milvus
+    env:
+      PYTHONPATH: /home/vcap/app
+      PORT: 8080
 ```
 
 ### **Deployment Commands**
@@ -190,11 +190,15 @@ https://milvus-vector-mcp.us-south.cf.appdomain.cloud        (14 tools)
     "salesforce-main-prod": {
       "command": "curl",
       "args": [
-        "-X", "POST",
+        "-X",
+        "POST",
         "https://salesforce-main-mcp.us-south.cf.appdomain.cloud/tools/{tool_name}",
-        "-H", "Content-Type: application/json",
-        "-H", "Authorization: Bearer your-api-token",
-        "-d", "@-"
+        "-H",
+        "Content-Type: application/json",
+        "-H",
+        "Authorization: Bearer your-api-token",
+        "-d",
+        "@-"
       ]
     }
   }
@@ -211,18 +215,18 @@ salesforce-main.your-company.com:
   type: CNAME
   value: salesforce-main-mcp.us-south.cf.appdomain.cloud
   proxy: true
-  
+
 # Load Balancer Rules
 load_balancer_pools:
-- name: salesforce-main-pool
-  origins:
-  - name: instance-1
-    address: salesforce-main-mcp-1.us-south.cf.appdomain.cloud
-  - name: instance-2  
-    address: salesforce-main-mcp-2.us-south.cf.appdomain.cloud
-  health_check:
-    path: /health
-    interval: 30
+  - name: salesforce-main-pool
+    origins:
+      - name: instance-1
+        address: salesforce-main-mcp-1.us-south.cf.appdomain.cloud
+      - name: instance-2
+        address: salesforce-main-mcp-2.us-south.cf.appdomain.cloud
+    health_check:
+      path: /health
+      interval: 30
 ```
 
 ## **6. Monitoring & Logging**
@@ -256,15 +260,15 @@ curl -s https://milvus-vector-mcp.us-south.cf.appdomain.cloud/health
 
 ```yaml
 # IBM API Gateway configuration
-swagger: '2.0'
+swagger: "2.0"
 info:
   title: MCP Hub API
-  version: '1.0'
+  version: "1.0"
 host: api.your-company.com
 schemes:
-- https
+  - https
 security:
-- api_key: []
+  - api_key: []
 paths:
   /mcp/salesforce/main/{tool}:
     post:
@@ -296,14 +300,14 @@ metadata:
   name: mcp-hub-deploy
 spec:
   tasks:
-  - name: build-and-test
-    taskRef:
-      name: npm-build
-  - name: deploy-to-cloud
-    taskRef:
-      name: cf-deploy
-    runAfter:
-    - build-and-test
+    - name: build-and-test
+      taskRef:
+        name: npm-build
+    - name: deploy-to-cloud
+      taskRef:
+        name: cf-deploy
+      runAfter:
+        - build-and-test
 ```
 
 ## **9. Cost Optimization**
@@ -313,7 +317,7 @@ spec:
 ```yaml
 # Optimized instance sizes
 salesforce-main-mcp:    memory: 1GB,  instances: 2-4   # High usage
-salesforce-business-mcp: memory: 512MB, instances: 1-2   # Medium usage  
+salesforce-business-mcp: memory: 512MB, instances: 1-2   # Medium usage
 salesforce-developer-mcp: memory: 512MB, instances: 1-2   # Medium usage
 salesforce-devops-mcp:   memory: 512MB, instances: 1-2   # Medium usage
 salesforce-admin-mcp:    memory: 512MB, instances: 1-2   # Medium usage

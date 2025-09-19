@@ -1,7 +1,7 @@
-'use client'
+"use client";
 
 import { motion } from "framer-motion";
-import { useState } from 'react'
+import { useState } from "react";
 import {
   Code,
   Database,
@@ -9,8 +9,9 @@ import {
   Sparkles,
   Zap,
   ChevronDown,
-  ChevronUp
+  ChevronUp,
 } from "lucide-react";
+import { Logo } from "@/components/Logo";
 
 export function Hero() {
   const [isQuickStartExpanded, setIsQuickStartExpanded] = useState(false);
@@ -42,13 +43,18 @@ export function Hero() {
             transition={{ duration: 1, delay: 0.2, ease: "easeOut" }}
             className="text-center mb-6"
           >
-            <h1 className="text-4xl sm:text-5xl lg:text-6xl font-black mb-4 leading-tight">
-              <span className="text-white">ISC </span>
-              <span className="text-gradient">Code-Connect</span>
-              <span className="block text-lg sm:text-xl lg:text-2xl font-light text-gray-400 mt-2">
-                MCP Hub
-              </span>
-            </h1>
+            <div className="flex items-center justify-center mb-6">
+              <Logo size="lg" animated={true} className="mr-4" />
+              <div className="text-left">
+                <h1 className="text-4xl sm:text-5xl lg:text-6xl font-black leading-tight">
+                  <span className="text-white">ISC </span>
+                  <span className="text-gradient">Code-Connect</span>
+                  <span className="block text-lg sm:text-xl lg:text-2xl font-light text-blue-400 mt-1">
+                    MCP Hub
+                  </span>
+                </h1>
+              </div>
+            </div>
           </motion.div>
 
           {/* Subtitle */}
@@ -197,97 +203,115 @@ export function Hero() {
                   transition={{ duration: 0.3 }}
                   className="overflow-hidden"
                 >
-
-              <div className="grid md:grid-cols-2 gap-6 mb-6">
-                {/* HTTP Connection Method */}
-                <div className="bg-blue-500/10 border border-blue-500/20 rounded-xl p-4">
-                  <div className="text-blue-400 font-semibold mb-3 flex items-center gap-2">
-                    ⚡ HTTP Connection (Modern)
-                  </div>
-                  <div className="space-y-3 text-xs">
-                    <div>
-                      <div className="text-gray-300 font-medium">1. Start HTTP Server</div>
-                      <code className="block bg-black/30 p-2 rounded text-gray-300 mt-1">
-                        npm run start:http
-                      </code>
-                      <div className="text-gray-400 mt-1">Direct API access on port 3000-3006</div>
+                  <div className="grid md:grid-cols-2 gap-6 mb-6">
+                    {/* HTTP Connection Method */}
+                    <div className="bg-blue-500/10 border border-blue-500/20 rounded-xl p-4">
+                      <div className="text-blue-400 font-semibold mb-3 flex items-center gap-2">
+                        ⚡ HTTP Connection (Modern)
+                      </div>
+                      <div className="space-y-3 text-xs">
+                        <div>
+                          <div className="text-gray-300 font-medium">
+                            1. Start HTTP Server
+                          </div>
+                          <code className="block bg-black/30 p-2 rounded text-gray-300 mt-1">
+                            npm run start:http
+                          </code>
+                          <div className="text-gray-400 mt-1">
+                            Direct API access on port 3000-3006
+                          </div>
+                        </div>
+                        <div>
+                          <div className="text-gray-300 font-medium">
+                            2. Connect & Test
+                          </div>
+                          <div className="text-gray-400">
+                            • Select &quot;HTTP&quot; mode in server details
+                            <br />• No bridge required
+                          </div>
+                        </div>
+                      </div>
                     </div>
-                    <div>
-                      <div className="text-gray-300 font-medium">2. Connect & Test</div>
-                      <div className="text-gray-400">• Select &quot;HTTP&quot; mode in server details<br />• No bridge required</div>
+
+                    {/* WebSocket Connection Method */}
+                    <div className="bg-green-500/10 border border-green-500/20 rounded-xl p-4">
+                      <div className="text-green-400 font-semibold mb-3 flex items-center gap-2">
+                        🔌 WebSocket Connection (Legacy)
+                      </div>
+                      <div className="space-y-3 text-xs">
+                        <div>
+                          <div className="text-gray-300 font-medium">
+                            1. Start Bridge
+                          </div>
+                          <code className="block bg-black/30 p-2 rounded text-gray-300 mt-1">
+                            node mcp-bridge-admin.js
+                          </code>
+                          <div className="text-gray-400 mt-1">
+                            Bridge server on WebSocket ports
+                          </div>
+                        </div>
+                        <div>
+                          <div className="text-gray-300 font-medium">
+                            2. Connect & Test
+                          </div>
+                          <div className="text-gray-400">
+                            • Select &quot;WebSocket&quot; mode in server
+                            details
+                            <br />• Compatible with existing setups
+                          </div>
+                        </div>
+                      </div>
                     </div>
                   </div>
-                </div>
 
-                {/* WebSocket Connection Method */}
-                <div className="bg-green-500/10 border border-green-500/20 rounded-xl p-4">
-                  <div className="text-green-400 font-semibold mb-3 flex items-center gap-2">
-                    🔌 WebSocket Connection (Legacy)
-                  </div>
-                  <div className="space-y-3 text-xs">
-                    <div>
-                      <div className="text-gray-300 font-medium">1. Start Bridge</div>
-                      <code className="block bg-black/30 p-2 rounded text-gray-300 mt-1">
-                        node mcp-bridge-admin.js
-                      </code>
-                      <div className="text-gray-400 mt-1">Bridge server on WebSocket ports</div>
+                  <div className="grid md:grid-cols-3 gap-4 text-sm">
+                    <div className="bg-slate-800/40 rounded-xl p-4">
+                      <div className="text-purple-400 font-semibold mb-2">
+                        Navigate
+                      </div>
+                      <div className="text-gray-300 text-xs">
+                        • Click any server card
+                        <br />
+                        • Go to &quot;Setup&quot; tab
+                        <br />• Choose connection mode
+                      </div>
                     </div>
-                    <div>
-                      <div className="text-gray-300 font-medium">2. Connect & Test</div>
-                      <div className="text-gray-400">• Select &quot;WebSocket&quot; mode in server details<br />• Compatible with existing setups</div>
+
+                    <div className="bg-slate-800/40 rounded-xl p-4">
+                      <div className="text-blue-400 font-semibold mb-2">
+                        Connect
+                      </div>
+                      <div className="text-gray-300 text-xs">
+                        • Copy endpoint from setup
+                        <br />
+                        • Click &quot;Connect to Server&quot;
+                        <br />• Auto-detects connection type
+                      </div>
+                    </div>
+
+                    <div className="bg-slate-800/40 rounded-xl p-4">
+                      <div className="text-green-400 font-semibold mb-2">
+                        Test Tools
+                      </div>
+                      <div className="text-gray-300 text-xs">
+                        • Use &quot;Test Tools&quot; tab
+                        <br />
+                        • Select any tool
+                        <br />• Execute with live data
+                      </div>
                     </div>
                   </div>
-                </div>
-              </div>
 
-              <div className="grid md:grid-cols-3 gap-4 text-sm">
-                <div className="bg-slate-800/40 rounded-xl p-4">
-                  <div className="text-purple-400 font-semibold mb-2">
-                    Navigate
+                  <div className="mt-6 p-4 bg-amber-500/10 rounded-lg">
+                    <div className="text-amber-400 font-medium text-sm mb-1">
+                      💡 Pro Tip
+                    </div>
+                    <div className="text-gray-300 text-xs">
+                      Each server runs on a different port. Choose the one that
+                      matches your role: Admin (3004), DevOps (3003), Developer
+                      (3002), or Business (3001).
+                    </div>
                   </div>
-                  <div className="text-gray-300 text-xs">
-                    • Click any server card
-                    <br />
-                    • Go to &quot;Setup&quot; tab
-                    <br />• Choose connection mode
-                  </div>
-                </div>
-
-                <div className="bg-slate-800/40 rounded-xl p-4">
-                  <div className="text-blue-400 font-semibold mb-2">
-                    Connect
-                  </div>
-                  <div className="text-gray-300 text-xs">
-                    • Copy endpoint from setup
-                    <br />
-                    • Click &quot;Connect to Server&quot;
-                    <br />• Auto-detects connection type
-                  </div>
-                </div>
-
-                <div className="bg-slate-800/40 rounded-xl p-4">
-                  <div className="text-green-400 font-semibold mb-2">
-                    Test Tools
-                  </div>
-                  <div className="text-gray-300 text-xs">
-                    • Use &quot;Test Tools&quot; tab
-                    <br />
-                    • Select any tool
-                    <br />• Execute with live data
-                  </div>
-                </div>
-              </div>
-
-              <div className="mt-6 p-4 bg-amber-500/10 rounded-lg">
-                <div className="text-amber-400 font-medium text-sm mb-1">
-                  💡 Pro Tip
-                </div>
-                <div className="text-gray-300 text-xs">
-                  Each server runs on a different port. Choose the one that
-                  matches your role: Admin (3004), DevOps (3003), Developer
-                  (3002), or Business (3001).
-                </div>
-              </div>
                 </motion.div>
               )}
             </div>

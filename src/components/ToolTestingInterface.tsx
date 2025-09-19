@@ -26,7 +26,7 @@ interface ToolTestingInterfaceProps {
   server: MCPServer;
 }
 
-type ConnectionMode = 'websocket' | 'http';
+type ConnectionMode = "websocket" | "http";
 
 type UnifiedTool = Tool | MCPToolSchema;
 
@@ -180,7 +180,7 @@ export default function ToolTestingInterface({
   const [copiedResponse, setCopiedResponse] = useState<string | null>(null);
   const [searchTerm, setSearchTerm] = useState("");
   const [isExecuting, setIsExecuting] = useState(false);
-  const [connectionMode, setConnectionMode] = useState<ConnectionMode>('http');
+  const [connectionMode, setConnectionMode] = useState<ConnectionMode>("http");
 
   const {
     executions,
@@ -317,11 +317,11 @@ export default function ToolTestingInterface({
             <div className="flex gap-2">
               {server.connectionModes.http?.enabled && (
                 <button
-                  onClick={() => setConnectionMode('http')}
+                  onClick={() => setConnectionMode("http")}
                   className={`flex items-center gap-2 px-3 py-2 rounded-lg text-sm transition-colors ${
-                    connectionMode === 'http'
-                      ? 'bg-blue-500/20 text-blue-400 border border-blue-500/30'
-                      : 'bg-slate-700/50 text-slate-400 hover:bg-slate-700'
+                    connectionMode === "http"
+                      ? "bg-blue-500/20 text-blue-400 border border-blue-500/30"
+                      : "bg-slate-700/50 text-slate-400 hover:bg-slate-700"
                   }`}
                 >
                   <Zap className="w-4 h-4" />
@@ -330,11 +330,11 @@ export default function ToolTestingInterface({
               )}
               {server.connectionModes.websocket?.enabled && (
                 <button
-                  onClick={() => setConnectionMode('websocket')}
+                  onClick={() => setConnectionMode("websocket")}
                   className={`flex items-center gap-2 px-3 py-2 rounded-lg text-sm transition-colors ${
-                    connectionMode === 'websocket'
-                      ? 'bg-green-500/20 text-green-400 border border-green-500/30'
-                      : 'bg-slate-700/50 text-slate-400 hover:bg-slate-700'
+                    connectionMode === "websocket"
+                      ? "bg-green-500/20 text-green-400 border border-green-500/30"
+                      : "bg-slate-700/50 text-slate-400 hover:bg-slate-700"
                   }`}
                 >
                   <Plug className="w-4 h-4" />
@@ -343,8 +343,10 @@ export default function ToolTestingInterface({
               )}
             </div>
             <div className="mt-2 text-xs text-slate-500">
-              {connectionMode === 'http' && server.connectionModes.http?.description}
-              {connectionMode === 'websocket' && server.connectionModes.websocket?.description}
+              {connectionMode === "http" &&
+                server.connectionModes.http?.description}
+              {connectionMode === "websocket" &&
+                server.connectionModes.websocket?.description}
             </div>
           </div>
         )}
