@@ -2,34 +2,16 @@
 
 import { motion } from "framer-motion";
 import { useState } from "react";
-import {
-  Zap,
-  Database,
-  Search,
-  Settings,
-  Code,
-  FileText,
-  Globe,
-  Monitor,
-} from "lucide-react";
+import { Globe, Zap, Monitor } from "lucide-react";
 import type { MCPServer } from "../data/mcpServers";
 import type { MCPServerDocument } from "@/types/community";
+import { getTechIcon } from "@/utils/iconMapping";
 
 interface MCPServerCardProps {
   server: MCPServer | MCPServerDocument;
   index: number;
   onCardClick: (serverId: string) => void;
 }
-
-// Category icons mapping
-const categoryIcons = {
-  "Salesforce Management": Zap,
-  "Data Access": Database,
-  "Vector Database": Search,
-  Integration: Settings,
-  Analytics: FileText,
-  Development: Code,
-};
 
 // Generate random but consistent usage stats based on server ID
 const getUsageStats = (serverId: string) => {
@@ -51,8 +33,9 @@ export default function MCPServerCard({
 }: MCPServerCardProps) {
   const [isHovered, setIsHovered] = useState(false);
 
-  const IconComponent =
-    categoryIcons[server.category as keyof typeof categoryIcons] || Settings;
+  // Get appropriate tech icon
+  const techIcon = getTechIcon(server.name, server.category);
+  const IconComponent = techIcon.icon;
   const usageStats = getUsageStats(server.id);
 
   // Extract organization name from server name
@@ -80,9 +63,9 @@ export default function MCPServerCard({
           <div className="flex items-center gap-3 min-w-0 flex-1">
             {/* Server Icon */}
             <div
-              className={`w-10 h-10 rounded-lg bg-gradient-to-br ${server.color} flex items-center justify-center text-white shadow-md flex-shrink-0`}
+              className={`w-10 h-10 rounded-lg ${techIcon.bgColor} flex items-center justify-center shadow-md flex-shrink-0`}
             >
-              <IconComponent className="w-5 h-5" />
+              <IconComponent className={`w-5 h-5 ${techIcon.color}`} />
             </div>
 
             {/* Server Info */}

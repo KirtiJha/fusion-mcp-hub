@@ -6,15 +6,26 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Input } from "@/components/ui/input";
 import { Checkbox } from "@/components/ui/checkbox";
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
 import { ArrowRight, Search, Server } from "lucide-react";
 import { MCPServer } from "@/data/mcpServers";
 import { SelectedServer } from "@/types/custom-server";
+import { getTechIcon } from "@/utils/iconMapping";
+import type { MCPServerDocument } from "@/types/community";
 
 interface ServerSelectionStepProps {
-  servers: MCPServer[];
+  servers: (MCPServer | MCPServerDocument)[];
   selectedServers: SelectedServer[];
-  onServerSelect: (server: MCPServer, selected: boolean) => void;
+  onServerSelect: (
+    server: MCPServer | MCPServerDocument,
+    selected: boolean
+  ) => void;
   onNext: () => void;
 }
 
@@ -27,17 +38,19 @@ export function ServerSelectionStep({
   const [searchTerm, setSearchTerm] = useState("");
   const [filterCategory, setFilterCategory] = useState<string>("all");
 
-  const categories = Array.from(new Set(servers.map(s => s.category)));
-  
-  const filteredServers = servers.filter(server => {
-    const matchesSearch = server.name.toLowerCase().includes(searchTerm.toLowerCase()) ||
-                         server.description.toLowerCase().includes(searchTerm.toLowerCase());
-    const matchesCategory = filterCategory === "all" || server.category === filterCategory;
+  const categories = Array.from(new Set(servers.map((s) => s.category)));
+
+  const filteredServers = servers.filter((server) => {
+    const matchesSearch =
+      server.name.toLowerCase().includes(searchTerm.toLowerCase()) ||
+      server.description.toLowerCase().includes(searchTerm.toLowerCase());
+    const matchesCategory =
+      filterCategory === "all" || server.category === filterCategory;
     return matchesSearch && matchesCategory;
   });
 
   const isServerSelected = (serverId: string) => {
-    return selectedServers.some(s => s.serverId === serverId);
+    return selectedServers.some((s) => s.serverId === serverId);
   };
 
   const canProceed = selectedServers.length > 0;
@@ -51,8 +64,9 @@ export function ServerSelectionStep({
             Select MCP Servers
           </CardTitle>
           <p className="text-slate-400">
-            Choose the MCP servers you want to include in your custom server. 
-            You&apos;ll be able to select specific tools from each server in the next step.
+            Choose the MCP servers you want to include in your custom server.
+            You&apos;ll be able to select specific tools from each server in the
+            next step.
           </p>
         </CardHeader>
         <CardContent className="space-y-6">
@@ -73,8 +87,10 @@ export function ServerSelectionStep({
               </SelectTrigger>
               <SelectContent className="bg-slate-800 border-slate-600">
                 <SelectItem value="all">All Categories</SelectItem>
-                {categories.map(category => (
-                  <SelectItem key={category} value={category}>{category}</SelectItem>
+                {categories.map((category) => (
+                  <SelectItem key={category} value={category}>
+                    {category}
+                  </SelectItem>
                 ))}
               </SelectContent>
             </Select>
@@ -96,19 +112,41 @@ export function ServerSelectionStep({
                 >
                   <div className="flex items-start justify-between mb-3">
                     <div className="flex items-center gap-2">
-                      <span className="text-2xl">{server.icon}</span>
+                      {(() => {
+                        const techIcon = getTechIcon(
+                          server.name,
+                          server.category
+                        );
+                        const IconComponent = techIcon.icon;
+                        return (
+                          <div
+                            className={`w-8 h-8 rounded-lg ${techIcon.bgColor} flex items-center justify-center`}
+                          >
+                            <IconComponent
+                              className={`w-4 h-4 ${techIcon.color}`}
+                            />
+                          </div>
+                        );
+                      })()}
                       <Checkbox
                         checked={selected}
-                        onCheckedChange={(checked: boolean) => onServerSelect(server, checked)}
+                        onCheckedChange={(checked: boolean) =>
+                          onServerSelect(server, checked)
+                        }
                         className="border-slate-500"
                       />
                     </div>
-                    <Badge variant="secondary" className="bg-slate-600 text-slate-200">
+                    <Badge
+                      variant="secondary"
+                      className="bg-slate-600 text-slate-200"
+                    >
                       {server.tools.length} tools
                     </Badge>
                   </div>
 
-                  <h3 className="font-semibold text-white mb-2">{server.name}</h3>
+                  <h3 className="font-semibold text-white mb-2">
+                    {server.name}
+                  </h3>
                   <p className="text-sm text-slate-400 mb-3 line-clamp-2">
                     {server.description}
                   </p>
@@ -123,7 +161,7 @@ export function ServerSelectionStep({
                   </div>
 
                   <div className="text-xs text-slate-500">
-                    Port: {server.defaultEndpoint?.split(':').pop() || 'N/A'}
+                    Port: {server.defaultEndpoint?.split(":").pop() || "N/A"}
                   </div>
                 </div>
               );
@@ -133,17 +171,23 @@ export function ServerSelectionStep({
           {filteredServers.length === 0 && (
             <div className="text-center py-12">
               <Server className="w-12 h-12 text-slate-600 mx-auto mb-4" />
-              <p className="text-slate-400">No servers found matching your criteria.</p>
+              <p className="text-slate-400">
+                No servers found matching your criteria.
+              </p>
             </div>
           )}
 
           {/* Selection Summary */}
           {selectedServers.length > 0 && (
             <div className="bg-slate-700/30 rounded-lg p-4">
-              <h4 className="font-medium text-white mb-2">Selected Servers ({selectedServers.length})</h4>
+              <h4 className="font-medium text-white mb-2">
+                Selected Servers ({selectedServers.length})
+              </h4>
               <div className="flex flex-wrap gap-2">
                 {selectedServers.map((server) => {
-                  const serverInfo = servers.find(s => s.id === server.serverId);
+                  const serverInfo = servers.find(
+                    (s) => s.id === server.serverId
+                  );
                   return (
                     <Badge
                       key={server.serverId}

@@ -3,12 +3,7 @@
 import { Card, CardContent } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { 
-  Download, 
-  Server, 
-  Calendar,
-  Settings
-} from "lucide-react";
+import { Download, Server, Calendar, Settings } from "lucide-react";
 import { motion } from "framer-motion";
 
 interface CustomServer {
@@ -55,13 +50,19 @@ interface CustomServerCardProps {
   onCardClick: (serverId: string) => void;
 }
 
-export function CustomServerCard({ server, index, onCardClick }: CustomServerCardProps) {
-  const totalTools = server.selectedServers?.reduce((total, s) => total + s.tools.length, 0) || 0;
+export function CustomServerCard({
+  server,
+  index,
+  onCardClick,
+}: CustomServerCardProps) {
+  const totalTools =
+    server.selectedServers?.reduce((total, s) => total + s.tools.length, 0) ||
+    0;
   const totalServers = server.selectedServers?.length || 0;
 
   const handleDownload = (e: React.MouseEvent) => {
     e.stopPropagation();
-    window.open(`/api/custom-servers/${server.id}/download`, '_blank');
+    window.open(`/api/custom-servers/${server.id}/download`, "_blank");
   };
 
   const handleViewDetails = (e: React.MouseEvent) => {
@@ -83,27 +84,23 @@ export function CustomServerCard({ server, index, onCardClick }: CustomServerCar
           {/* Header */}
           <div className="flex items-start justify-between mb-4">
             <div className="flex items-center space-x-3">
-              <div 
-                className="w-12 h-12 rounded-lg flex items-center justify-center text-white bg-indigo-600"
-              >
+              <div className="w-12 h-12 rounded-lg flex items-center justify-center text-white bg-indigo-600">
                 <Server className="h-6 w-6" />
               </div>
               <div className="flex-1 min-w-0">
                 <h3 className="font-semibold text-white text-sm line-clamp-1 group-hover:text-blue-400 transition-colors">
                   {server.name}
                 </h3>
-                <p className="text-xs text-slate-400 mt-1">
-                  Custom Server
-                </p>
+                <p className="text-xs text-slate-400 mt-1">Custom Server</p>
               </div>
             </div>
-            
-            <Badge 
-              variant="secondary" 
+
+            <Badge
+              variant="secondary"
               className={`text-xs ${
-                server.status === 'Deployed' 
-                  ? 'bg-green-500/20 text-green-400 border-green-500/30' 
-                  : 'bg-slate-500/20 text-slate-400 border-slate-500/30'
+                server.status === "Deployed"
+                  ? "bg-green-500/20 text-green-400 border-green-500/30"
+                  : "bg-slate-500/20 text-slate-400 border-slate-500/30"
               }`}
             >
               {server.status}
@@ -118,11 +115,15 @@ export function CustomServerCard({ server, index, onCardClick }: CustomServerCar
           {/* Stats */}
           <div className="grid grid-cols-2 gap-3 mb-4">
             <div className="text-center p-2 bg-slate-700/30 rounded-lg">
-              <div className="text-lg font-semibold text-blue-400">{totalServers}</div>
+              <div className="text-lg font-semibold text-blue-400">
+                {totalServers}
+              </div>
               <div className="text-xs text-slate-400">Source Servers</div>
             </div>
             <div className="text-center p-2 bg-slate-700/30 rounded-lg">
-              <div className="text-lg font-semibold text-purple-400">{totalTools}</div>
+              <div className="text-lg font-semibold text-purple-400">
+                {totalTools}
+              </div>
               <div className="text-xs text-slate-400">Total Tools</div>
             </div>
           </div>
@@ -133,17 +134,17 @@ export function CustomServerCard({ server, index, onCardClick }: CustomServerCar
               <div className="text-xs text-slate-400 mb-2">Combines:</div>
               <div className="flex flex-wrap gap-1">
                 {server.selectedServers.slice(0, 2).map((sourceServer, idx) => (
-                  <Badge 
+                  <Badge
                     key={idx}
-                    variant="outline" 
+                    variant="outline"
                     className="text-xs px-2 py-1 border-slate-600 text-slate-300"
                   >
                     {sourceServer.serverName}
                   </Badge>
                 ))}
                 {server.selectedServers.length > 2 && (
-                  <Badge 
-                    variant="outline" 
+                  <Badge
+                    variant="outline"
                     className="text-xs px-2 py-1 border-slate-600 text-slate-400"
                   >
                     +{server.selectedServers.length - 2} more
@@ -159,7 +160,7 @@ export function CustomServerCard({ server, index, onCardClick }: CustomServerCar
               <Calendar className="h-3 w-3 mr-1" />
               {new Date(server.createdAt).toLocaleDateString()}
             </div>
-            
+
             <div className="flex space-x-2">
               <Button
                 size="sm"

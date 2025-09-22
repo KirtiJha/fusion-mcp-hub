@@ -27,7 +27,8 @@ export function Navigation() {
               />
               <div className="flex flex-col">
                 <span className="text-xl font-black tracking-tight leading-none">
-                  <span className="text-white">Fu</span><span className="text-gradient">sion</span>
+                  <span className="text-white">Fu</span>
+                  <span className="text-gradient">sion</span>
                 </span>
                 <span className="text-xs font-medium text-blue-300 tracking-wider">
                   MCP Hub

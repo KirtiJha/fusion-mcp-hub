@@ -22,10 +22,13 @@ interface CustomServerRequest {
 export async function GET() {
   try {
     const db = await getDatabase();
-    const customServers = await db.collection("custom_servers").find({}).toArray();
-    
+    const customServers = await db
+      .collection("custom_servers")
+      .find({})
+      .toArray();
+
     console.log(`Found ${customServers.length} custom servers in database`);
-    
+
     return NextResponse.json({
       success: true,
       servers: customServers,
@@ -62,12 +65,12 @@ export async function POST(request: NextRequest) {
     }
 
     const db = await getDatabase();
-    
+
     // Generate server files and configuration
     const serverCode = generateServerCode(body);
     const packageJson = generatePackageJson(body);
     const mcpConfig = generateMcpConfig(body);
-    
+
     // Create custom server document
     const customServer = {
       id: new ObjectId().toString(),
@@ -92,7 +95,7 @@ export async function POST(request: NextRequest) {
 
     // Insert into database
     await db.collection("custom_servers").insertOne(customServer);
-    
+
     // Also add to main servers collection for discovery
     const mainServerEntry = {
       id: customServer.id,
@@ -101,13 +104,18 @@ export async function POST(request: NextRequest) {
       version: "1.0.0",
       language: "JavaScript",
       category: customServer.category,
-      features: ["Custom Tool Composition", "HTTP Server", "Bridge Architecture"],
+      features: [
+        "Custom Tool Composition",
+        "HTTP Server",
+        "Bridge Architecture",
+      ],
       tools: selectedServers.flatMap((server: SelectedServer) => server.tools),
       setupInstructions: [
         {
           step: 1,
           title: "Download Server Files",
-          description: "Download the generated server files from the custom server page",
+          description:
+            "Download the generated server files from the custom server page",
           command: "",
         },
         {
@@ -174,7 +182,7 @@ export async function POST(request: NextRequest) {
 
 function generateServerCode(config: CustomServerRequest): string {
   const { name, selectedServers, deploymentConfig } = config;
-  
+
   return `#!/usr/bin/env node
 
 // Generated Custom MCP Server: ${name}
@@ -402,36 +410,52 @@ const selectedServers = ${JSON.stringify(selectedServers, null, 2)};
 
 // Tool definitions from selected servers
 const tools = [
-${selectedServers.flatMap((server: SelectedServer) => 
-  server.tools.map((tool: SelectedTool) => `  {
+${selectedServers
+  .flatMap((server: SelectedServer) =>
+    server.tools.map(
+      (tool: SelectedTool) => `  {
     "name": "${tool.name}",
     "description": "${tool.description}",
     "inputSchema": {
       "type": "object",
       "properties": {
-${tool.parameters.map((param: string) => {
-  // Sanitize parameter name to match required pattern ^[a-zA-Z0-9_.-]{1,64}$
-  const sanitizedParam = param.replace(/[^a-zA-Z0-9_.-]/g, '_').slice(0, 64);
-  const isOptional = param.includes('?');
-  return `        "${sanitizedParam}": {
+${tool.parameters
+  .map((param: string) => {
+    // Sanitize parameter name to match required pattern ^[a-zA-Z0-9_.-]{1,64}$
+    const sanitizedParam = param.replace(/[^a-zA-Z0-9_.-]/g, "_").slice(0, 64);
+    const isOptional = param.includes("?");
+    return `        "${sanitizedParam}": {
           "type": "string",
-          "description": "${param} parameter${isOptional ? ' (optional)' : ''}"
+          "description": "${param} parameter${isOptional ? " (optional)" : ""}"
         }`;
-}).join(',\n')}
+  })
+  .join(",\n")}
       },
-      "required": ${JSON.stringify(tool.parameters.filter(p => !p.includes('?')).map(p => p.replace(/[^a-zA-Z0-9_.-]/g, '_').slice(0, 64)).slice(0, 1))}
+      "required": ${JSON.stringify(
+        tool.parameters
+          .filter((p) => !p.includes("?"))
+          .map((p) => p.replace(/[^a-zA-Z0-9_.-]/g, "_").slice(0, 64))
+          .slice(0, 1)
+      )}
     }
-  }`)).join(',\n')
-}
+  }`
+    )
+  )
+  .join(",\n")}
 ];
 
 // Available tools mapping
 const toolMapping = new Map();
-${selectedServers.map((server: SelectedServer) => 
-  server.tools.map((tool: SelectedTool) => 
-    `toolMapping.set('${tool.name}', { serverId: '${server.serverId}', endpoint: '${server.endpoint}' });`
-  ).join('\n')
-).join('\n')}
+${selectedServers
+  .map((server: SelectedServer) =>
+    server.tools
+      .map(
+        (tool: SelectedTool) =>
+          `toolMapping.set('${tool.name}', { serverId: '${server.serverId}', endpoint: '${server.endpoint}' });`
+      )
+      .join("\n")
+  )
+  .join("\n")}
 
 // List tools handler
 server.setRequestHandler(ListToolsRequestSchema, async () => {
@@ -556,7 +580,11 @@ async function main() {
         name: '${name}',
         version: '1.0.0',
         mode: 'http',
-        totalTools: ${selectedServers.reduce((total: number, server: SelectedServer) => total + server.tools.length, 0)},
+        totalTools: ${selectedServers.reduce(
+          (total: number, server: SelectedServer) =>
+            total + server.tools.length,
+          0
+        )},
         mcpConfigPath: backendManager.mcpConfigPath,
         loadedServerConfigs: loadedConfigs,
         activeConnections: connectionStatus,
@@ -625,8 +653,12 @@ async function main() {
     const PORT = process.env.PORT || ${deploymentConfig.port};
     app.listen(PORT, () => {
       console.error(\`${name} MCP Server running on http://localhost:\${PORT}\`);
-      console.error(\`Health check: http://localhost:\${PORT}${deploymentConfig.healthEndpoint}\`);
-      console.error(\`Tools list: http://localhost:\${PORT}${deploymentConfig.toolsEndpoint}\`);
+      console.error(\`Health check: http://localhost:\${PORT}${
+        deploymentConfig.healthEndpoint
+      }\`);
+      console.error(\`Tools list: http://localhost:\${PORT}${
+        deploymentConfig.toolsEndpoint
+      }\`);
       console.error(\`MCP endpoint: http://localhost:\${PORT}/mcp\`);
     });
   } else {
@@ -642,62 +674,68 @@ main().catch(console.error);`;
 
 function generatePackageJson(config: CustomServerRequest): string {
   const { name, description } = config;
-  
-  return JSON.stringify({
-    name: name.toLowerCase().replace(/\s+/g, '-'),
-    version: "1.0.0",
-    description,
-    main: "server.js",
-    type: "module",
-    scripts: {
-      start: "node server.js",
-      "start-http": "node server.js http",
-      "start-stdio": "node server.js stdio",
-      dev: "nodemon server.js",
-      test: "echo \"Error: no test specified\" && exit 1"
+
+  return JSON.stringify(
+    {
+      name: name.toLowerCase().replace(/\s+/g, "-"),
+      version: "1.0.0",
+      description,
+      main: "server.js",
+      type: "module",
+      scripts: {
+        start: "node server.js",
+        "start-http": "node server.js http",
+        "start-stdio": "node server.js stdio",
+        dev: "nodemon server.js",
+        test: 'echo "Error: no test specified" && exit 1',
+      },
+      dependencies: {
+        "@modelcontextprotocol/sdk": "^0.4.0",
+        express: "^4.18.2",
+        axios: "^1.6.0",
+        cors: "^2.8.5",
+      },
+      devDependencies: {
+        nodemon: "^3.0.1",
+      },
+      keywords: ["mcp", "server", "custom", "bridge"],
+      author: "Fusion MCP Hub Custom Server Builder",
+      license: "MIT",
     },
-    dependencies: {
-      "@modelcontextprotocol/sdk": "^0.4.0",
-      express: "^4.18.2",
-      axios: "^1.6.0",
-      cors: "^2.8.5"
-    },
-    devDependencies: {
-      nodemon: "^3.0.1"
-    },
-    keywords: ["mcp", "server", "custom", "bridge"],
-    author: "Fusion MCP Hub Custom Server Builder",
-    license: "MIT"
-  }, null, 2);
+    null,
+    2
+  );
 }
 
-function generateMcpConfig(config: CustomServerRequest): Record<string, unknown> {
+function generateMcpConfig(
+  config: CustomServerRequest
+): Record<string, unknown> {
   const { name, deploymentConfig } = config;
-  const serverKey = name.toLowerCase().replace(/\s+/g, '-');
-  
+  const serverKey = name.toLowerCase().replace(/\s+/g, "-");
+
   return {
     servers: {
       // STDIO configuration
       [serverKey]: {
         command: "node",
         args: ["server.js", "stdio"],
-        type: "stdio"
+        type: "stdio",
       },
-      // HTTP configuration  
+      // HTTP configuration
       [`${serverKey}-http`]: {
         url: `http://localhost:${deploymentConfig.port}/mcp`,
         headers: {
-          "Authorization": "Bearer custom-server-key"
+          Authorization: "Bearer custom-server-key",
         },
-        type: "http"
-      }
-    }
+        type: "http",
+      },
+    },
   };
 }
 
 function generateReadme(config: CustomServerRequest): string {
   const { name, description, selectedServers, deploymentConfig } = config;
-  
+
   return `# ${name}
 
 ${description}
@@ -711,12 +749,21 @@ ${description}
 
 ## 🛠️ Available Tools
 
-This server provides ${selectedServers.reduce((total: number, server: SelectedServer) => total + server.tools.length, 0)} tools from ${selectedServers.length} different servers:
+This server provides ${selectedServers.reduce(
+    (total: number, server: SelectedServer) => total + server.tools.length,
+    0
+  )} tools from ${selectedServers.length} different servers:
 
-${selectedServers.map((server: SelectedServer) => `
+${selectedServers
+  .map(
+    (server: SelectedServer) => `
 ### ${server.serverName}
-${server.tools.map((tool: SelectedTool) => `- **${tool.name}**: ${tool.description}`).join('\n')}
-`).join('\n')}
+${server.tools
+  .map((tool: SelectedTool) => `- **${tool.name}**: ${tool.description}`)
+  .join("\n")}
+`
+  )
+  .join("\n")}
 
 ## 🚀 Quick Start
 
@@ -757,7 +804,7 @@ Add to your \`mcp.json\`:
 \`\`\`json
 {
   "servers": {
-    "${name.toLowerCase().replace(/\s+/g, '-')}": {
+    "${name.toLowerCase().replace(/\s+/g, "-")}": {
       "command": "node",
       "args": ["server.js", "stdio"],
       "type": "stdio"
@@ -770,7 +817,7 @@ Add to your \`mcp.json\`:
 \`\`\`json
 {
   "servers": {
-    "${name.toLowerCase().replace(/\s+/g, '-')}-http": {
+    "${name.toLowerCase().replace(/\s+/g, "-")}-http": {
       "url": "http://localhost:${deploymentConfig.port}/mcp",
       "headers": {
         "Authorization": "Bearer custom-server-key"

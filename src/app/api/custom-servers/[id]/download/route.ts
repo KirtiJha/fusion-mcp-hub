@@ -17,7 +17,7 @@ interface CustomServerConfig {
 // Import generation functions from the main route
 function generateServerCode(config: CustomServerConfig): string {
   const { name, selectedServers, deploymentConfig } = config;
-  
+
   return `#!/usr/bin/env node
 
 // Generated Custom MCP Server: ${name}
@@ -245,36 +245,52 @@ const selectedServers = ${JSON.stringify(selectedServers, null, 2)};
 
 // Tool definitions from selected servers
 const tools = [
-${selectedServers.flatMap((server: SelectedServer) => 
-  server.tools.map((tool: SelectedTool) => `  {
+${selectedServers
+  .flatMap((server: SelectedServer) =>
+    server.tools.map(
+      (tool: SelectedTool) => `  {
     "name": "${tool.name}",
     "description": "${tool.description}",
     "inputSchema": {
       "type": "object",
       "properties": {
-${tool.parameters.map((param: string) => {
-  // Sanitize parameter name to match required pattern ^[a-zA-Z0-9_.-]{1,64}$
-  const sanitizedParam = param.replace(/[^a-zA-Z0-9_.-]/g, '_').slice(0, 64);
-  const isOptional = param.includes('?');
-  return `        "${sanitizedParam}": {
+${tool.parameters
+  .map((param: string) => {
+    // Sanitize parameter name to match required pattern ^[a-zA-Z0-9_.-]{1,64}$
+    const sanitizedParam = param.replace(/[^a-zA-Z0-9_.-]/g, "_").slice(0, 64);
+    const isOptional = param.includes("?");
+    return `        "${sanitizedParam}": {
           "type": "string",
-          "description": "${param} parameter${isOptional ? ' (optional)' : ''}"
+          "description": "${param} parameter${isOptional ? " (optional)" : ""}"
         }`;
-}).join(',\n')}
+  })
+  .join(",\n")}
       },
-      "required": ${JSON.stringify(tool.parameters.filter(p => !p.includes('?')).map(p => p.replace(/[^a-zA-Z0-9_.-]/g, '_').slice(0, 64)).slice(0, 1))}
+      "required": ${JSON.stringify(
+        tool.parameters
+          .filter((p) => !p.includes("?"))
+          .map((p) => p.replace(/[^a-zA-Z0-9_.-]/g, "_").slice(0, 64))
+          .slice(0, 1)
+      )}
     }
-  }`)).join(',\n')
-}
+  }`
+    )
+  )
+  .join(",\n")}
 ];
 
 // Available tools mapping
 const toolMapping = new Map();
-${selectedServers.map((server: SelectedServer) => 
-  server.tools.map((tool: SelectedTool) => 
-    `toolMapping.set('${tool.name}', { serverId: '${server.serverId}', endpoint: '${server.endpoint}' });`
-  ).join('\n')
-).join('\n')}
+${selectedServers
+  .map((server: SelectedServer) =>
+    server.tools
+      .map(
+        (tool: SelectedTool) =>
+          `toolMapping.set('${tool.name}', { serverId: '${server.serverId}', endpoint: '${server.endpoint}' });`
+      )
+      .join("\n")
+  )
+  .join("\n")}
 
 // List tools handler
 server.setRequestHandler(ListToolsRequestSchema, async () => {
@@ -393,7 +409,11 @@ async function main() {
         name: '${name}',
         version: '1.0.0',
         mode: 'http',
-        totalTools: ${selectedServers.reduce((total: number, server: SelectedServer) => total + server.tools.length, 0)},
+        totalTools: ${selectedServers.reduce(
+          (total: number, server: SelectedServer) =>
+            total + server.tools.length,
+          0
+        )},
         servers: selectedServers.map(s => ({
           id: s.serverId,
           name: s.serverName,
@@ -434,8 +454,12 @@ async function main() {
     const PORT = process.env.PORT || ${deploymentConfig.port};
     app.listen(PORT, () => {
       console.error(\`${name} MCP Server running on http://localhost:\${PORT}\`);
-      console.error(\`Health check: http://localhost:\${PORT}${deploymentConfig.healthEndpoint}\`);
-      console.error(\`Tools list: http://localhost:\${PORT}${deploymentConfig.toolsEndpoint}\`);
+      console.error(\`Health check: http://localhost:\${PORT}${
+        deploymentConfig.healthEndpoint
+      }\`);
+      console.error(\`Tools list: http://localhost:\${PORT}${
+        deploymentConfig.toolsEndpoint
+      }\`);
       console.error(\`MCP endpoint: http://localhost:\${PORT}/mcp\`);
     });
   } else {
@@ -451,38 +475,42 @@ main().catch(console.error);`;
 
 function generatePackageJson(config: CustomServerConfig): string {
   const { name, description } = config;
-  
-  return JSON.stringify({
-    name: name.toLowerCase().replace(/\s+/g, '-'),
-    version: "1.0.0",
-    description,
-    main: "server.js",
-    type: "module",
-    scripts: {
-      start: "node server.js",
-      "start-http": "node server.js http",
-      "start-stdio": "node server.js stdio",
-      dev: "nodemon server.js",
-      test: "echo \"Error: no test specified\" && exit 1"
+
+  return JSON.stringify(
+    {
+      name: name.toLowerCase().replace(/\s+/g, "-"),
+      version: "1.0.0",
+      description,
+      main: "server.js",
+      type: "module",
+      scripts: {
+        start: "node server.js",
+        "start-http": "node server.js http",
+        "start-stdio": "node server.js stdio",
+        dev: "nodemon server.js",
+        test: 'echo "Error: no test specified" && exit 1',
+      },
+      dependencies: {
+        "@modelcontextprotocol/sdk": "^0.4.0",
+        express: "^4.18.2",
+        axios: "^1.6.0",
+        cors: "^2.8.5",
+      },
+      devDependencies: {
+        nodemon: "^3.0.1",
+      },
+      keywords: ["mcp", "server", "custom", "bridge"],
+      author: "Fusion MCP Hub Custom Server Builder",
+      license: "MIT",
     },
-    dependencies: {
-      "@modelcontextprotocol/sdk": "^0.4.0",
-      express: "^4.18.2",
-      axios: "^1.6.0",
-      cors: "^2.8.5"
-    },
-    devDependencies: {
-      nodemon: "^3.0.1"
-    },
-    keywords: ["mcp", "server", "custom", "bridge"],
-    author: "Fusion MCP Hub Custom Server Builder",
-    license: "MIT"
-  }, null, 2);
+    null,
+    2
+  );
 }
 
 function generateReadme(config: CustomServerConfig): string {
   const { name, description, selectedServers, deploymentConfig } = config;
-  
+
   return `# ${name}
 
 ${description}
@@ -496,12 +524,21 @@ ${description}
 
 ## 🛠️ Available Tools
 
-This server provides ${selectedServers.reduce((total: number, server: SelectedServer) => total + server.tools.length, 0)} tools from ${selectedServers.length} different servers:
+This server provides ${selectedServers.reduce(
+    (total: number, server: SelectedServer) => total + server.tools.length,
+    0
+  )} tools from ${selectedServers.length} different servers:
 
-${selectedServers.map((server: SelectedServer) => `
+${selectedServers
+  .map(
+    (server: SelectedServer) => `
 ### ${server.serverName}
-${server.tools.map((tool: SelectedTool) => `- **${tool.name}**: ${tool.description}`).join('\n')}
-`).join('\n')}
+${server.tools
+  .map((tool: SelectedTool) => `- **${tool.name}**: ${tool.description}`)
+  .join("\n")}
+`
+  )
+  .join("\n")}
 
 ## 🚀 Quick Start
 
@@ -542,7 +579,7 @@ Add to your \`mcp.json\`:
 \`\`\`json
 {
   "servers": {
-    "${name.toLowerCase().replace(/\s+/g, '-')}": {
+    "${name.toLowerCase().replace(/\s+/g, "-")}": {
       "command": "node",
       "args": ["server.js", "stdio"],
       "type": "stdio"
@@ -555,7 +592,7 @@ Add to your \`mcp.json\`:
 \`\`\`json
 {
   "servers": {
-    "${name.toLowerCase().replace(/\s+/g, '-')}-http": {
+    "${name.toLowerCase().replace(/\s+/g, "-")}-http": {
       "url": "http://localhost:${deploymentConfig.port}/mcp",
       "headers": {
         "Authorization": "Bearer custom-server-key"
@@ -593,9 +630,9 @@ export async function GET(
 ) {
   try {
     const { id } = await params;
-    
+
     console.log(`Generating download for server ID: ${id}`);
-    
+
     const db = await getDatabase();
     const customServer = await db.collection("custom_servers").findOne({ id });
 
@@ -613,43 +650,53 @@ export async function GET(
     const zip = new JSZip();
 
     // Generate the actual MCP server code using the new dual-mode generator
-    const serverCode = generateServerCode(customServer as unknown as CustomServerConfig);
+    const serverCode = generateServerCode(
+      customServer as unknown as CustomServerConfig
+    );
     zip.file("server.js", serverCode);
 
     // Generate package.json with MCP SDK dependencies
-    const packageJson = generatePackageJson(customServer as unknown as CustomServerConfig);
+    const packageJson = generatePackageJson(
+      customServer as unknown as CustomServerConfig
+    );
     zip.file("package.json", packageJson);
 
     // Generate comprehensive README
-    const readme = generateReadme(customServer as unknown as CustomServerConfig);
+    const readme = generateReadme(
+      customServer as unknown as CustomServerConfig
+    );
     zip.file("README.md", readme);
 
     // Generate MCP configuration for both modes
     const mcpConfig = {
       servers: {
         // STDIO configuration
-        [customServer.name.toLowerCase().replace(/\s+/g, '-')]: {
+        [customServer.name.toLowerCase().replace(/\s+/g, "-")]: {
           command: "node",
           args: ["server.js", "stdio"],
-          type: "stdio"
+          type: "stdio",
         },
-        // HTTP configuration  
-        [`${customServer.name.toLowerCase().replace(/\s+/g, '-')}-http`]: {
-          url: `http://localhost:${customServer.deploymentConfig?.port || 4000}/mcp`,
+        // HTTP configuration
+        [`${customServer.name.toLowerCase().replace(/\s+/g, "-")}-http`]: {
+          url: `http://localhost:${
+            customServer.deploymentConfig?.port || 4000
+          }/mcp`,
           headers: {
-            "Authorization": "Bearer custom-server-key"
+            Authorization: "Bearer custom-server-key",
           },
-          type: "http"
-        }
-      }
+          type: "http",
+        },
+      },
     };
-    
+
     zip.file("mcp-config.json", JSON.stringify(mcpConfig, null, 2));
 
-    console.log('Generating ZIP buffer...');
+    console.log("Generating ZIP buffer...");
     const zipBuffer = await zip.generateAsync({ type: "nodebuffer" });
 
-    const filename = `${customServer.name.toLowerCase().replace(/[^a-z0-9]/g, '-')}.zip`;
+    const filename = `${customServer.name
+      .toLowerCase()
+      .replace(/[^a-z0-9]/g, "-")}.zip`;
     console.log(`Sending ZIP file: ${filename}`);
 
     return new Response(zipBuffer as BodyInit, {
@@ -658,7 +705,6 @@ export async function GET(
         "Content-Disposition": `attachment; filename="${filename}"`,
       },
     });
-
   } catch (error) {
     console.error("Download error:", error);
     return NextResponse.json(

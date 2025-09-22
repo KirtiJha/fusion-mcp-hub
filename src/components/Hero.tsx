@@ -47,7 +47,8 @@ export function Hero() {
               <Logo size="lg" animated={true} className="mr-4" />
               <div className="text-left">
                 <h1 className="text-4xl sm:text-5xl lg:text-6xl font-black leading-tight">
-                  <span className="text-white">Fu</span><span className="text-gradient">sion</span>
+                  <span className="text-white">Fu</span>
+                  <span className="text-gradient">sion</span>
                   <span className="block text-lg sm:text-xl lg:text-2xl font-light text-blue-400 mt-1">
                     MCP Hub
                   </span>
