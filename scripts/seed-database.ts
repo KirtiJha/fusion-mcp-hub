@@ -32,6 +32,34 @@ function convertMCPServerToMongoFormat(mcpServer: (typeof mcpServers)[0]) {
     // New connection modes for dual connection support
     connectionModes: mcpServer.connectionModes,
 
+    // Hosting configuration - all existing servers support both local and remote
+    hostingType: "both" as const,
+    remoteConfig: {
+      port:
+        mcpServer.connectionModes?.http?.port ||
+        mcpServer.connectionModes?.websocket?.port ||
+        8080,
+      healthEndpoint:
+        mcpServer.connectionModes?.http?.healthEndpoint || "/health",
+      environmentVariables: {
+        NODE_ENV: "production",
+        PORT: (
+          mcpServer.connectionModes?.http?.port ||
+          mcpServer.connectionModes?.websocket?.port ||
+          8080
+        ).toString(),
+      },
+      resourceRequirements: {
+        cpu: "500m",
+        memory: "1Gi",
+      },
+      endpoints: {
+        websocket: mcpServer.connectionModes?.websocket?.endpoint,
+        http: mcpServer.connectionModes?.http?.endpoint,
+      },
+    },
+    isHosted: true, // All existing servers are considered hosted
+
     // Additional MongoDB fields for community features
     tags: [mcpServer.language, ...mcpServer.features.slice(0, 5)],
     license: "MIT",

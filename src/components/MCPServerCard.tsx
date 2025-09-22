@@ -10,6 +10,7 @@ import {
   Code,
   FileText,
   Globe,
+  Monitor,
 } from "lucide-react";
 import type { MCPServer } from "../data/mcpServers";
 import type { MCPServerDocument } from "@/types/community";
@@ -76,17 +77,17 @@ export default function MCPServerCard({
       <div className="relative bg-gradient-to-br from-slate-800/40 to-slate-900/40 backdrop-blur-xl shadow-2xl rounded-2xl p-4 hover:from-slate-700/60 hover:to-slate-800/60 transition-all duration-300 hover:shadow-lg hover:shadow-black/20 h-full min-h-[180px] flex flex-col">
         {/* Header with Icon and Status */}
         <div className="flex items-start justify-between mb-3">
-          <div className="flex items-center gap-2 min-w-0 flex-1">
+          <div className="flex items-center gap-3 min-w-0 flex-1">
             {/* Server Icon */}
             <div
-              className={`w-8 h-8 rounded-lg bg-gradient-to-br ${server.color} flex items-center justify-center text-white shadow-md flex-shrink-0`}
+              className={`w-10 h-10 rounded-lg bg-gradient-to-br ${server.color} flex items-center justify-center text-white shadow-md flex-shrink-0`}
             >
-              <IconComponent className="w-4 h-4" />
+              <IconComponent className="w-5 h-5" />
             </div>
 
             {/* Server Info */}
             <div className="min-w-0 flex-1">
-              <h3 className="font-semibold text-white text-xs group-hover:text-blue-400 transition-colors truncate leading-tight">
+              <h3 className="font-semibold text-white text-sm group-hover:text-blue-400 transition-colors truncate leading-tight mb-1">
                 {server.name}
               </h3>
               <p className="text-xs text-slate-400 truncate leading-tight">
@@ -94,34 +95,50 @@ export default function MCPServerCard({
               </p>
             </div>
           </div>
+        </div>
 
-          {/* Connection Types Badge */}
-          <div className="flex items-center gap-1 text-xs flex-shrink-0 ml-2">
-            {server.connectionModes ? (
-              <div className="flex items-center gap-1">
-                {server.connectionModes.http?.enabled && (
-                  <span
-                    className="flex items-center gap-1 text-green-400"
-                    title="HTTP API Available"
-                  >
-                    <Globe className="w-3 h-3" />
-                    <span className="hidden sm:inline">HTTP</span>
-                  </span>
-                )}
-                {server.connectionModes.websocket?.enabled && (
-                  <span
-                    className="flex items-center gap-1 text-blue-400"
-                    title="WebSocket Available"
-                  >
-                    <Zap className="w-3 h-3" />
-                    <span className="hidden sm:inline">WS</span>
-                  </span>
-                )}
-              </div>
-            ) : (
-              <span className="flex items-center gap-1 text-slate-400">
+        {/* Connection Types Badge */}
+        <div className="flex items-center justify-end gap-1 text-xs mb-2">
+          <div className="flex items-center gap-1">
+            {/* Connection Modes */}
+            {server.connectionModes?.http?.enabled && (
+              <span
+                className="flex items-center gap-1 text-green-400"
+                title="HTTP API Available"
+              >
                 <Globe className="w-3 h-3" />
-                <span className="hidden sm:inline">Remote</span>
+                <span className="hidden sm:inline text-xs">HTTP</span>
+              </span>
+            )}
+            {server.connectionModes?.websocket?.enabled && (
+              <span
+                className="flex items-center gap-1 text-blue-400"
+                title="WebSocket Available"
+              >
+                <Zap className="w-3 h-3" />
+                <span className="hidden sm:inline text-xs">WS</span>
+              </span>
+            )}
+
+            {/* Hosting Type - Always show if available */}
+            {server.hostingType && (
+              <span className="flex items-center gap-1 text-slate-300 ml-1">
+                {server.hostingType === "remote" ? (
+                  <>
+                    <Globe className="w-3 h-3" />
+                    <span className="hidden sm:inline text-xs">Remote</span>
+                  </>
+                ) : server.hostingType === "both" ? (
+                  <>
+                    <Monitor className="w-3 h-3" />
+                    <span className="hidden sm:inline text-xs">Both</span>
+                  </>
+                ) : (
+                  <>
+                    <Monitor className="w-3 h-3" />
+                    <span className="hidden sm:inline text-xs">Local</span>
+                  </>
+                )}
               </span>
             )}
           </div>

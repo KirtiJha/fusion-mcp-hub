@@ -29,6 +29,25 @@ export interface ValidationResults {
   warnings: string[];
 }
 
+// Hosting types
+export type HostingType = "local" | "remote" | "both";
+
+// Remote server configuration
+export interface RemoteServerConfig {
+  port: number;
+  healthEndpoint: string;
+  environmentVariables: Record<string, string>;
+  dockerImage?: string;
+  resourceRequirements?: {
+    cpu: string;
+    memory: string;
+  };
+  endpoints?: {
+    websocket?: string;
+    http?: string;
+  };
+}
+
 // Database document interfaces
 export interface MCPServerDocument {
   _id: ObjectId;
@@ -43,6 +62,11 @@ export interface MCPServerDocument {
   githubUrl?: string;
   npmPackage?: string;
   defaultEndpoint?: string;
+
+  // Hosting configuration
+  hostingType: HostingType;
+  remoteConfig?: RemoteServerConfig;
+  isHosted?: boolean; // Whether the server is currently deployed and accessible
 
   // Connection modes
   connectionModes?: {

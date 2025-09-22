@@ -63,6 +63,21 @@ const serverSubmissionSchema = z.object({
   authorName: z.string().min(2, "Author name must be at least 2 characters"),
   authorEmail: z.string().email("Please provide a valid email"),
   license: z.string().min(1, "Please specify a license"),
+
+  // Hosting configuration
+  hostingType: z.enum(["local", "remote", "both"], {
+    required_error: "Please select a hosting type",
+  }),
+  remoteConfig: z
+    .object({
+      port: z.number().min(1).max(65535, "Port must be between 1-65535"),
+      healthEndpoint: z.string().min(1, "Health endpoint is required"),
+      environmentVariables: z.string().optional(),
+      dockerImage: z.string().optional(),
+      cpuRequirement: z.string().optional(),
+      memoryRequirement: z.string().optional(),
+    })
+    .optional(),
 });
 
 type ServerSubmissionForm = z.infer<typeof serverSubmissionSchema>;
@@ -78,6 +93,24 @@ const CATEGORIES = [
   "Productivity",
   "DevOps",
   "Other",
+];
+
+const HOSTING_TYPES = [
+  {
+    value: "local",
+    label: "Local Only",
+    description: "Server runs only on user's local machine",
+  },
+  {
+    value: "remote",
+    label: "Remote Only",
+    description: "Server will be hosted on MCP Hub infrastructure",
+  },
+  {
+    value: "both",
+    label: "Local & Remote",
+    description: "Server can run both locally and remotely",
+  },
 ];
 
 const LICENSES = [
@@ -120,8 +153,19 @@ export function ServerSubmissionForm({
       authorName: "",
       authorEmail: "",
       license: "MIT",
+      hostingType: "local" as const,
+      remoteConfig: {
+        port: 8080,
+        healthEndpoint: "/health",
+        environmentVariables: "",
+        dockerImage: "",
+        cpuRequirement: "",
+        memoryRequirement: "",
+      },
     },
   });
+
+  const watchedHostingType = form.watch("hostingType");
 
   const steps = [
     {
@@ -135,6 +179,12 @@ export function ServerSubmissionForm({
       description: "GitHub repository and version information",
       icon: GitBranch,
       fields: ["githubUrl", "version", "license"],
+    },
+    {
+      title: "Hosting Configuration",
+      description: "Deployment and hosting requirements",
+      icon: GitBranch,
+      fields: ["hostingType", "remoteConfig"],
     },
     {
       title: "Documentation",
@@ -195,6 +245,25 @@ export function ServerSubmissionForm({
             name: data.authorName,
             email: data.authorEmail,
           },
+          hostingType: data.hostingType,
+          remoteConfig:
+            data.hostingType !== "local"
+              ? {
+                  port: data.remoteConfig?.port || 8080,
+                  healthEndpoint:
+                    data.remoteConfig?.healthEndpoint || "/health",
+                  environmentVariables: data.remoteConfig?.environmentVariables
+                    ? parseEnvironmentVariables(
+                        data.remoteConfig.environmentVariables
+                      )
+                    : {},
+                  dockerImage: data.remoteConfig?.dockerImage || undefined,
+                  resourceRequirements: {
+                    cpu: data.remoteConfig?.cpuRequirement || "100m",
+                    memory: data.remoteConfig?.memoryRequirement || "512Mi",
+                  },
+                }
+              : undefined,
           features: [],
           useCases: [],
           tools: [],
@@ -244,6 +313,22 @@ export function ServerSubmissionForm({
       .split(",")
       .map((tag) => tag.trim())
       .filter((tag) => tag.length > 0);
+  };
+
+  const parseEnvironmentVariables = (
+    envString: string
+  ): Record<string, string> => {
+    const env: Record<string, string> = {};
+    envString.split("\n").forEach((line) => {
+      const trimmed = line.trim();
+      if (trimmed && trimmed.includes("=")) {
+        const [key, ...valueParts] = trimmed.split("=");
+        if (key.trim()) {
+          env[key.trim()] = valueParts.join("=").trim();
+        }
+      }
+    });
+    return env;
   };
 
   if (submitSuccess) {
@@ -530,8 +615,191 @@ export function ServerSubmissionForm({
               </Card>
             </TabsContent>
 
-            {/* Step 3: Documentation */}
+            {/* Step 3: Hosting Configuration */}
             <TabsContent value="2" className="space-y-4">
+              <Card>
+                <CardHeader>
+                  <CardTitle className="flex items-center gap-2">
+                    <GitBranch className="h-5 w-5" />
+                    Hosting Configuration
+                  </CardTitle>
+                  <CardDescription>
+                    Specify how your MCP server should be deployed and hosted
+                  </CardDescription>
+                </CardHeader>
+                <CardContent className="space-y-4">
+                  <FormField
+                    control={form.control}
+                    name="hostingType"
+                    render={({ field }) => (
+                      <FormItem>
+                        <FormLabel>Hosting Type</FormLabel>
+                        <Select
+                          onValueChange={field.onChange}
+                          defaultValue={field.value}
+                        >
+                          <FormControl>
+                            <SelectTrigger>
+                              <SelectValue placeholder="Select hosting type" />
+                            </SelectTrigger>
+                          </FormControl>
+                          <SelectContent>
+                            {HOSTING_TYPES.map((type) => (
+                              <SelectItem key={type.value} value={type.value}>
+                                <div>
+                                  <div className="font-medium">
+                                    {type.label}
+                                  </div>
+                                  <div className="text-xs text-slate-500">
+                                    {type.description}
+                                  </div>
+                                </div>
+                              </SelectItem>
+                            ))}
+                          </SelectContent>
+                        </Select>
+                        <FormDescription>
+                          Choose whether your server runs locally, remotely, or
+                          both
+                        </FormDescription>
+                        <FormMessage />
+                      </FormItem>
+                    )}
+                  />
+
+                  {(watchedHostingType === "remote" ||
+                    watchedHostingType === "both") && (
+                    <div className="space-y-4 p-4 bg-slate-800/30 rounded-lg">
+                      <h4 className="text-sm font-medium text-slate-300">
+                        Remote Hosting Configuration
+                      </h4>
+
+                      <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                        <FormField
+                          control={form.control}
+                          name="remoteConfig.port"
+                          render={({ field }) => (
+                            <FormItem>
+                              <FormLabel>Port</FormLabel>
+                              <FormControl>
+                                <Input
+                                  type="number"
+                                  {...field}
+                                  onChange={(e) =>
+                                    field.onChange(Number(e.target.value))
+                                  }
+                                  placeholder="8080"
+                                />
+                              </FormControl>
+                              <FormDescription>
+                                Port number your server listens on
+                              </FormDescription>
+                              <FormMessage />
+                            </FormItem>
+                          )}
+                        />
+
+                        <FormField
+                          control={form.control}
+                          name="remoteConfig.healthEndpoint"
+                          render={({ field }) => (
+                            <FormItem>
+                              <FormLabel>Health Check Endpoint</FormLabel>
+                              <FormControl>
+                                <Input {...field} placeholder="/health" />
+                              </FormControl>
+                              <FormDescription>
+                                Endpoint for health checks
+                              </FormDescription>
+                              <FormMessage />
+                            </FormItem>
+                          )}
+                        />
+                      </div>
+
+                      <FormField
+                        control={form.control}
+                        name="remoteConfig.environmentVariables"
+                        render={({ field }) => (
+                          <FormItem>
+                            <FormLabel>Environment Variables</FormLabel>
+                            <FormControl>
+                              <Textarea
+                                {...field}
+                                placeholder="API_KEY=your_key&#10;DATABASE_URL=your_db_url&#10;DEBUG=true"
+                                rows={3}
+                              />
+                            </FormControl>
+                            <FormDescription>
+                              Environment variables required (one per line,
+                              KEY=value format)
+                            </FormDescription>
+                            <FormMessage />
+                          </FormItem>
+                        )}
+                      />
+
+                      <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                        <FormField
+                          control={form.control}
+                          name="remoteConfig.cpuRequirement"
+                          render={({ field }) => (
+                            <FormItem>
+                              <FormLabel>CPU Requirement</FormLabel>
+                              <FormControl>
+                                <Input {...field} placeholder="100m" />
+                              </FormControl>
+                              <FormDescription>
+                                CPU requirements (e.g., 100m, 0.5, 1)
+                              </FormDescription>
+                              <FormMessage />
+                            </FormItem>
+                          )}
+                        />
+
+                        <FormField
+                          control={form.control}
+                          name="remoteConfig.memoryRequirement"
+                          render={({ field }) => (
+                            <FormItem>
+                              <FormLabel>Memory Requirement</FormLabel>
+                              <FormControl>
+                                <Input {...field} placeholder="512Mi" />
+                              </FormControl>
+                              <FormDescription>
+                                Memory requirements (e.g., 128Mi, 1Gi)
+                              </FormDescription>
+                              <FormMessage />
+                            </FormItem>
+                          )}
+                        />
+                      </div>
+
+                      <FormField
+                        control={form.control}
+                        name="remoteConfig.dockerImage"
+                        render={({ field }) => (
+                          <FormItem>
+                            <FormLabel>Docker Image (Optional)</FormLabel>
+                            <FormControl>
+                              <Input {...field} placeholder="node:18-alpine" />
+                            </FormControl>
+                            <FormDescription>
+                              Base Docker image if you have specific
+                              requirements
+                            </FormDescription>
+                            <FormMessage />
+                          </FormItem>
+                        )}
+                      />
+                    </div>
+                  )}
+                </CardContent>
+              </Card>
+            </TabsContent>
+
+            {/* Step 4: Documentation */}
+            <TabsContent value="3" className="space-y-4">
               <Card>
                 <CardHeader>
                   <CardTitle className="flex items-center gap-2">
@@ -629,8 +897,8 @@ Configure settings in config.json..."
               </Card>
             </TabsContent>
 
-            {/* Step 4: Author Information */}
-            <TabsContent value="3" className="space-y-4">
+            {/* Step 5: Author Information */}
+            <TabsContent value="4" className="space-y-4">
               <Card>
                 <CardHeader>
                   <CardTitle className="flex items-center gap-2">

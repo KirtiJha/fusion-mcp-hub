@@ -1,7 +1,7 @@
 #!/bin/bash
 
 # ISC Code Connect MCP Hub - Start All Servers
-# This script starts all 7 MCP servers on their designated ports
+# This script starts all 9 MCP servers on their designated ports
 
 echo "🚀 Starting ISC Code Connect MCP Hub - All Servers"
 echo "=================================================="
@@ -71,6 +71,8 @@ check_port 3003 || exit 1
 check_port 3004 || exit 1
 check_port 3005 || exit 1
 check_port 3006 || exit 1
+check_port 3007 || exit 1
+check_port 3008 || exit 1
 
 echo ""
 echo "🌟 All ports available! Starting servers..."
@@ -96,6 +98,12 @@ start_node_server "carbon-salesforce-mcp-server" 3005 "Carbon Salesforce MCP Ser
 sleep 2
 
 start_python_server "mcp-server-isc-milvus" 3006 "Milvus Vector MCP Server (14 tools)"
+sleep 2
+
+start_python_server "../mcp-atlassian" 3007 "Atlassian MCP Server (Jira & Confluence tools)"
+sleep 2
+
+start_python_server "../mcp-server-box" 3008 "Box MCP Server (File Management & AI tools)"
 
 echo ""
 echo "⏳ Waiting for all servers to initialize..."
@@ -127,15 +135,17 @@ health_check 3003 "Salesforce DevOps" "29"
 health_check 3004 "Salesforce Admin" "29"
 health_check 3005 "Carbon Salesforce" "4"
 health_check 3006 "Milvus Vector" "14"
+health_check 3007 "Atlassian" "14"
+health_check 3008 "Box" "25"
 
 echo ""
 echo "🎉 ISC Code Connect MCP Hub Startup Complete!"
 echo "=============================================="
 echo ""
 echo "📊 Server Summary:"
-echo "  • Total Servers: 7"
-echo "  • Total Tools: 169"
-echo "  • Ports: 3000-3006"
+echo "  • Total Servers: 9"
+echo "  • Total Tools: 235+"
+echo "  • Ports: 3000-3008"
 echo ""
 echo "🔗 Quick Links:"
 echo "  • Salesforce Main:     http://localhost:3000/tools"
@@ -145,10 +155,12 @@ echo "  • Salesforce DevOps:   http://localhost:3003/tools"
 echo "  • Salesforce Admin:    http://localhost:3004/tools"
 echo "  • Carbon Salesforce:   http://localhost:3005/tools"
 echo "  • Milvus Vector:       http://localhost:3006/tools"
+echo "  • Atlassian:           http://localhost:3007/tools"
+echo "  • Box:                 http://localhost:3008/tools"
 echo ""
 echo "📝 Configuration:"
 echo "  • Use claude-desktop-config.json for Claude Desktop integration"
 echo "  • Set environment variables in .env files"
 echo "  • Check individual server README files for detailed setup"
 echo ""
-echo "🛑 To stop all servers: pkill -f 'node.*mcp' && pkill -f 'python.*http_server'"
+echo "🛑 To stop all servers: pkill -f 'node.*mcp' && pkill -f 'python.*http_server' && pkill -f 'python.*start_http'"

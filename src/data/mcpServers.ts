@@ -17,6 +17,11 @@ export interface MCPServer {
   websocketEndpoint?: string;
   supportsHttp?: boolean;
   supportsWebSocket?: boolean;
+
+  // Hosting configuration
+  hostingType?: "local" | "remote" | "both";
+  isHosted?: boolean; // Whether the server is currently deployed
+
   // New dual connection support
   connectionModes?: {
     websocket?: {
@@ -996,6 +1001,8 @@ export const mcpServers: MCPServer[] = [
     websocketEndpoint: "ws://localhost:3001",
     supportsHttp: true,
     supportsWebSocket: true,
+    hostingType: "both",
+    isHosted: true,
     connectionModes: {
       websocket: {
         enabled: true,
@@ -1342,6 +1349,8 @@ export const mcpServers: MCPServer[] = [
         description: "Direct HTTP API connection (recommended for production)",
       },
     },
+    hostingType: "both",
+    isHosted: true,
   },
   {
     id: "salesforce-devops-mcp-server",
@@ -1567,6 +1576,8 @@ export const mcpServers: MCPServer[] = [
         description: "Direct HTTP API access (modern, no bridge required)",
       },
     },
+    hostingType: "both",
+    isHosted: true,
   },
   {
     id: "salesforce-developer-mcp-server",
@@ -1814,6 +1825,8 @@ export const mcpServers: MCPServer[] = [
         description: "Direct HTTP API access (modern, no bridge required)",
       },
     },
+    hostingType: "both",
+    isHosted: true,
   },
   {
     id: "salesforce-business-mcp-server",
@@ -2244,6 +2257,8 @@ export const mcpServers: MCPServer[] = [
         description: "Direct HTTP API access (modern, no bridge required)",
       },
     },
+    hostingType: "both",
+    isHosted: true,
   },
   {
     id: "carbon-salesforce-mcp",
@@ -2342,6 +2357,8 @@ export const mcpServers: MCPServer[] = [
         description: "Direct HTTP API access (modern, no bridge required)",
       },
     },
+    hostingType: "both",
+    isHosted: true,
   },
   {
     id: "milvus-mcp-server",
@@ -2588,5 +2605,7 @@ export const mcpServers: MCPServer[] = [
         description: "Direct HTTP API access (modern, no bridge required)",
       },
     },
+    hostingType: "both",
+    isHosted: true,
   },
 ];

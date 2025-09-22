@@ -1,6 +1,6 @@
 # ISC Code Connect MCP Hub
 
-A comprehensive Model Context Protocol (MCP) hub providing 7 specialized servers with 169 total tools for Salesforce, IBM Carbon Design System, and Milvus vector database operations.
+A comprehensive Model Context Protocol (MCP) hub providing 9 specialized servers with 238 total tools for Salesforce, IBM Carbon Design System, Milvus vector database, Box cloud storage, and Atlassian products.
 
 ## 🌟 **Complete MCP Server Ecosystem**
 
@@ -15,7 +15,9 @@ A comprehensive Model Context Protocol (MCP) hub providing 7 specialized servers
 | [Salesforce Admin](./salesforce-admin-mcp-server/)         | 3004 | 29      | System Administration      | ✅ Active |
 | [Carbon Salesforce](./carbon-salesforce-mcp-server/)       | 3005 | 4       | IBM Design System          | ✅ Active |
 | [Milvus Vector](./mcp-server-isc-milvus/)                  | 3006 | 14      | Vector Database            | ✅ Active |
-| **Total**                                                  |      | **169** | **Enterprise Integration** |           |
+| [Atlassian MCP](../mcp-atlassian/)                         | 3007 | 27      | Confluence & Jira          | ✅ Active |
+| [Box MCP](../mcp-server-box/)                              | 3008 | 42      | Box Cloud Storage          | ✅ Active |
+| **Total**                                                  |      | **238** | **Enterprise Integration** |           |
 
 ## 🚀 **Quick Start All Servers**
 
@@ -26,9 +28,18 @@ A comprehensive Model Context Protocol (MCP) hub providing 7 specialized servers
 git clone https://github.com/kirtijha/isc-code-connect-mcp-hub.git
 cd isc-code-connect-mcp-hub
 
-# Start all servers (requires separate terminals)
+# Start all internal servers
 ./start-all-servers.sh
+
+# Start additional external servers (separate terminals required)
+# Terminal 1: Atlassian MCP Server
+cd ../mcp-atlassian && source .venv/bin/activate && python http_server.py
+
+# Terminal 2: Box MCP Server  
+cd ../mcp-server-box && source .venv/bin/activate && python http_server.py
 ```
+
+**Note**: The `start-all-servers.sh` script starts the 7 internal hub servers. The Atlassian and Box servers are external and need to be started separately as shown above.
 
 ### Health Check All Servers
 
@@ -41,6 +52,8 @@ curl http://localhost:3003/health  # Salesforce DevOps (29 tools)
 curl http://localhost:3004/health  # Salesforce Admin (29 tools)
 curl http://localhost:3005/health  # Carbon Salesforce (4 tools)
 curl http://localhost:3006/health  # Milvus Vector (14 tools)
+curl http://localhost:3007/health  # Atlassian MCP (27 tools)
+curl http://localhost:3008/health  # Box MCP (42 tools)
 ```
 
 ## 🔄 **Dual Connection Architecture**
@@ -75,6 +88,8 @@ ws://localhost:3006   # Salesforce DevOps (via mcp-bridge-devops.js)
 ws://localhost:3005   # Salesforce Admin (via mcp-bridge-admin.js)
 ws://localhost:3009   # Carbon Salesforce (via mcp-bridge-carbon.js)
 ws://localhost:3010   # Milvus Vector (via mcp-bridge-milvus.js)
+ws://localhost:3011   # Atlassian MCP (via mcp-bridge-atlassian.js)
+ws://localhost:3012   # Box MCP (via mcp-bridge-box.js)
 ```
 
 ### **Connection Benefits**
@@ -288,6 +303,24 @@ The easiest way to test the MCP servers locally is using the included WebSocket 
    node mcp-bridge-devops.js     # Starts DevOps server on port 3003
    node mcp-bridge-developer.js  # Starts Developer server on port 3004
    node mcp-bridge-business.js   # Starts Business server on port 3005
+   node mcp-bridge-carbon.js     # Starts Carbon server on port 3009
+   node mcp-bridge-milvus.js     # Starts Milvus server on port 3010
+   node mcp-bridge-atlassian.js  # Starts Atlassian server on port 3011
+   node mcp-bridge-box.js        # Starts Box server on port 3012
+   ```
+
+   **Note for External Servers**: Before starting the Atlassian and Box bridge servers, ensure their HTTP servers are running:
+   
+   ```bash
+   # Terminal 1: Start Atlassian HTTP server
+   cd ../mcp-atlassian && source .venv/bin/activate && python http_server.py
+   
+   # Terminal 2: Start Box HTTP server  
+   cd ../mcp-server-box && source .venv/bin/activate && python http_server.py
+   
+   # Terminal 3: Start bridges (from hub directory)
+   node mcp-bridge-atlassian.js  # Connects to http://localhost:3007
+   node mcp-bridge-box.js        # Connects to http://localhost:3008
    ```
 
 4. **Connect and test in the hub**:
