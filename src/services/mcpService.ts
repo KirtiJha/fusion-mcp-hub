@@ -50,7 +50,7 @@ class MCPService {
       // Create MCP client with extended timeout configuration
       const client = new Client(
         {
-          name: "ISC Code-Connect MCP Hub",
+          name: "Fusion MCP Hub",
           version: "1.0.0",
         },
         {

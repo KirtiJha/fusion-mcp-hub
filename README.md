@@ -1,4 +1,4 @@
-# ISC Code Connect MCP Hub
+# Fusion MCP Hub
 
 A comprehensive Model Context Protocol (MCP) hub providing 9 specialized servers with 238 total tools for Salesforce, IBM Carbon Design System, Milvus vector database, Box cloud storage, and Atlassian products.
 
@@ -44,8 +44,8 @@ open http://localhost:3000/custom-servers
 
 ```bash
 # Clone all repositories
-git clone https://github.com/kirtijha/isc-code-connect-mcp-hub.git
-cd isc-code-connect-mcp-hub
+git clone https://github.com/kirtijha/fusion-mcp-hub.git
+cd fusion-mcp-hub
 
 # Start all internal servers
 ./start-all-servers.sh
@@ -260,8 +260,8 @@ https://milvus-vector-mcp.us-south.cf.appdomain.cloud        # 14 tools
 1. **Clone the repository**:
 
    ```bash
-   git clone https://github.com/your-org/isc-code-connect-mcp-hub
-   cd isc-code-connect-mcp-hub
+   git clone https://github.com/your-org/fusion-mcp-hub
+   cd fusion-mcp-hub
    ```
 
 2. **Install dependencies**:
@@ -357,7 +357,7 @@ git clone https://github.com/kirtijha/salesforce-admin-mcp-server
 cd salesforce-admin-mcp-server
 npm install && npm run build
 # Configure .env file with Salesforce credentials
-# Start bridge: node ../isc-code-connect-mcp-hub/mcp-bridge-admin.js
+# Start bridge: node ../fusion-mcp-hub/mcp-bridge-admin.js
 ```
 
 ##### Salesforce DevOps MCP Server (Port 3003)
@@ -367,7 +367,7 @@ git clone https://github.com/kirtijha/salesforce-devops-mcp-server
 cd salesforce-devops-mcp-server
 npm install && npm run build
 # Configure .env file with Salesforce credentials
-# Start bridge: node ../isc-code-connect-mcp-hub/mcp-bridge-devops.js
+# Start bridge: node ../fusion-mcp-hub/mcp-bridge-devops.js
 ```
 
 ##### Salesforce Developer MCP Server (Port 3004)
@@ -377,7 +377,7 @@ git clone https://github.com/kirtijha/salesforce-developer-mcp-server
 cd salesforce-developer-mcp-server
 npm install && npm run build
 # Configure .env file with Salesforce credentials
-# Start bridge: node ../isc-code-connect-mcp-hub/mcp-bridge-developer.js
+# Start bridge: node ../fusion-mcp-hub/mcp-bridge-developer.js
 ```
 
 ##### Salesforce Business MCP Server (Port 3005)
@@ -387,7 +387,7 @@ git clone https://github.com/kirtijha/salesforce-business-mcp-server
 cd salesforce-business-mcp-server
 npm install && npm run build
 # Configure .env file with Salesforce credentials
-# Start bridge: node ../isc-code-connect-mcp-hub/mcp-bridge-business.js
+# Start bridge: node ../fusion-mcp-hub/mcp-bridge-business.js
 ```
 
 ##### Original Salesforce MCP Server (Legacy - Port 3001)
@@ -421,7 +421,7 @@ python run_server.py
 1. **Start the Hub**:
 
    ```bash
-   cd isc-code-connect-mcp-hub
+   cd fusion-mcp-hub
    npm run dev
    # Hub runs on http://localhost:3000
    ```
@@ -430,7 +430,7 @@ python run_server.py
 
    ```bash
    # In a new terminal
-   cd isc-code-connect-mcp-hub
+   cd fusion-mcp-hub
    node mcp-bridge-admin.js
    # Bridge runs on ws://localhost:3002
    ```
@@ -483,7 +483,7 @@ Each specialized server runs on a different port:
 ## 📁 Project Structure
 
 ```
-isc-code-connect-mcp-hub/
+fusion-mcp-hub/
 ├── src/
 │   ├── app/                    # Next.js app router
 │   │   ├── globals.css        # Global styles

@@ -9,17 +9,17 @@ const inter = Inter({
 });
 
 export const metadata: Metadata = {
-  title: "Code-Connect MCP Hub",
+  title: "Fusion MCP Hub",
   description:
-    "AI-powered MCP servers for Salesforce development. Streamline your workflow with intelligent automation tools.",
+    "AI-powered MCP servers for enterprise development. Streamline your workflow with intelligent automation tools.",
   icons: {
     icon: "/favicon.svg",
     shortcut: "/favicon.svg",
     apple: "/favicon.svg",
   },
   openGraph: {
-    title: "Code-Connect MCP Hub",
-    description: "AI-powered MCP servers for Salesforce development",
+    title: "Fusion MCP Hub",
+    description: "AI-powered MCP servers for enterprise development",
     type: "website",
   },
 };

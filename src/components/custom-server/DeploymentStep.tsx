@@ -133,7 +133,7 @@ export function DeploymentStep({
       setCurrentStep(5);
       updateStepStatus(5, "running", "Registering with hub...");
       await new Promise(resolve => setTimeout(resolve, 1000));
-      updateStepStatus(5, "completed", "Server registered with MCP Hub");
+      updateStepStatus(5, "completed", "Server registered with Fusion MCP Hub");
 
       // Generate deployment result
       const result: DeploymentResult = {

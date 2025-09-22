@@ -104,7 +104,7 @@ const HOSTING_TYPES = [
   {
     value: "remote",
     label: "Remote Only",
-    description: "Server will be hosted on MCP Hub infrastructure",
+    description: "Server will be hosted on Fusion MCP Hub infrastructure",
   },
   {
     value: "both",

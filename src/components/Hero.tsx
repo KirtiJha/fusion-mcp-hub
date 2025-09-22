@@ -47,8 +47,7 @@ export function Hero() {
               <Logo size="lg" animated={true} className="mr-4" />
               <div className="text-left">
                 <h1 className="text-4xl sm:text-5xl lg:text-6xl font-black leading-tight">
-                  <span className="text-white">ISC </span>
-                  <span className="text-gradient">Code-Connect</span>
+                  <span className="text-white">Fu</span><span className="text-gradient">sion</span>
                   <span className="block text-lg sm:text-xl lg:text-2xl font-light text-blue-400 mt-1">
                     MCP Hub
                   </span>
@@ -64,7 +63,7 @@ export function Hero() {
             transition={{ duration: 0.8, delay: 0.5 }}
             className="text-lg text-gray-300 max-w-3xl mx-auto mb-8 leading-relaxed text-center"
           >
-            Supercharge your Salesforce development with
+            Supercharge your enterprise development with
             <span className="text-blue-400 font-semibold">
               {" "}
               AI-powered MCP servers

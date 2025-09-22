@@ -62,7 +62,7 @@ export function Footer() {
                   <Logo size="sm" animated={false} />
                   <div>
                     <h3 className="text-lg font-bold text-white">
-                      ISC <span className="text-gradient">Code-Connect</span>
+                      <span className="text-white">Fu</span><span className="text-gradient">sion</span>
                     </h3>
                     <p className="text-xs text-blue-300">MCP Hub</p>
                   </div>

@@ -346,7 +346,7 @@ export function AddServerFromGitHubModal() {
                       Server added successfully!
                     </div>
                     <div className="text-sm">
-                      {addResult.data?.name} has been added to the MCP Hub. The
+                      {addResult.data?.name} has been added to the Fusion MCP Hub. The
                       page will refresh to show your new server.
                     </div>
                   </div>
