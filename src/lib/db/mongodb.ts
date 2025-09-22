@@ -49,6 +49,11 @@ export async function getRatingsCollection() {
   return db.collection("server_ratings");
 }
 
+export async function getCustomServersCollection() {
+  const db = await getDatabase();
+  return db.collection("custom_mcp_servers");
+}
+
 export async function getAnalyticsCollection() {
   const db = await getDatabase();
   return db.collection("server_analytics");

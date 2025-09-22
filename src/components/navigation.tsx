@@ -4,7 +4,7 @@ import { useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { Button } from "@/components/ui/button";
-import { Menu, X, Home, Plus, Settings } from "lucide-react";
+import { Menu, X, Home, Plus, Settings, Wrench } from "lucide-react";
 import { Logo } from "@/components/Logo";
 
 export function Navigation() {
@@ -62,6 +62,16 @@ export function Navigation() {
               </Button>
             </Link>
             */}
+
+            <Link href="/custom-server">
+              <Button
+                variant={isActive("/custom-server") ? "default" : "ghost"}
+                className="flex items-center space-x-2"
+              >
+                <Wrench className="w-4 h-4" />
+                <span>Custom Server</span>
+              </Button>
+            </Link>
 
             <Link href="/admin">
               <Button
@@ -140,6 +150,21 @@ export function Navigation() {
                 </div>
               </Link>
               */}
+
+              <Link
+                href="/custom-server"
+                className={`block px-3 py-2 rounded-md text-base font-medium ${
+                  isActive("/custom-server")
+                    ? "bg-slate-800 text-white"
+                    : "text-slate-300 hover:bg-slate-700 hover:text-white"
+                }`}
+                onClick={() => setIsOpen(false)}
+              >
+                <div className="flex items-center space-x-2">
+                  <Wrench className="w-4 h-4" />
+                  <span>Custom Server</span>
+                </div>
+              </Link>
 
               <Link
                 href="/admin"

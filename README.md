@@ -2,12 +2,15 @@
 
 A comprehensive Model Context Protocol (MCP) hub providing 9 specialized servers with 238 total tools for Salesforce, IBM Carbon Design System, Milvus vector database, Box cloud storage, and Atlassian products.
 
+**🆕 NEW**: **Custom Server Builder** - Create personalized MCP servers by combining tools from multiple sources with dual STDIO/HTTP support!
+
 ## 🌟 **Complete MCP Server Ecosystem**
 
 ### 📊 Server Overview
 
 | Server                                                     | Port | Tools   | Focus Area                 | Status    |
 | ---------------------------------------------------------- | ---- | ------- | -------------------------- | --------- |
+| **🔧 Custom Server Builder**                              | -    | Custom  | **Personalized Servers**  | ✅ **NEW** |
 | [Salesforce Main](./salesforce-mcp-server/)                | 3000 | 39      | Complete Salesforce API    | ✅ Active |
 | [Salesforce Business](./salesforce-business-mcp-server/)   | 3001 | 25      | Business Operations        | ✅ Active |
 | [Salesforce Developer](./salesforce-developer-mcp-server/) | 3002 | 29      | Code Development           | ✅ Active |
@@ -17,9 +20,25 @@ A comprehensive Model Context Protocol (MCP) hub providing 9 specialized servers
 | [Milvus Vector](./mcp-server-isc-milvus/)                  | 3006 | 14      | Vector Database            | ✅ Active |
 | [Atlassian MCP](../mcp-atlassian/)                         | 3007 | 27      | Confluence & Jira          | ✅ Active |
 | [Box MCP](../mcp-server-box/)                              | 3008 | 42      | Box Cloud Storage          | ✅ Active |
-| **Total**                                                  |      | **238** | **Enterprise Integration** |           |
+| **Total Available Tools**                                  |      | **238** | **Enterprise Integration** |           |
 
 ## 🚀 **Quick Start All Servers**
+
+### 🔧 **Custom Server Builder** (Try First!)
+
+Create your own personalized MCP server in minutes:
+
+```bash
+# 1. Start the MCP Hub
+npm run dev
+
+# 2. Open Custom Server Builder
+open http://localhost:3000/custom-servers
+
+# 3. Select tools from multiple servers
+# 4. Download your custom server package
+# 5. Deploy with dual-mode support (STDIO + HTTP)
+```
 
 ### Start All HTTP Servers
 
@@ -35,7 +54,7 @@ cd isc-code-connect-mcp-hub
 # Terminal 1: Atlassian MCP Server
 cd ../mcp-atlassian && source .venv/bin/activate && python http_server.py
 
-# Terminal 2: Box MCP Server  
+# Terminal 2: Box MCP Server
 cd ../mcp-server-box && source .venv/bin/activate && python http_server.py
 ```
 
@@ -310,14 +329,14 @@ The easiest way to test the MCP servers locally is using the included WebSocket 
    ```
 
    **Note for External Servers**: Before starting the Atlassian and Box bridge servers, ensure their HTTP servers are running:
-   
+
    ```bash
    # Terminal 1: Start Atlassian HTTP server
    cd ../mcp-atlassian && source .venv/bin/activate && python http_server.py
-   
-   # Terminal 2: Start Box HTTP server  
+
+   # Terminal 2: Start Box HTTP server
    cd ../mcp-server-box && source .venv/bin/activate && python http_server.py
-   
+
    # Terminal 3: Start bridges (from hub directory)
    node mcp-bridge-atlassian.js  # Connects to http://localhost:3007
    node mcp-bridge-box.js        # Connects to http://localhost:3008
@@ -484,6 +503,32 @@ isc-code-connect-mcp-hub/
 ```
 
 ## 🎨 Features
+
+### 🔧 **Custom Server Builder** (NEW!)
+
+**Create personalized MCP servers by combining tools from multiple sources:**
+
+- **Tool Selection**: Pick and choose from 238+ available tools across all servers
+- **Dual Transport**: Generated servers support both STDIO and HTTP protocols
+- **Production Ready**: Includes health checks, monitoring, and error handling
+- **VS Code Integration**: Auto-generated configuration files for immediate use
+- **Comprehensive Documentation**: Each server comes with setup guides and API docs
+
+#### How It Works:
+
+1. **Select Tools**: Browse and select tools from Salesforce, Milvus, Box, and Atlassian servers
+2. **Configure Server**: Set name, description, port, and deployment options
+3. **Generate & Download**: Get a complete, ready-to-deploy MCP server package
+4. **Deploy**: Use STDIO mode for VS Code or HTTP mode for web applications
+
+#### Example Use Cases:
+
+- **Salesforce Developer Kit**: Combine Salesforce SOQL, Apex, and metadata tools
+- **Content Management Hub**: Mix Box storage with Confluence documentation tools
+- **Data Analytics Server**: Combine Milvus vector search with Salesforce reporting
+- **DevOps Pipeline**: Merge Salesforce deployment with Jira tracking tools
+
+🚀 **[Try the Custom Server Builder](http://localhost:3000/custom-servers)**
 
 ### Interactive UI
 

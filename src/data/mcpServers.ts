@@ -2633,6 +2633,7 @@ export const mcpServers: MCPServer[] = [
       "Environment-based service detection",
     ],
     tools: [
+      // Confluence Tools (9 total)
       {
         name: "confluence_search",
         description: "Search Confluence content using CQL queries",
@@ -2646,10 +2647,53 @@ export const mcpServers: MCPServer[] = [
         example: "pageId: 123456 - get page content with metadata",
       },
       {
+        name: "confluence_get_page_children",
+        description: "Get child pages of a specific Confluence page",
+        parameters: ["pageId", "limit"],
+        example: "pageId: 123456 - get all child pages",
+      },
+      {
+        name: "confluence_get_page_ancestors",
+        description: "Get ancestor pages of a specific Confluence page",
+        parameters: ["pageId"],
+        example: "pageId: 123456 - get page hierarchy",
+      },
+      {
+        name: "confluence_get_comments",
+        description: "Get comments for a specific Confluence page",
+        parameters: ["pageId", "limit"],
+        example: "pageId: 123456 - get page comments",
+      },
+      {
         name: "confluence_create_page",
         description: "Create new Confluence page in specified space",
         parameters: ["title", "content", "spaceKey", "parentId"],
         example: 'title: "API Documentation", spaceKey: "DEV" - create new page',
+      },
+      {
+        name: "confluence_update_page",
+        description: "Update existing Confluence page content",
+        parameters: ["pageId", "title", "content", "version"],
+        example: "pageId: 123456, title: \"Updated Title\" - update page",
+      },
+      {
+        name: "confluence_delete_page",
+        description: "Delete a Confluence page",
+        parameters: ["pageId"],
+        example: "pageId: 123456 - delete page",
+      },
+      {
+        name: "confluence_attach_content",
+        description: "Attach files to a Confluence page",
+        parameters: ["pageId", "filename", "content"],
+        example: "pageId: 123456, filename: \"document.pdf\" - attach file",
+      },
+      // Jira Tools (18 total)
+      {
+        name: "jira_get_issue",
+        description: "Retrieve detailed Jira issue information",
+        parameters: ["issueKey", "fields"],
+        example: "issueKey: PROJ-123 - get complete issue details",
       },
       {
         name: "jira_search",
@@ -2658,16 +2702,100 @@ export const mcpServers: MCPServer[] = [
         example: 'jql: "project = PROJ AND status = Open" - find open issues',
       },
       {
-        name: "jira_get_issue",
-        description: "Retrieve detailed Jira issue information",
-        parameters: ["issueKey", "fields"],
-        example: "issueKey: PROJ-123 - get complete issue details",
+        name: "jira_get_project_issues",
+        description: "Get all issues for a specific project",
+        parameters: ["projectKey", "maxResults"],
+        example: "projectKey: PROJ - get all project issues",
+      },
+      {
+        name: "jira_get_epic_issues",
+        description: "Get all issues linked to a specific epic",
+        parameters: ["epicKey"],
+        example: "epicKey: PROJ-100 - get epic issues",
+      },
+      {
+        name: "jira_get_transitions",
+        description: "Get available transitions for a Jira issue",
+        parameters: ["issueKey"],
+        example: "issueKey: PROJ-123 - get available transitions",
+      },
+      {
+        name: "jira_get_worklog",
+        description: "Get worklog entries for a Jira issue",
+        parameters: ["issueKey"],
+        example: "issueKey: PROJ-123 - get time tracking",
+      },
+      {
+        name: "jira_download_attachments",
+        description: "Download attachments from a Jira issue",
+        parameters: ["issueKey"],
+        example: "issueKey: PROJ-123 - download attachments",
+      },
+      {
+        name: "jira_get_agile_boards",
+        description: "Get list of agile boards",
+        parameters: ["projectKey"],
+        example: "projectKey: PROJ - get project boards",
+      },
+      {
+        name: "jira_get_board_issues",
+        description: "Get issues for a specific agile board",
+        parameters: ["boardId"],
+        example: "boardId: 1 - get board issues",
+      },
+      {
+        name: "jira_get_sprints_from_board",
+        description: "Get sprints from an agile board",
+        parameters: ["boardId"],
+        example: "boardId: 1 - get board sprints",
+      },
+      {
+        name: "jira_get_sprint_issues",
+        description: "Get issues for a specific sprint",
+        parameters: ["sprintId"],
+        example: "sprintId: 10 - get sprint issues",
       },
       {
         name: "jira_create_issue",
         description: "Create new Jira issue with specified fields",
         parameters: ["projectKey", "issueType", "summary", "description"],
         example: 'projectKey: PROJ, issueType: "Bug", summary: "Fix login issue"',
+      },
+      {
+        name: "jira_update_issue",
+        description: "Update existing Jira issue fields",
+        parameters: ["issueKey", "fields"],
+        example: "issueKey: PROJ-123, fields: {summary: \"Updated summary\"}",
+      },
+      {
+        name: "jira_delete_issue",
+        description: "Delete a Jira issue",
+        parameters: ["issueKey"],
+        example: "issueKey: PROJ-123 - delete issue",
+      },
+      {
+        name: "jira_add_comment",
+        description: "Add comment to a Jira issue",
+        parameters: ["issueKey", "comment"],
+        example: "issueKey: PROJ-123, comment: \"Fixed in latest build\"",
+      },
+      {
+        name: "jira_add_worklog",
+        description: "Add work log entry to a Jira issue",
+        parameters: ["issueKey", "timeSpent", "comment"],
+        example: "issueKey: PROJ-123, timeSpent: \"2h\", comment: \"Bug fixing\"",
+      },
+      {
+        name: "jira_link_to_epic",
+        description: "Link an issue to an epic",
+        parameters: ["issueKey", "epicKey"],
+        example: "issueKey: PROJ-123, epicKey: PROJ-100 - link to epic",
+      },
+      {
+        name: "jira_transition_issue",
+        description: "Transition issue to different status",
+        parameters: ["issueKey", "transitionId"],
+        example: "issueKey: PROJ-123, transitionId: 31 - move to In Progress",
       },
     ],
     setupInstructions: [
@@ -2755,6 +2883,20 @@ export const mcpServers: MCPServer[] = [
       "CORS support for web application integration",
     ],
     tools: [
+      // Generic tools (2)
+      {
+        name: "box_who_am_i",
+        description: "Get current user information and check connection status",
+        parameters: [],
+        example: "Get user details and verify Box API connection",
+      },
+      {
+        name: "box_authorize_app_tool",
+        description: "Start the Box application authorization process",
+        parameters: [],
+        example: "Initiate OAuth flow for Box authentication",
+      },
+      // Search tools (2)
       {
         name: "box_search_tool",
         description: "Search for files and folders in Box with advanced filters",
@@ -2762,11 +2904,105 @@ export const mcpServers: MCPServer[] = [
         example: 'query: "quarterly report", file_extensions: ["pdf", "docx"] - find reports',
       },
       {
+        name: "box_search_folder_by_name_tool",
+        description: "Locate a folder in Box by its name",
+        parameters: ["folder_name"],
+        example: 'folder_name: "Projects" - find folders named Projects',
+      },
+      // AI tools (8)
+      {
         name: "box_ai_ask_file_single_tool",
         description: "Query Box AI about a specific file's content",
         parameters: ["file_id", "prompt", "ai_agent_id"],
         example: 'file_id: 12345, prompt: "Summarize this document" - AI analysis',
       },
+      {
+        name: "box_ai_ask_file_multi_tool",
+        description: "Query Box AI using multiple files",
+        parameters: ["file_ids", "prompt"],
+        example: 'file_ids: [12345, 67890], prompt: "Compare these documents"',
+      },
+      {
+        name: "box_ai_ask_hub_tool",
+        description: "Ask Box AI to search and analyze content across the enterprise",
+        parameters: ["prompt"],
+        example: 'prompt: "Find all quarterly reports from 2024"',
+      },
+      {
+        name: "box_ai_extract_freeform_tool",
+        description: "Extract information from file using AI in freeform format",
+        parameters: ["file_id", "prompt"],
+        example: 'file_id: 12345, prompt: "Extract key metrics and findings"',
+      },
+      {
+        name: "box_ai_extract_structured_using_fields_tool",
+        description: "Extract structured data from file using predefined fields",
+        parameters: ["file_id", "fields"],
+        example: 'file_id: 12345, fields: ["name", "date", "amount"]',
+      },
+      {
+        name: "box_ai_extract_structured_using_template_tool",
+        description: "Extract structured data using a predefined template",
+        parameters: ["file_id", "template_key"],
+        example: 'file_id: 12345, template_key: "invoice_template"',
+      },
+      {
+        name: "box_ai_extract_structured_enhanced_using_fields_tool",
+        description: "Enhanced structured data extraction with advanced AI",
+        parameters: ["file_id", "fields", "context"],
+        example: 'file_id: 12345, fields: ["total", "date"], context: "financial"',
+      },
+      {
+        name: "box_ai_extract_structured_enhanced_using_template_tool",
+        description: "Enhanced template-based extraction with AI improvements",
+        parameters: ["file_id", "template_key", "context"],
+        example: 'file_id: 12345, template_key: "contract_template"',
+      },
+      // User tools (4)
+      {
+        name: "box_users_list_tool",
+        description: "List all users in the Box enterprise",
+        parameters: [],
+        example: "Get complete list of enterprise users",
+      },
+      {
+        name: "box_users_locate_by_email_tool",
+        description: "Find a user by their email address",
+        parameters: ["email"],
+        example: 'email: "user@company.com" - find user by email',
+      },
+      {
+        name: "box_users_locate_by_name_tool",
+        description: "Find a user by their name",
+        parameters: ["name"],
+        example: 'name: "John Smith" - find user by name',
+      },
+      {
+        name: "box_users_search_by_name_or_email_tool",
+        description: "Search for users by name or email",
+        parameters: ["query"],
+        example: 'query: "john" - search users by name or email',
+      },
+      // Group tools (3)
+      {
+        name: "box_groups_search_tool",
+        description: "Search for groups by name (partial match)",
+        parameters: ["query"],
+        example: 'query: "admin" - find admin groups',
+      },
+      {
+        name: "box_groups_list_members_tool",
+        description: "List all members of a specific group",
+        parameters: ["group_id"],
+        example: "group_id: 12345 - get group members",
+      },
+      {
+        name: "box_groups_list_by_user_tool",
+        description: "List all groups that a specific user belongs to",
+        parameters: ["user_id"],
+        example: "user_id: 12345 - get user's groups",
+      },
+      // File tools (6)
       {
         name: "box_read_tool",
         description: "Read and extract text content from Box files",
@@ -2774,10 +3010,10 @@ export const mcpServers: MCPServer[] = [
         example: "file_id: 12345 - extract text from document",
       },
       {
-        name: "box_upload_file_from_content_tool",
-        description: "Upload content as a new file to Box",
-        parameters: ["content", "file_name", "folder_id", "is_base64"],
-        example: 'content: "Hello World", file_name: "test.txt" - create new file',
+        name: "box_list_folder_content_by_folder_id",
+        description: "List folder contents using folder ID",
+        parameters: ["folder_id", "is_recursive"],
+        example: "folder_id: 0, is_recursive: true - list root folder recursively",
       },
       {
         name: "box_manage_folder_tool",
@@ -2786,10 +3022,126 @@ export const mcpServers: MCPServer[] = [
         example: 'action: "create", name: "Projects", parent_id: "0" - create folder',
       },
       {
-        name: "box_users_list_tool",
-        description: "List all users in the Box enterprise",
-        parameters: [],
-        example: "List all enterprise users for administration",
+        name: "box_upload_file_from_path_tool",
+        description: "Upload a file to Box from local filesystem path",
+        parameters: ["file_path", "folder_id", "new_file_name"],
+        example: 'file_path: "/local/file.pdf", folder_id: "0" - upload file',
+      },
+      {
+        name: "box_upload_file_from_content_tool",
+        description: "Upload content as a new file to Box",
+        parameters: ["content", "file_name", "folder_id", "is_base64"],
+        example: 'content: "Hello World", file_name: "test.txt" - create new file',
+      },
+      {
+        name: "box_download_file_tool",
+        description: "Download a file from Box",
+        parameters: ["file_id", "save_file", "save_path"],
+        example: "file_id: 12345, save_file: true - download file locally",
+      },
+      // Metadata tools (6)
+      {
+        name: "box_metadata_template_create_tool",
+        description: "Create a metadata template",
+        parameters: ["display_name", "fields", "template_key"],
+        example: 'display_name: "Invoice Template", fields: [{"type": "string", "key": "vendor"}]',
+      },
+      {
+        name: "box_metadata_template_get_by_name_tool",
+        description: "Retrieve a metadata template by its name",
+        parameters: ["template_name"],
+        example: 'template_name: "Invoice Template" - get template',
+      },
+      {
+        name: "box_metadata_set_instance_on_file_tool",
+        description: "Set a metadata instance on a file",
+        parameters: ["template_key", "file_id", "metadata"],
+        example: 'template_key: "invoice", file_id: 12345, metadata: {"vendor": "ACME"}',
+      },
+      {
+        name: "box_metadata_get_instance_on_file_tool",
+        description: "Get a metadata instance from a file",
+        parameters: ["file_id", "template_key"],
+        example: 'file_id: 12345, template_key: "invoice" - get file metadata',
+      },
+      {
+        name: "box_metadata_update_instance_on_file_tool",
+        description: "Update a metadata instance on a file",
+        parameters: ["file_id", "template_key", "metadata", "remove_non_included_data"],
+        example: 'file_id: 12345, template_key: "invoice", metadata: {"amount": 1000}',
+      },
+      {
+        name: "box_metadata_delete_instance_on_file_tool",
+        description: "Delete a metadata instance from a file",
+        parameters: ["file_id", "template_key"],
+        example: 'file_id: 12345, template_key: "invoice" - remove metadata',
+      },
+      // Doc Gen tools (11)
+      {
+        name: "box_docgen_create_batch_tool",
+        description: "Generate documents using Box DocGen template and JSON data",
+        parameters: ["file_id", "destination_folder_id", "user_input_file_path", "output_type"],
+        example: 'file_id: 12345, destination_folder_id: 0, user_input_file_path: "data.json"',
+      },
+      {
+        name: "box_docgen_get_job_by_id_tool",
+        description: "Fetch a single DocGen job by its ID",
+        parameters: ["job_id"],
+        example: "job_id: abc123 - get job details",
+      },
+      {
+        name: "box_docgen_list_jobs_tool",
+        description: "List all DocGen jobs associated with current user",
+        parameters: ["marker", "limit"],
+        example: "marker: null, limit: 10 - list recent jobs",
+      },
+      {
+        name: "box_docgen_list_jobs_by_batch_tool",
+        description: "List DocGen jobs belonging to a specific batch",
+        parameters: ["batch_id", "marker", "limit"],
+        example: "batch_id: batch123 - get batch jobs",
+      },
+      {
+        name: "box_docgen_template_create_tool",
+        description: "Mark a file as a Box DocGen template",
+        parameters: ["file_id"],
+        example: "file_id: 12345 - mark as template",
+      },
+      {
+        name: "box_docgen_template_list_tool",
+        description: "List all available Box DocGen templates",
+        parameters: ["marker", "limit"],
+        example: "List all document generation templates",
+      },
+      {
+        name: "box_docgen_template_get_by_id_tool",
+        description: "Retrieve details of a specific DocGen template",
+        parameters: ["template_id"],
+        example: "template_id: tmpl123 - get template details",
+      },
+      {
+        name: "box_docgen_template_list_tags_tool",
+        description: "List all tags associated with a DocGen template",
+        parameters: ["template_id", "template_version_id", "marker", "limit"],
+        example: "template_id: tmpl123 - get template tags",
+      },
+      {
+        name: "box_docgen_template_list_jobs_tool",
+        description: "List all DocGen jobs that used a specific template",
+        parameters: ["template_id", "marker", "limit"],
+        example: "template_id: tmpl123 - get template usage",
+      },
+      {
+        name: "box_docgen_template_get_by_name_tool",
+        description: "Retrieve a DocGen template by name",
+        parameters: ["template_name"],
+        example: 'template_name: "Invoice Template" - find template by name',
+      },
+      {
+        name: "box_docgen_create_single_file_from_user_input_tool",
+        description: "Create single document from user input data",
+        parameters: ["template_id", "user_input", "output_type"],
+        example: 'template_id: tmpl123, user_input: {"name": "John"}, output_type: "pdf"',
       },
     ],
     setupInstructions: [
