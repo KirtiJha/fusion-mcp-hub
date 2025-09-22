@@ -509,6 +509,55 @@ export class ServerService {
     return { ...submission, ...updateData };
   }
 
+  // New methods for GitHub integration
+  async getServerByGitHubUrl(githubUrl: string): Promise<MCPServer | null> {
+    const collection = await getServersCollection();
+    const server = (await collection.findOne({
+      githubUrl,
+      status: "approved",
+    })) as MCPServerDocument | null;
+
+    return server ? this.convertToPublicServer(server) : null;
+  }
+
+  async addServerFromGitHub(
+    serverData: Partial<MCPServerDocument>
+  ): Promise<MCPServer> {
+    const collection = await getServersCollection();
+
+    // Ensure required fields are present
+    if (!serverData.id || !serverData.name || !serverData.githubUrl) {
+      throw new Error("Missing required fields for GitHub server");
+    }
+
+    // Check for duplicates again (safety check)
+    const existing = await collection.findOne({
+      $or: [{ id: serverData.id }, { githubUrl: serverData.githubUrl }],
+    });
+
+    if (existing) {
+      throw new Error("Server with this ID or GitHub URL already exists");
+    }
+
+    const result = await collection.insertOne({
+      ...serverData,
+      _id: new ObjectId(),
+    } as MCPServerDocument);
+
+    const insertedServer = (await collection.findOne({
+      _id: result.insertedId,
+    })) as MCPServerDocument;
+
+    if (!insertedServer) {
+      throw new Error("Failed to retrieve inserted server");
+    }
+
+    // Record analytics for the new server
+    await this.recordAnalytics(insertedServer.id, "view");
+
+    return this.convertToPublicServer(insertedServer);
+  }
+
   private convertToPublicServer(doc: MCPServerDocument): MCPServer {
     // eslint-disable-next-line @typescript-eslint/no-unused-vars
     const { _id, ...server } = doc;

@@ -1,7 +1,7 @@
 "use client";
 
 import { motion } from "framer-motion";
-import { Copy, Check, Terminal, Package } from "lucide-react";
+import { Copy, Check, Package } from "lucide-react";
 import { useState } from "react";
 import type { MCPServer } from "@/data/mcpServers";
 
@@ -108,7 +108,7 @@ export default function ServerInstallation({
                   </p>
 
                   <div className="relative">
-                    <pre className="bg-black/30 rounded-lg p-4 text-sm text-white/80 font-mono overflow-x-auto">
+                    <pre className="bg-black/30 rounded-lg p-4 text-sm text-white/80 font-mono overflow-x-auto whitespace-pre-wrap break-words">
                       {step.commands.join("\n")}
                     </pre>
                     <button
@@ -155,8 +155,8 @@ export default function ServerInstallation({
             </div>
           </div>
 
-          {/* Quick Start */}
-          <div className="p-6 rounded-xl bg-gradient-to-br from-green-500/20 to-blue-500/20 backdrop-blur-sm shadow-lg">
+          {/* Quick Start - Hidden for now */}
+          {/* <div className="p-6 rounded-xl bg-gradient-to-br from-green-500/20 to-blue-500/20 backdrop-blur-sm shadow-lg">
             <h3 className="font-semibold text-white mb-2 flex items-center gap-2">
               <Terminal className="w-5 h-5" />
               Quick Start
@@ -167,7 +167,7 @@ export default function ServerInstallation({
             <div className="bg-black/20 rounded-lg p-3 font-mono text-sm text-white/80">
               npx {server.id}
             </div>
-          </div>
+          </div> */}
 
           {/* Support */}
           <div className="p-8 rounded-2xl bg-gradient-to-br from-slate-800/40 to-slate-900/40 backdrop-blur-xl shadow-2xl">

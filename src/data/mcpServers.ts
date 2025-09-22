@@ -923,59 +923,69 @@ export const mcpServers: MCPServer[] = [
     setupInstructions: [
       {
         step: 1,
-        title: "Install Node.js Dependencies",
-        description: "Install the MCP server package and dependencies",
-        code: "npm install @kirtijha/salesforce-mcp-server",
+        title: "Clone Repository",
+        description: "Clone the Salesforce MCP server repository",
+        code: "git clone https://github.com/kirtijha/salesforce-mcp-server.git\ncd salesforce-mcp-server",
       },
       {
         step: 2,
-        title: "Configure Salesforce Connection",
-        description:
-          "Set up environment variables for Salesforce authentication",
-        code: 'export SALESFORCE_USERNAME="your_username"\nexport SALESFORCE_PASSWORD="your_password_and_security_token"\nexport SALESFORCE_INSTANCE_URL="https://your-domain.salesforce.com"',
+        title: "Install Dependencies",
+        description: "Install required npm packages",
+        code: "npm install",
       },
       {
         step: 3,
-        title: "Build and Start Server",
-        description: "Compile TypeScript and start the MCP server",
-        code: "npm run build && npm start",
+        title: "Build the Server",
+        description: "Compile TypeScript and build the distribution files",
+        code: "npm run build",
       },
       {
         step: 4,
-        title: "Claude Desktop Configuration - Local Setup",
-        description: "Configure Claude Desktop for local development",
-        code: `{
-  "mcpServers": {
-    "salesforce-mcp-server": {
-      "command": "node",
-      "args": ["path/to/salesforce-mcp-server/dist/index.js"],
-      "env": {
-        "SALESFORCE_USERNAME": "your_username",
-        "SALESFORCE_PASSWORD": "your_password_and_security_token",
-        "SALESFORCE_INSTANCE_URL": "https://your-domain.salesforce.com"
-      }
-    }
-  }
-}`,
+        title: "Configure Environment Variables",
+        description:
+          "Set up your Salesforce credentials and connection details",
+        code: 'export SALESFORCE_CONNECTION_TYPE="User_Password"\nexport SALESFORCE_USERNAME="your_username@company.com"\nexport SALESFORCE_PASSWORD="your_password"\nexport SALESFORCE_TOKEN="your_security_token"\nexport SALESFORCE_INSTANCE_URL="https://your-domain.salesforce.com"',
       },
       {
         step: 5,
-        title: "Claude Desktop Configuration - Remote/Production",
-        description: "Configure Claude Desktop for remote HTTP API access",
+        title: "Claude Desktop Configuration - Local Setup",
+        description:
+          "Add the server to your Claude Desktop mcp.json configuration",
         code: `{
-  "mcpServers": {
-    "salesforce-mcp-server": {
-      "command": "uvx",
-      "args": ["mcp", "--server", "http://localhost:3000"],
+  "servers": {
+    "salesforce": {
+      "command": "node",
+      "args": ["/path/to/salesforce-mcp-server/dist/index.js"],
       "env": {
-        "MCP_API_KEY": "your_api_key"
-      }
+        "SALESFORCE_CONNECTION_TYPE": "User_Password",
+        "SALESFORCE_USERNAME": "your_username@company.com",
+        "SALESFORCE_PASSWORD": "your_password",
+        "SALESFORCE_TOKEN": "your_security_token",
+        "SALESFORCE_INSTANCE_URL": "https://your-domain.salesforce.com"
+      },
+      "type": "stdio"
     }
   }
 }`,
       },
       {
         step: 6,
+        title: "Claude Desktop Configuration - HTTP Server",
+        description: "Alternative HTTP configuration for production use",
+        code: `{
+  "servers": {
+    "salesforce-http": {
+      "url": "http://localhost:3000/mcp",
+      "headers": {
+        "Authorization": "Bearer default-key"
+      },
+      "type": "http"
+    }
+  }
+}`,
+      },
+      {
+        step: 7,
         title: "Test Connection",
         description: "Verify the server is working with a simple query",
         code: "Test with: salesforce_query_records to fetch sample data",
@@ -1304,16 +1314,17 @@ export const mcpServers: MCPServer[] = [
       },
       {
         step: 5,
-        title: "Claude Desktop Configuration - Remote/Production",
-        description: "Configure Claude Desktop for remote HTTP API access",
+        title: "Claude Desktop Configuration - HTTP Server",
+        description:
+          "Configure Claude Desktop for HTTP API access (recommended)",
         code: `{
-  "mcpServers": {
-    "salesforce-admin-mcp-server": {
-      "command": "uvx",
-      "args": ["mcp", "--server", "http://localhost:3004"],
-      "env": {
-        "MCP_API_KEY": "your_api_key"
-      }
+  "servers": {
+    "salesforce-admin": {
+      "url": "http://localhost:3004/mcp",
+      "headers": {
+        "Authorization": "Bearer admin-server-key"
+      },
+      "type": "http"
     }
   }
 }`,
@@ -1542,6 +1553,40 @@ export const mcpServers: MCPServer[] = [
         title: "Build and Start Server",
         description: "Compile TypeScript and start the MCP server",
         code: "npm run build\nnpm start",
+      },
+      {
+        step: 4,
+        title: "Claude Desktop Configuration - Local Setup",
+        description: "Configure Claude Desktop for local development",
+        code: `{
+  "mcpServers": {
+    "salesforce-devops-mcp-server": {
+      "command": "node",
+      "args": ["path/to/salesforce-devops-mcp-server/dist/index.js"],
+      "env": {
+        "SALESFORCE_USERNAME": "your_username",
+        "SALESFORCE_PASSWORD": "your_password_with_security_token",
+        "SALESFORCE_LOGIN_URL": "https://login.salesforce.com"
+      }
+    }
+  }
+}`,
+      },
+      {
+        step: 5,
+        title: "Claude Desktop Configuration - Remote/Production",
+        description: "Configure Claude Desktop for remote HTTP API access",
+        code: `{
+  "mcpServers": {
+    "salesforce-devops-mcp-server": {
+      "command": "uvx",
+      "args": ["mcp", "--server", "http://localhost:3003"],
+      "env": {
+        "MCP_API_KEY": "your_api_key"
+      }
+    }
+  }
+}`,
       },
     ],
     useCases: [
@@ -2224,6 +2269,40 @@ export const mcpServers: MCPServer[] = [
         description: "Compile TypeScript and start the MCP server",
         code: "npm run build\nnpm start",
       },
+      {
+        step: 4,
+        title: "Claude Desktop Configuration - Local Setup",
+        description: "Configure Claude Desktop for local development",
+        code: `{
+  "mcpServers": {
+    "salesforce-business-mcp-server": {
+      "command": "node",
+      "args": ["path/to/salesforce-business-mcp-server/dist/index.js"],
+      "env": {
+        "SALESFORCE_USERNAME": "your_username",
+        "SALESFORCE_PASSWORD": "your_password_with_security_token",
+        "SALESFORCE_LOGIN_URL": "https://login.salesforce.com"
+      }
+    }
+  }
+}`,
+      },
+      {
+        step: 5,
+        title: "Claude Desktop Configuration - Remote/Production",
+        description: "Configure Claude Desktop for remote HTTP API access",
+        code: `{
+  "mcpServers": {
+    "salesforce-business-mcp-server": {
+      "command": "uvx",
+      "args": ["mcp", "--server", "http://localhost:3001"],
+      "env": {
+        "MCP_API_KEY": "your_api_key"
+      }
+    }
+  }
+}`,
+      },
     ],
     useCases: [
       "Comprehensive data management and analysis workflows",
@@ -2328,6 +2407,40 @@ export const mcpServers: MCPServer[] = [
         title: "Build and Start Server",
         description: "Compile TypeScript and start the MCP server",
         code: "npm run build && npm start",
+      },
+      {
+        step: 5,
+        title: "Claude Desktop Configuration - Local Setup",
+        description: "Configure Claude Desktop for local development",
+        code: `{
+  "servers": {
+    "carbon-salesforce": {
+      "command": "node",
+      "args": [
+        "/path/to/carbon-salesforce-mcp-server/dist/index.js"
+      ],
+      "env": {
+        "IBM_GITHUB_TOKEN": "\${input:github_token}"
+      }
+    }
+  }
+}`,
+      },
+      {
+        step: 6,
+        title: "Claude Desktop Configuration - Remote/Production",
+        description: "Configure Claude Desktop for remote HTTP API access",
+        code: `{
+  "mcpServers": {
+    "carbon-salesforce-mcp": {
+      "command": "uvx",
+      "args": ["mcp", "--server", "http://localhost:3005"],
+      "env": {
+        "MCP_API_KEY": "your_api_key"
+      }
+    }
+  }
+}`,
       },
     ],
     useCases: [
@@ -2570,6 +2683,43 @@ export const mcpServers: MCPServer[] = [
         description: "Start the MCP server with connection parameters",
         code: "python run_server.py --uri http://localhost:19530 --db-name default",
       },
+      {
+        step: 6,
+        title: "Claude Desktop Configuration - Local Setup",
+        description: "Configure Claude Desktop for local development",
+        code: `{
+  "servers": {
+    "milvus": {
+      "command": "/Users/your-username/.local/bin/uv",
+      "args": [
+        "--directory",
+        "/path/to/mcp-server-isc-milvus",
+        "run",
+        "run_server.py",
+        "--milvus-uri",
+        "your-milvus-uri"
+      ],
+      "type": "stdio"
+    }
+  }
+}`,
+      },
+      {
+        step: 7,
+        title: "Claude Desktop Configuration - Remote/Production",
+        description: "Configure Claude Desktop for remote HTTP API access",
+        code: `{
+  "mcpServers": {
+    "milvus-mcp-server": {
+      "command": "uvx",
+      "args": ["mcp", "--server", "http://localhost:3006"],
+      "env": {
+        "MCP_API_KEY": "your_api_key"
+      }
+    }
+  }
+}`,
+      },
     ],
     useCases: [
       "Semantic code search and discovery across large Salesforce codebases",
@@ -2638,7 +2788,8 @@ export const mcpServers: MCPServer[] = [
         name: "confluence_search",
         description: "Search Confluence content using CQL queries",
         parameters: ["query", "limit", "start"],
-        example: 'query: "space = DEV AND type = page" - search pages in DEV space',
+        example:
+          'query: "space = DEV AND type = page" - search pages in DEV space',
       },
       {
         name: "confluence_get_page",
@@ -2668,13 +2819,14 @@ export const mcpServers: MCPServer[] = [
         name: "confluence_create_page",
         description: "Create new Confluence page in specified space",
         parameters: ["title", "content", "spaceKey", "parentId"],
-        example: 'title: "API Documentation", spaceKey: "DEV" - create new page',
+        example:
+          'title: "API Documentation", spaceKey: "DEV" - create new page',
       },
       {
         name: "confluence_update_page",
         description: "Update existing Confluence page content",
         parameters: ["pageId", "title", "content", "version"],
-        example: "pageId: 123456, title: \"Updated Title\" - update page",
+        example: 'pageId: 123456, title: "Updated Title" - update page',
       },
       {
         name: "confluence_delete_page",
@@ -2686,7 +2838,7 @@ export const mcpServers: MCPServer[] = [
         name: "confluence_attach_content",
         description: "Attach files to a Confluence page",
         parameters: ["pageId", "filename", "content"],
-        example: "pageId: 123456, filename: \"document.pdf\" - attach file",
+        example: 'pageId: 123456, filename: "document.pdf" - attach file',
       },
       // Jira Tools (18 total)
       {
@@ -2759,13 +2911,14 @@ export const mcpServers: MCPServer[] = [
         name: "jira_create_issue",
         description: "Create new Jira issue with specified fields",
         parameters: ["projectKey", "issueType", "summary", "description"],
-        example: 'projectKey: PROJ, issueType: "Bug", summary: "Fix login issue"',
+        example:
+          'projectKey: PROJ, issueType: "Bug", summary: "Fix login issue"',
       },
       {
         name: "jira_update_issue",
         description: "Update existing Jira issue fields",
         parameters: ["issueKey", "fields"],
-        example: "issueKey: PROJ-123, fields: {summary: \"Updated summary\"}",
+        example: 'issueKey: PROJ-123, fields: {summary: "Updated summary"}',
       },
       {
         name: "jira_delete_issue",
@@ -2777,13 +2930,13 @@ export const mcpServers: MCPServer[] = [
         name: "jira_add_comment",
         description: "Add comment to a Jira issue",
         parameters: ["issueKey", "comment"],
-        example: "issueKey: PROJ-123, comment: \"Fixed in latest build\"",
+        example: 'issueKey: PROJ-123, comment: "Fixed in latest build"',
       },
       {
         name: "jira_add_worklog",
         description: "Add work log entry to a Jira issue",
         parameters: ["issueKey", "timeSpent", "comment"],
-        example: "issueKey: PROJ-123, timeSpent: \"2h\", comment: \"Bug fixing\"",
+        example: 'issueKey: PROJ-123, timeSpent: "2h", comment: "Bug fixing"',
       },
       {
         name: "jira_link_to_epic",
@@ -2822,6 +2975,41 @@ export const mcpServers: MCPServer[] = [
         title: "Start HTTP Server",
         description: "Launch the production HTTP server",
         code: "python http_server.py",
+      },
+      {
+        step: 5,
+        title: "Claude Desktop Configuration - Local Setup",
+        description: "Configure Claude Desktop for local development",
+        code: `{
+  "servers": {
+    "mcp-atlassian": {
+      "command": "/Users/your-username/.local/bin/uvx",
+      "args": [
+        "mcp-atlassian",
+        "--jira-url=https://your-company.atlassian.net",
+        "--jira-username=your.email@company.com",
+        "--jira-token=your_jira_api_token"
+      ],
+      "type": "stdio"
+    }
+  }
+}`,
+      },
+      {
+        step: 6,
+        title: "Claude Desktop Configuration - Remote/Production",
+        description: "Configure Claude Desktop for remote HTTP API access",
+        code: `{
+  "mcpServers": {
+    "atlassian-mcp-server": {
+      "command": "uvx",
+      "args": ["mcp", "--server", "http://localhost:3007"],
+      "env": {
+        "MCP_API_KEY": "your_api_key"
+      }
+    }
+  }
+}`,
       },
     ],
     useCases: [
@@ -2899,9 +3087,16 @@ export const mcpServers: MCPServer[] = [
       // Search tools (2)
       {
         name: "box_search_tool",
-        description: "Search for files and folders in Box with advanced filters",
-        parameters: ["query", "file_extensions", "where_to_look_for_query", "ancestor_folder_ids"],
-        example: 'query: "quarterly report", file_extensions: ["pdf", "docx"] - find reports',
+        description:
+          "Search for files and folders in Box with advanced filters",
+        parameters: [
+          "query",
+          "file_extensions",
+          "where_to_look_for_query",
+          "ancestor_folder_ids",
+        ],
+        example:
+          'query: "quarterly report", file_extensions: ["pdf", "docx"] - find reports',
       },
       {
         name: "box_search_folder_by_name_tool",
@@ -2914,7 +3109,8 @@ export const mcpServers: MCPServer[] = [
         name: "box_ai_ask_file_single_tool",
         description: "Query Box AI about a specific file's content",
         parameters: ["file_id", "prompt", "ai_agent_id"],
-        example: 'file_id: 12345, prompt: "Summarize this document" - AI analysis',
+        example:
+          'file_id: 12345, prompt: "Summarize this document" - AI analysis',
       },
       {
         name: "box_ai_ask_file_multi_tool",
@@ -2924,19 +3120,22 @@ export const mcpServers: MCPServer[] = [
       },
       {
         name: "box_ai_ask_hub_tool",
-        description: "Ask Box AI to search and analyze content across the enterprise",
+        description:
+          "Ask Box AI to search and analyze content across the enterprise",
         parameters: ["prompt"],
         example: 'prompt: "Find all quarterly reports from 2024"',
       },
       {
         name: "box_ai_extract_freeform_tool",
-        description: "Extract information from file using AI in freeform format",
+        description:
+          "Extract information from file using AI in freeform format",
         parameters: ["file_id", "prompt"],
         example: 'file_id: 12345, prompt: "Extract key metrics and findings"',
       },
       {
         name: "box_ai_extract_structured_using_fields_tool",
-        description: "Extract structured data from file using predefined fields",
+        description:
+          "Extract structured data from file using predefined fields",
         parameters: ["file_id", "fields"],
         example: 'file_id: 12345, fields: ["name", "date", "amount"]',
       },
@@ -2950,7 +3149,8 @@ export const mcpServers: MCPServer[] = [
         name: "box_ai_extract_structured_enhanced_using_fields_tool",
         description: "Enhanced structured data extraction with advanced AI",
         parameters: ["file_id", "fields", "context"],
-        example: 'file_id: 12345, fields: ["total", "date"], context: "financial"',
+        example:
+          'file_id: 12345, fields: ["total", "date"], context: "financial"',
       },
       {
         name: "box_ai_extract_structured_enhanced_using_template_tool",
@@ -3013,13 +3213,15 @@ export const mcpServers: MCPServer[] = [
         name: "box_list_folder_content_by_folder_id",
         description: "List folder contents using folder ID",
         parameters: ["folder_id", "is_recursive"],
-        example: "folder_id: 0, is_recursive: true - list root folder recursively",
+        example:
+          "folder_id: 0, is_recursive: true - list root folder recursively",
       },
       {
         name: "box_manage_folder_tool",
         description: "Create, update, or delete folders in Box",
         parameters: ["action", "folder_id", "name", "parent_id", "description"],
-        example: 'action: "create", name: "Projects", parent_id: "0" - create folder',
+        example:
+          'action: "create", name: "Projects", parent_id: "0" - create folder',
       },
       {
         name: "box_upload_file_from_path_tool",
@@ -3031,7 +3233,8 @@ export const mcpServers: MCPServer[] = [
         name: "box_upload_file_from_content_tool",
         description: "Upload content as a new file to Box",
         parameters: ["content", "file_name", "folder_id", "is_base64"],
-        example: 'content: "Hello World", file_name: "test.txt" - create new file',
+        example:
+          'content: "Hello World", file_name: "test.txt" - create new file',
       },
       {
         name: "box_download_file_tool",
@@ -3044,7 +3247,8 @@ export const mcpServers: MCPServer[] = [
         name: "box_metadata_template_create_tool",
         description: "Create a metadata template",
         parameters: ["display_name", "fields", "template_key"],
-        example: 'display_name: "Invoice Template", fields: [{"type": "string", "key": "vendor"}]',
+        example:
+          'display_name: "Invoice Template", fields: [{"type": "string", "key": "vendor"}]',
       },
       {
         name: "box_metadata_template_get_by_name_tool",
@@ -3056,7 +3260,8 @@ export const mcpServers: MCPServer[] = [
         name: "box_metadata_set_instance_on_file_tool",
         description: "Set a metadata instance on a file",
         parameters: ["template_key", "file_id", "metadata"],
-        example: 'template_key: "invoice", file_id: 12345, metadata: {"vendor": "ACME"}',
+        example:
+          'template_key: "invoice", file_id: 12345, metadata: {"vendor": "ACME"}',
       },
       {
         name: "box_metadata_get_instance_on_file_tool",
@@ -3067,8 +3272,14 @@ export const mcpServers: MCPServer[] = [
       {
         name: "box_metadata_update_instance_on_file_tool",
         description: "Update a metadata instance on a file",
-        parameters: ["file_id", "template_key", "metadata", "remove_non_included_data"],
-        example: 'file_id: 12345, template_key: "invoice", metadata: {"amount": 1000}',
+        parameters: [
+          "file_id",
+          "template_key",
+          "metadata",
+          "remove_non_included_data",
+        ],
+        example:
+          'file_id: 12345, template_key: "invoice", metadata: {"amount": 1000}',
       },
       {
         name: "box_metadata_delete_instance_on_file_tool",
@@ -3079,9 +3290,16 @@ export const mcpServers: MCPServer[] = [
       // Doc Gen tools (11)
       {
         name: "box_docgen_create_batch_tool",
-        description: "Generate documents using Box DocGen template and JSON data",
-        parameters: ["file_id", "destination_folder_id", "user_input_file_path", "output_type"],
-        example: 'file_id: 12345, destination_folder_id: 0, user_input_file_path: "data.json"',
+        description:
+          "Generate documents using Box DocGen template and JSON data",
+        parameters: [
+          "file_id",
+          "destination_folder_id",
+          "user_input_file_path",
+          "output_type",
+        ],
+        example:
+          'file_id: 12345, destination_folder_id: 0, user_input_file_path: "data.json"',
       },
       {
         name: "box_docgen_get_job_by_id_tool",
@@ -3141,7 +3359,8 @@ export const mcpServers: MCPServer[] = [
         name: "box_docgen_create_single_file_from_user_input_tool",
         description: "Create single document from user input data",
         parameters: ["template_id", "user_input", "output_type"],
-        example: 'template_id: tmpl123, user_input: {"name": "John"}, output_type: "pdf"',
+        example:
+          'template_id: tmpl123, user_input: {"name": "John"}, output_type: "pdf"',
       },
     ],
     setupInstructions: [
@@ -3168,6 +3387,42 @@ export const mcpServers: MCPServer[] = [
         title: "Start HTTP Server",
         description: "Launch the production HTTP server",
         code: "python http_server.py",
+      },
+      {
+        step: 5,
+        title: "Claude Desktop Configuration - Local Setup",
+        description: "Configure Claude Desktop for local development",
+        code: `{
+  "servers": {
+    "mcp-server-box": {
+      "command": "uv",
+      "args": [
+        "--directory",
+        "/path/to/mcp-server-box",
+        "run",
+        "src/mcp_server_box.py",
+        "--auth",
+        "ccg"
+      ]
+    }
+  }
+}`,
+      },
+      {
+        step: 6,
+        title: "Claude Desktop Configuration - Remote/Production",
+        description: "Configure Claude Desktop for remote HTTP API access",
+        code: `{
+  "mcpServers": {
+    "box-mcp-server": {
+      "command": "uvx",
+      "args": ["mcp", "--server", "http://localhost:3008"],
+      "env": {
+        "MCP_API_KEY": "your_api_key"
+      }
+    }
+  }
+}`,
       },
     ],
     useCases: [
@@ -3203,5 +3458,665 @@ export const mcpServers: MCPServer[] = [
     },
     hostingType: "both",
     isHosted: true,
+  },
+  {
+    id: "github-mcp-server",
+    name: "GitHub MCP Server",
+    description:
+      "GitHub's official MCP Server providing comprehensive GitHub API access with 92 specialized tools across 14 toolsets for complete repository management, workflow automation, and collaboration.",
+    version: "2.0.0",
+    language: "Go",
+    category: "Developer Tools",
+    icon: "🐙",
+    color: "from-gray-800 to-black",
+    features: [
+      "92 specialized GitHub API tools across 14 comprehensive toolsets",
+      "Actions: Complete workflow management, runs, jobs, artifacts, and automation",
+      "Repositories: Full CRUD operations, commits, branches, tags, releases, and content management",
+      "Pull Requests: Create, review, merge, status tracking, and collaborative workflows",
+      "Issues: Advanced issue management, sub-issues, comments, and project integration",
+      "Code Security: Scanning alerts, vulnerability management, and security analysis",
+      "Notifications: Real-time updates, subscription management, and activity tracking",
+      "Search: Powerful search across repositories, code, users, and organizations",
+      "Gists: Code snippet management, sharing, and version control",
+      "Discussions: Community engagement, Q&A, and knowledge sharing",
+      "Teams & Organizations: Membership management and access control",
+      "Dependabot: Automated dependency updates and security alerts",
+      "Security Advisories: Vulnerability reporting and management",
+      "Secret Scanning: Credential leak detection and remediation",
+      "Dynamic toolset management with read-only mode support",
+      "Comprehensive authentication and rate limiting",
+      "Enterprise server support with data residency compliance",
+      "Multi-language support with i18n capabilities",
+    ],
+    tools: [
+      // Actions Toolset (14 tools)
+      {
+        name: "list_workflows",
+        description: "List all workflows in a repository",
+        parameters: ["owner", "repo", "page", "per_page"],
+      },
+      {
+        name: "list_workflow_runs",
+        description: "List workflow runs for a specific workflow",
+        parameters: ["owner", "repo", "workflow_id", "page", "per_page"],
+      },
+      {
+        name: "run_workflow",
+        description: "Trigger a workflow run manually",
+        parameters: ["owner", "repo", "workflow_id", "ref", "inputs"],
+      },
+      {
+        name: "get_workflow_run",
+        description: "Get details about a specific workflow run",
+        parameters: ["owner", "repo", "run_id"],
+      },
+      {
+        name: "get_workflow_run_logs",
+        description: "Download logs for a workflow run",
+        parameters: ["owner", "repo", "run_id"],
+      },
+      {
+        name: "list_workflow_jobs",
+        description: "List jobs for a workflow run",
+        parameters: ["owner", "repo", "run_id", "page", "per_page"],
+      },
+      {
+        name: "get_job_logs",
+        description: "Download logs for a specific job",
+        parameters: ["owner", "repo", "job_id"],
+      },
+      {
+        name: "rerun_workflow_run",
+        description: "Re-run a workflow run",
+        parameters: ["owner", "repo", "run_id"],
+      },
+      {
+        name: "rerun_failed_jobs",
+        description: "Re-run only failed jobs in a workflow run",
+        parameters: ["owner", "repo", "run_id"],
+      },
+      {
+        name: "cancel_workflow_run",
+        description: "Cancel a running workflow",
+        parameters: ["owner", "repo", "run_id"],
+      },
+      {
+        name: "list_workflow_run_artifacts",
+        description: "List artifacts for a workflow run",
+        parameters: ["owner", "repo", "run_id", "page", "per_page"],
+      },
+      {
+        name: "download_workflow_run_artifact",
+        description: "Download a specific workflow artifact",
+        parameters: ["owner", "repo", "artifact_id"],
+      },
+      {
+        name: "delete_workflow_run_logs",
+        description: "Delete logs for a workflow run",
+        parameters: ["owner", "repo", "run_id"],
+      },
+      {
+        name: "get_workflow_run_usage",
+        description: "Get billing usage for a workflow run",
+        parameters: ["owner", "repo", "run_id"],
+      },
+
+      // Repositories Toolset (21 tools)
+      {
+        name: "get_commit",
+        description: "Get details about a specific commit",
+        parameters: ["owner", "repo", "ref"],
+      },
+      {
+        name: "list_commits",
+        description: "List commits in a repository",
+        parameters: ["owner", "repo", "sha", "path", "page", "per_page"],
+      },
+      {
+        name: "list_branches",
+        description: "List all branches in a repository",
+        parameters: ["owner", "repo", "page", "per_page"],
+      },
+      {
+        name: "create_or_update_file",
+        description: "Create or update a file in a repository",
+        parameters: ["owner", "repo", "path", "message", "content", "sha"],
+      },
+      {
+        name: "create_repository",
+        description: "Create a new repository",
+        parameters: ["name", "description", "private", "auto_init"],
+      },
+      {
+        name: "get_file_contents",
+        description: "Get the contents of a file",
+        parameters: ["owner", "repo", "path", "ref"],
+      },
+      {
+        name: "fork_repository",
+        description: "Fork a repository",
+        parameters: ["owner", "repo", "organization"],
+      },
+      {
+        name: "delete_file",
+        description: "Delete a file from a repository",
+        parameters: ["owner", "repo", "path", "message", "sha"],
+      },
+      {
+        name: "create_branch",
+        description: "Create a new branch",
+        parameters: ["owner", "repo", "branch", "sha"],
+      },
+      {
+        name: "push_files",
+        description: "Push multiple files to a repository",
+        parameters: ["owner", "repo", "branch", "files", "message"],
+      },
+      {
+        name: "list_tags",
+        description: "List all tags in a repository",
+        parameters: ["owner", "repo", "page", "per_page"],
+      },
+      {
+        name: "get_tag",
+        description: "Get details about a specific tag",
+        parameters: ["owner", "repo", "tag"],
+      },
+      {
+        name: "list_releases",
+        description: "List all releases in a repository",
+        parameters: ["owner", "repo", "page", "per_page"],
+      },
+      {
+        name: "get_latest_release",
+        description: "Get the latest release",
+        parameters: ["owner", "repo"],
+      },
+      {
+        name: "get_release_by_tag",
+        description: "Get a release by tag name",
+        parameters: ["owner", "repo", "tag"],
+      },
+      {
+        name: "list_starred_repositories",
+        description: "List starred repositories for a user",
+        parameters: ["username", "page", "per_page"],
+      },
+      {
+        name: "star_repository",
+        description: "Star a repository",
+        parameters: ["owner", "repo"],
+      },
+      {
+        name: "unstar_repository",
+        description: "Unstar a repository",
+        parameters: ["owner", "repo"],
+      },
+
+      // Pull Requests Toolset (17 tools)
+      {
+        name: "get_pull_request",
+        description: "Get details about a pull request",
+        parameters: ["owner", "repo", "pull_number"],
+      },
+      {
+        name: "create_pull_request",
+        description: "Create a new pull request",
+        parameters: ["owner", "repo", "title", "head", "base", "body"],
+      },
+      {
+        name: "update_pull_request",
+        description: "Update an existing pull request",
+        parameters: ["owner", "repo", "pull_number", "title", "body", "state"],
+      },
+      {
+        name: "list_pull_requests",
+        description: "List pull requests in a repository",
+        parameters: ["owner", "repo", "state", "page", "per_page"],
+      },
+      {
+        name: "merge_pull_request",
+        description: "Merge a pull request",
+        parameters: [
+          "owner",
+          "repo",
+          "pull_number",
+          "commit_title",
+          "commit_message",
+          "merge_method",
+        ],
+      },
+      {
+        name: "search_pull_requests",
+        description: "Search for pull requests",
+        parameters: ["q", "sort", "order", "page", "per_page"],
+      },
+      {
+        name: "get_pull_request_files",
+        description: "List files changed in a pull request",
+        parameters: ["owner", "repo", "pull_number", "page", "per_page"],
+      },
+      {
+        name: "get_pull_request_status",
+        description: "Get the merge status of a pull request",
+        parameters: ["owner", "repo", "pull_number"],
+      },
+      {
+        name: "update_pull_request_branch",
+        description: "Update a pull request branch",
+        parameters: ["owner", "repo", "pull_number"],
+      },
+      {
+        name: "get_pull_request_review_comments",
+        description: "List review comments on a pull request",
+        parameters: ["owner", "repo", "pull_number", "page", "per_page"],
+      },
+      {
+        name: "get_pull_request_reviews",
+        description: "List reviews on a pull request",
+        parameters: ["owner", "repo", "pull_number", "page", "per_page"],
+      },
+      {
+        name: "create_and_submit_pull_request_review",
+        description: "Create and submit a pull request review",
+        parameters: [
+          "owner",
+          "repo",
+          "pull_number",
+          "body",
+          "event",
+          "comments",
+        ],
+      },
+      {
+        name: "create_pending_pull_request_review",
+        description: "Create a pending pull request review",
+        parameters: ["owner", "repo", "pull_number", "body"],
+      },
+      {
+        name: "add_comment_to_pending_review",
+        description: "Add a comment to a pending review",
+        parameters: [
+          "owner",
+          "repo",
+          "pull_number",
+          "review_id",
+          "body",
+          "path",
+          "line",
+        ],
+      },
+      {
+        name: "submit_pending_pull_request_review",
+        description: "Submit a pending pull request review",
+        parameters: [
+          "owner",
+          "repo",
+          "pull_number",
+          "review_id",
+          "body",
+          "event",
+        ],
+      },
+      {
+        name: "delete_pending_pull_request_review",
+        description: "Delete a pending pull request review",
+        parameters: ["owner", "repo", "pull_number", "review_id"],
+      },
+      {
+        name: "get_pull_request_diff",
+        description: "Get the diff for a pull request",
+        parameters: ["owner", "repo", "pull_number"],
+      },
+      {
+        name: "request_copilot_review",
+        description: "Request a Copilot review on a pull request",
+        parameters: ["owner", "repo", "pull_number"],
+      },
+
+      // Issues Toolset (13 tools)
+      {
+        name: "get_issue",
+        description: "Get details about an issue",
+        parameters: ["owner", "repo", "issue_number"],
+      },
+      {
+        name: "list_issue_types",
+        description: "List available issue types for an organization",
+        parameters: ["org"],
+      },
+      {
+        name: "add_issue_comment",
+        description: "Add a comment to an issue",
+        parameters: ["owner", "repo", "issue_number", "body"],
+      },
+      {
+        name: "add_sub_issue",
+        description: "Add a sub-issue to an existing issue",
+        parameters: ["owner", "repo", "parent_issue", "title", "body"],
+      },
+      {
+        name: "list_sub_issues",
+        description: "List sub-issues for a parent issue",
+        parameters: ["owner", "repo", "issue_number"],
+      },
+      {
+        name: "remove_sub_issue",
+        description: "Remove a sub-issue relationship",
+        parameters: ["owner", "repo", "parent_issue", "sub_issue"],
+      },
+      {
+        name: "reprioritize_sub_issue",
+        description: "Change the priority of a sub-issue",
+        parameters: ["owner", "repo", "issue_number", "priority"],
+      },
+      {
+        name: "search_issues",
+        description: "Search for issues across repositories",
+        parameters: ["q", "sort", "order", "page", "per_page"],
+      },
+      {
+        name: "create_issue",
+        description: "Create a new issue",
+        parameters: ["owner", "repo", "title", "body", "assignees", "labels"],
+      },
+      {
+        name: "list_issues",
+        description: "List issues in a repository",
+        parameters: ["owner", "repo", "state", "labels", "page", "per_page"],
+      },
+      {
+        name: "update_issue",
+        description: "Update an existing issue",
+        parameters: ["owner", "repo", "issue_number", "title", "body", "state"],
+      },
+      {
+        name: "get_issue_comments",
+        description: "List comments on an issue",
+        parameters: ["owner", "repo", "issue_number", "page", "per_page"],
+      },
+      {
+        name: "assign_copilot_to_issue",
+        description: "Assign GitHub Copilot to help with an issue",
+        parameters: ["owner", "repo", "issue_number"],
+      },
+
+      // Search Toolset (6 tools)
+      {
+        name: "search_repositories",
+        description: "Search for repositories",
+        parameters: ["q", "sort", "order", "page", "per_page"],
+      },
+      {
+        name: "search_code",
+        description: "Search for code across repositories",
+        parameters: ["q", "sort", "order", "page", "per_page"],
+      },
+      {
+        name: "search_users",
+        description: "Search for users",
+        parameters: ["q", "sort", "order", "page", "per_page"],
+      },
+      {
+        name: "search_orgs",
+        description: "Search for organizations",
+        parameters: ["q", "sort", "order", "page", "per_page"],
+      },
+
+      // Code Security Toolset (2 tools)
+      {
+        name: "get_code_scanning_alert",
+        description: "Get details about a code scanning alert",
+        parameters: ["owner", "repo", "alert_number"],
+      },
+      {
+        name: "list_code_scanning_alerts",
+        description: "List code scanning alerts for a repository",
+        parameters: ["owner", "repo", "state", "page", "per_page"],
+      },
+
+      // Notifications Toolset (6 tools)
+      {
+        name: "list_notifications",
+        description: "List notifications for the authenticated user",
+        parameters: ["all", "participating", "page", "per_page"],
+      },
+      {
+        name: "dismiss_notification",
+        description: "Mark a notification as read",
+        parameters: ["thread_id"],
+      },
+      {
+        name: "mark_all_notifications_read",
+        description: "Mark all notifications as read",
+        parameters: ["last_read_at"],
+      },
+      {
+        name: "get_notification_details",
+        description: "Get details about a notification thread",
+        parameters: ["thread_id"],
+      },
+      {
+        name: "manage_notification_subscription",
+        description: "Manage subscription to a notification thread",
+        parameters: ["thread_id", "subscribed", "ignored"],
+      },
+      {
+        name: "manage_repository_notification_subscription",
+        description: "Manage repository notification subscription",
+        parameters: ["owner", "repo", "subscribed", "ignored"],
+      },
+
+      // Gists Toolset (3 tools)
+      {
+        name: "list_gists",
+        description: "List gists for the authenticated user",
+        parameters: ["since", "page", "per_page"],
+      },
+      {
+        name: "create_gist",
+        description: "Create a new gist",
+        parameters: ["description", "files", "public"],
+      },
+      {
+        name: "update_gist",
+        description: "Update an existing gist",
+        parameters: ["gist_id", "description", "files"],
+      },
+
+      // Discussions Toolset (4 tools)
+      {
+        name: "list_discussions",
+        description: "List discussions in a repository",
+        parameters: ["owner", "repo", "category", "page", "per_page"],
+      },
+      {
+        name: "get_discussion",
+        description: "Get details about a discussion",
+        parameters: ["owner", "repo", "discussion_number"],
+      },
+      {
+        name: "get_discussion_comments",
+        description: "List comments on a discussion",
+        parameters: ["owner", "repo", "discussion_number", "page", "per_page"],
+      },
+      {
+        name: "list_discussion_categories",
+        description: "List discussion categories for a repository",
+        parameters: ["owner", "repo"],
+      },
+
+      // Context Tools (3 tools)
+      {
+        name: "get_me",
+        description: "Get information about the authenticated user",
+        parameters: [],
+      },
+      {
+        name: "get_teams",
+        description: "List teams for the authenticated user",
+        parameters: ["page", "per_page"],
+      },
+      {
+        name: "get_team_members",
+        description: "List members of a team",
+        parameters: ["org", "team_slug", "page", "per_page"],
+      },
+
+      // Dynamic Tools (3 tools)
+      {
+        name: "enable_toolset",
+        description: "Enable or disable a toolset",
+        parameters: ["toolset_name", "enabled"],
+      },
+      {
+        name: "list_available_toolsets",
+        description: "List all available toolsets",
+        parameters: [],
+      },
+      {
+        name: "get_toolset_tools",
+        description: "Get tools available in a specific toolset",
+        parameters: ["toolset_name"],
+      },
+
+      // Dependabot Toolset (2 tools)
+      {
+        name: "get_dependabot_alert",
+        description: "Get details about a Dependabot alert",
+        parameters: ["owner", "repo", "alert_number"],
+      },
+      {
+        name: "list_dependabot_alerts",
+        description: "List Dependabot alerts for a repository",
+        parameters: ["owner", "repo", "state", "page", "per_page"],
+      },
+
+      // Secret Scanning Toolset (2 tools)
+      {
+        name: "get_secret_scanning_alert",
+        description: "Get details about a secret scanning alert",
+        parameters: ["owner", "repo", "alert_number"],
+      },
+      {
+        name: "list_secret_scanning_alerts",
+        description: "List secret scanning alerts for a repository",
+        parameters: ["owner", "repo", "state", "page", "per_page"],
+      },
+
+      // Security Advisories Toolset (4 tools)
+      {
+        name: "list_global_security_advisories",
+        description: "List global security advisories",
+        parameters: ["ghsa_id", "cve_id", "ecosystem", "page", "per_page"],
+      },
+      {
+        name: "list_repository_security_advisories",
+        description: "List security advisories for a repository",
+        parameters: ["owner", "repo", "state", "page", "per_page"],
+      },
+      {
+        name: "get_global_security_advisory",
+        description: "Get details about a global security advisory",
+        parameters: ["ghsa_id"],
+      },
+      {
+        name: "list_org_repository_security_advisories",
+        description: "List security advisories for an organization",
+        parameters: ["org", "state", "page", "per_page"],
+      },
+    ],
+    setupInstructions: [
+      {
+        step: 1,
+        title: "Install GitHub MCP Server",
+        description:
+          "Install the official GitHub MCP Server binary or build from source",
+        code: `# Option 1: Download pre-built binary
+curl -L https://github.com/github/github-mcp-server/releases/latest/download/github-mcp-server-linux -o github-mcp-server
+chmod +x github-mcp-server
+
+# Option 2: Build from source
+git clone https://github.com/github/github-mcp-server.git
+cd github-mcp-server
+go build -o github-mcp-server ./cmd/github-mcp-server`,
+      },
+      {
+        step: 2,
+        title: "Set Environment Variables",
+        description:
+          "Configure GitHub Personal Access Token and optional settings",
+        code: `# Required: GitHub Personal Access Token
+export GITHUB_PERSONAL_ACCESS_TOKEN="your_github_token_here"
+
+# Optional: GitHub Enterprise Server
+export GITHUB_HOST="github.your-enterprise.com"
+
+# Optional: Read-only mode
+export GITHUB_READ_ONLY=true
+
+# Optional: Specific toolsets (comma-separated)
+export GITHUB_TOOLSETS="actions,repos,issues,search"`,
+      },
+      {
+        step: 3,
+        title: "Configure Claude Desktop",
+        description:
+          "Add the GitHub MCP Server to your Claude Desktop configuration",
+        code: `{
+  "mcpServers": {
+    "github": {
+      "command": "./github-mcp-server",
+      "env": {
+        "GITHUB_PERSONAL_ACCESS_TOKEN": "\${GITHUB_PERSONAL_ACCESS_TOKEN}"
+      }
+    }
+  }
+}`,
+      },
+      {
+        step: 4,
+        title: "Configure Toolsets (Optional)",
+        description: "Enable specific toolsets based on your needs",
+        code: `# All toolsets (default)
+export GITHUB_TOOLSETS="all"
+
+# Specific toolsets
+export GITHUB_TOOLSETS="context,actions,repos,issues,search"
+
+# Available toolsets:
+# - context: User and team information
+# - actions: GitHub Actions workflows
+# - repos: Repository management
+# - issues: Issue management
+# - pull_requests: Pull request workflows
+# - search: Search functionality
+# - notifications: Notification management
+# - gists: Gist management
+# - discussions: GitHub Discussions
+# - code_security: Code scanning alerts
+# - dependabot: Dependabot alerts
+# - secret_scanning: Secret scanning alerts
+# - security_advisories: Security advisories`,
+      },
+    ],
+    useCases: [
+      "Comprehensive GitHub workflow automation and repository management",
+      "Automated pull request creation, review, and merge workflows",
+      "Issue tracking and project management with sub-issue hierarchies",
+      "Code security monitoring and vulnerability management",
+      "GitHub Actions workflow orchestration and CI/CD automation",
+      "Team collaboration and notification management",
+      "Repository content management and version control operations",
+      "Advanced search across repositories, code, and users",
+      "Gist management for code snippets and documentation",
+      "Community engagement through GitHub Discussions",
+      "Enterprise-grade security scanning and compliance",
+      "Dependabot integration for automated dependency management",
+    ],
+    githubUrl: "https://github.com/github/github-mcp-server",
+    hostingType: "local",
+    isHosted: false,
   },
 ];

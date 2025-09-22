@@ -10,18 +10,23 @@ import { useRouter } from "next/navigation";
 import { Button } from "@/components/ui/button";
 import { Plus, Loader2, AlertCircle, Wrench } from "lucide-react";
 import { SubmitModalHandler } from "@/components/submit-modal-handler";
+import { AddServerFromGitHubModal } from "@/components/AddServerFromGitHubModal";
 import { useServers } from "@/hooks/useServers";
 import { useCustomServers } from "@/hooks/useCustomServers";
 
 export default function Home() {
   const router = useRouter();
   const { servers, isLoading, error } = useServers();
-  const { customServers, isLoading: customLoading, error: customError } = useCustomServers();
+  const {
+    customServers,
+    isLoading: customLoading,
+    error: customError,
+  } = useCustomServers();
 
   // Debug logging
-  console.log('Custom servers:', customServers);
-  console.log('Custom loading:', customLoading);
-  console.log('Custom error:', customError);
+  console.log("Custom servers:", customServers);
+  console.log("Custom loading:", customLoading);
+  console.log("Custom error:", customError);
 
   const handleCardClick = (serverId: string) => {
     router.push(`/servers/${serverId}`);
@@ -57,14 +62,18 @@ export default function Home() {
                 </div>
               </div>
 
-              {/* Submit Server Button */}
-              <Button
-                className="flex items-center gap-2"
-                onClick={() => router.push("/?tab=submit")}
-              >
-                <Plus className="h-4 w-4" />
-                Submit Server
-              </Button>
+              {/* Action Buttons */}
+              <div className="flex items-center gap-3">
+                <AddServerFromGitHubModal />
+                <Button
+                  className="flex items-center gap-2"
+                  onClick={() => router.push("/?tab=submit")}
+                  variant="outline"
+                >
+                  <Plus className="h-4 w-4" />
+                  Submit Server
+                </Button>
+              </div>
             </div>
             <p className="text-slate-400 text-lg">
               Role-based MCP servers designed for enhanced Salesforce
@@ -134,8 +143,8 @@ export default function Home() {
               </Button>
             </div>
             <p className="text-slate-400 text-lg">
-              User-created custom MCP servers combining tools from multiple sources
-              into unified solutions tailored for specific workflows
+              User-created custom MCP servers combining tools from multiple
+              sources into unified solutions tailored for specific workflows
             </p>
           </div>
 
@@ -143,7 +152,9 @@ export default function Home() {
           {customLoading && (
             <div className="flex items-center justify-center py-12">
               <Loader2 className="h-8 w-8 animate-spin text-slate-400" />
-              <span className="ml-3 text-slate-400">Loading custom servers...</span>
+              <span className="ml-3 text-slate-400">
+                Loading custom servers...
+              </span>
             </div>
           )}
 
@@ -161,10 +172,12 @@ export default function Home() {
           {!customLoading && !customError && customServers.length === 0 && (
             <div className="text-center py-12">
               <Wrench className="h-16 w-16 text-slate-500 mx-auto mb-4" />
-              <h3 className="text-xl font-semibold text-white mb-2">No Custom Servers Yet</h3>
+              <h3 className="text-xl font-semibold text-white mb-2">
+                No Custom Servers Yet
+              </h3>
               <p className="text-slate-400 mb-6 max-w-md mx-auto">
-                Create your first custom MCP server by combining tools from multiple sources
-                into a unified solution.
+                Create your first custom MCP server by combining tools from
+                multiple sources into a unified solution.
               </p>
               <Button onClick={() => router.push("/custom-server")}>
                 <Plus className="h-4 w-4 mr-2" />

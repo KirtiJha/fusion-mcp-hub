@@ -5,15 +5,15 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Alert, AlertDescription } from "@/components/ui/alert";
-import { 
-  Download, 
-  ExternalLink, 
-  Trash2, 
+import {
+  Download,
+  ExternalLink,
+  Trash2,
   Copy,
   Check,
   Server,
   Code,
-  FileText
+  FileText,
 } from "lucide-react";
 
 interface SelectedServer {
@@ -69,18 +69,18 @@ export function CustomServerManagement() {
     fetchCustomServers();
   }, []);
 
-  console.log('CustomServerManagement - servers:', servers);
-  console.log('CustomServerManagement - loading:', loading);
-  console.log('CustomServerManagement - error:', error);
+  console.log("CustomServerManagement - servers:", servers);
+  console.log("CustomServerManagement - loading:", loading);
+  console.log("CustomServerManagement - error:", error);
 
   const fetchCustomServers = async () => {
     try {
       setLoading(true);
       const response = await fetch("/api/custom-servers");
       if (!response.ok) throw new Error("Failed to fetch servers");
-      
+
       const data = await response.json();
-      console.log('CustomServerManagement - API response:', data); // Debug log
+      console.log("CustomServerManagement - API response:", data); // Debug log
       setServers(data.servers || []);
     } catch (err) {
       setError(err instanceof Error ? err.message : "Unknown error");
@@ -96,17 +96,17 @@ export function CustomServerManagement() {
       const response = await fetch(`/api/custom-servers/${serverId}`, {
         method: "DELETE",
       });
-      
+
       if (!response.ok) throw new Error("Failed to delete server");
-      
-      setServers(servers.filter(s => s.id !== serverId));
+
+      setServers(servers.filter((s) => s.id !== serverId));
     } catch (err) {
       setError(err instanceof Error ? err.message : "Failed to delete server");
     }
   };
 
   const handleDownload = (serverId: string) => {
-    window.open(`/api/custom-servers/${serverId}/download`, '_blank');
+    window.open(`/api/custom-servers/${serverId}/download`, "_blank");
   };
 
   const copyMcpConfig = async (server: CustomServer) => {
@@ -153,11 +153,16 @@ The health endpoint should return:
 🔧 STEP 2: Test Tools Endpoint  
 • URL: ${server.toolsEndpoint}
 • Method: GET
-• Returns: List of ${server.selectedServers.reduce((total, s) => total + s.tools.length, 0)} available tools
+• Returns: List of ${server.selectedServers.reduce(
+      (total, s) => total + s.tools.length,
+      0
+    )} available tools
 
 📋 STEP 3: Available Tools
 Your server combines tools from:
-${server.selectedServers.map(s => `• ${s.serverName} (${s.tools.length} tools)`).join('\n')}
+${server.selectedServers
+  .map((s) => `• ${s.serverName} (${s.tools.length} tools)`)
+  .join("\n")}
 
 💡 TIP: Use POST ${server.serverUrl}/execute/{toolName} to run tools`;
 
@@ -187,11 +192,14 @@ ${server.selectedServers.map(s => `• ${s.serverName} (${s.tools.length} tools)
       <Card className="bg-slate-800/50 border-slate-700">
         <CardContent className="p-12 text-center">
           <Server className="w-16 h-16 text-slate-500 mx-auto mb-4" />
-          <h3 className="text-xl font-semibold text-white mb-2">No Custom Servers</h3>
+          <h3 className="text-xl font-semibold text-white mb-2">
+            No Custom Servers
+          </h3>
           <p className="text-slate-400 mb-6">
-            You haven&apos;t created any custom servers yet. Use the Server Builder to create your first custom MCP server.
+            You haven&apos;t created any custom servers yet. Use the Server
+            Builder to create your first custom MCP server.
           </p>
-          <Button onClick={() => window.location.href = '/custom-server'}>
+          <Button onClick={() => (window.location.href = "/custom-server")}>
             Create Custom Server
           </Button>
         </CardContent>
@@ -205,9 +213,14 @@ ${server.selectedServers.map(s => `• ${s.serverName} (${s.tools.length} tools)
       <Alert className="border-blue-500 bg-blue-500/10">
         <Server className="h-4 w-4" />
         <AlertDescription className="text-blue-300">
-          <strong>How Custom Servers Work:</strong> Servers created here are configuration packages, not live deployments. 
-          Download the ZIP file, extract it, run <code className="bg-slate-700 px-1 rounded">npm install && npm start</code> 
-          to deploy locally. The MCP config shown below can then be used in your MCP client.
+          <strong>How Custom Servers Work:</strong> Servers created here are
+          configuration packages, not live deployments. Download the ZIP file,
+          extract it, run{" "}
+          <code className="bg-slate-700 px-1 rounded">
+            npm install && npm start
+          </code>
+          to deploy locally. The MCP config shown below can then be used in your
+          MCP client.
         </AlertDescription>
       </Alert>
 
@@ -220,35 +233,42 @@ ${server.selectedServers.map(s => `• ${s.serverName} (${s.tools.length} tools)
 
       <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-6">
         {servers.map((server) => {
-          const totalTools = server.selectedServers.reduce((total, s) => total + s.tools.length, 0);
-          
+          const totalTools = server.selectedServers.reduce(
+            (total, s) => total + s.tools.length,
+            0
+          );
+
           return (
             <Card key={server.id} className="bg-slate-800/50 border-slate-700">
               <CardHeader className="pb-4">
                 <div className="p-4 rounded-lg bg-gradient-to-r from-indigo-500 to-purple-600 mb-4">
                   <div className="flex items-center gap-3 text-white">
-                    <span className="text-2xl">{server.icon || '🔧'}</span>
+                    <span className="text-2xl">{server.icon || "🔧"}</span>
                     <div>
                       <h3 className="font-bold text-lg">{server.name}</h3>
                       <p className="text-white/80 text-sm">{server.category}</p>
                     </div>
                   </div>
                 </div>
-                
+
                 <p className="text-slate-300 text-sm leading-relaxed">
                   {server.description}
                 </p>
               </CardHeader>
-              
+
               <CardContent className="space-y-4">
                 {/* Stats */}
                 <div className="grid grid-cols-2 gap-3">
                   <div className="bg-slate-700/30 p-3 rounded-lg text-center">
-                    <p className="text-lg font-bold text-purple-400">{server.selectedServers.length}</p>
+                    <p className="text-lg font-bold text-purple-400">
+                      {server.selectedServers.length}
+                    </p>
                     <p className="text-slate-400 text-xs">Source Servers</p>
                   </div>
                   <div className="bg-slate-700/30 p-3 rounded-lg text-center">
-                    <p className="text-lg font-bold text-purple-400">{totalTools}</p>
+                    <p className="text-lg font-bold text-purple-400">
+                      {totalTools}
+                    </p>
                     <p className="text-slate-400 text-xs">Total Tools</p>
                   </div>
                 </div>
@@ -257,7 +277,9 @@ ${server.selectedServers.map(s => `• ${s.serverName} (${s.tools.length} tools)
                 <div className="space-y-2">
                   <div className="flex justify-between items-center text-sm">
                     <span className="text-slate-400">Port:</span>
-                    <Badge variant="outline">{server.deploymentConfig.port}</Badge>
+                    <Badge variant="outline">
+                      {server.deploymentConfig.port}
+                    </Badge>
                   </div>
                   <div className="flex justify-between items-center text-sm">
                     <span className="text-slate-400">Type:</span>
@@ -267,11 +289,21 @@ ${server.selectedServers.map(s => `• ${s.serverName} (${s.tools.length} tools)
                   </div>
                   <div className="flex justify-between items-center text-sm">
                     <span className="text-slate-400">Status:</span>
-                    <Badge 
-                      variant={server.deploymentStatus === 'running' ? "default" : "secondary"}
-                      className={server.deploymentStatus === 'running' ? 'bg-green-100 text-green-800' : 'bg-blue-100 text-blue-800'}
+                    <Badge
+                      variant={
+                        server.deploymentStatus === "running"
+                          ? "default"
+                          : "secondary"
+                      }
+                      className={
+                        server.deploymentStatus === "running"
+                          ? "bg-green-100 text-green-800"
+                          : "bg-blue-100 text-blue-800"
+                      }
                     >
-                      {server.deploymentStatus === 'running' ? '🟢 Running' : '📦 Package Ready'}
+                      {server.deploymentStatus === "running"
+                        ? "🟢 Running"
+                        : "📦 Package Ready"}
                     </Badge>
                   </div>
                 </div>
@@ -335,7 +367,7 @@ ${server.selectedServers.map(s => `• ${s.serverName} (${s.tools.length} tools)
                     <Button
                       size="sm"
                       variant="outline"
-                      onClick={() => window.open(server.serverUrl, '_blank')}
+                      onClick={() => window.open(server.serverUrl, "_blank")}
                       className="flex items-center gap-2"
                     >
                       <ExternalLink className="w-4 h-4" />
