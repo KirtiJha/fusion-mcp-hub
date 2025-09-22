@@ -1,202 +1,359 @@
 # Fusion MCP Hub
 
-A comprehensive Model Context Protocol (MCP) hub providing 9 specialized servers with 238 total tools for Salesforce, IBM Carbon Design System, Milvus vector database, Box cloud storage, and Atlassian products.
+**The Universal Model Context Protocol Platform**
+
+Transform your development workflow with a comprehensive MCP hub that unifies AI agents, enterprise tools, and custom integrations. Build, deploy, and manage MCP servers with ease.
 
 **🆕 NEW**: **Custom Server Builder** - Create personalized MCP servers by combining tools from multiple sources with dual STDIO/HTTP support!
 
-## 🌟 **Complete MCP Server Ecosystem**
+## 🌟 **Platform Features**
 
-### 📊 Server Overview
+### � **Universal MCP Platform**
 
-| Server                                                     | Port | Tools   | Focus Area                 | Status    |
-| ---------------------------------------------------------- | ---- | ------- | -------------------------- | --------- |
-| **🔧 Custom Server Builder**                              | -    | Custom  | **Personalized Servers**  | ✅ **NEW** |
-| [Salesforce Main](./salesforce-mcp-server/)                | 3000 | 39      | Complete Salesforce API    | ✅ Active |
-| [Salesforce Business](./salesforce-business-mcp-server/)   | 3001 | 25      | Business Operations        | ✅ Active |
-| [Salesforce Developer](./salesforce-developer-mcp-server/) | 3002 | 29      | Code Development           | ✅ Active |
-| [Salesforce DevOps](./salesforce-devops-mcp-server/)       | 3003 | 29      | Deployment & Testing       | ✅ Active |
-| [Salesforce Admin](./salesforce-admin-mcp-server/)         | 3004 | 29      | System Administration      | ✅ Active |
-| [Carbon Salesforce](./carbon-salesforce-mcp-server/)       | 3005 | 4       | IBM Design System          | ✅ Active |
-| [Milvus Vector](./mcp-server-isc-milvus/)                  | 3006 | 14      | Vector Database            | ✅ Active |
-| [Atlassian MCP](../mcp-atlassian/)                         | 3007 | 27      | Confluence & Jira          | ✅ Active |
-| [Box MCP](../mcp-server-box/)                              | 3008 | 42      | Box Cloud Storage          | ✅ Active |
-| **Total Available Tools**                                  |      | **238** | **Enterprise Integration** |           |
+- **Custom Server Builder**: Create personalized MCP servers in minutes
+- **Dual Protocol Support**: Both HTTP and WebSocket/STDIO connections
+- **Enterprise Ready**: Production-grade deployment and scaling
+- **Plugin Architecture**: Extensible with community and custom servers
+- **AI-Powered**: Intelligent tool discovery and workflow automation
 
-## 🚀 **Quick Start All Servers**
+### 🔧 **Built-in Server Ecosystem**
 
-### 🔧 **Custom Server Builder** (Try First!)
+The platform includes 9+ pre-built specialized servers with 238+ tools covering:
 
-Create your own personalized MCP server in minutes:
+| Category             | Servers   | Tools     | Examples                                     |
+| -------------------- | --------- | --------- | -------------------------------------------- |
+| **Enterprise CRM**   | 5 servers | 151 tools | Salesforce APIs, Business Operations, DevOps |
+| **Design Systems**   | 1 server  | 4 tools   | IBM Carbon Design System                     |
+| **Vector Databases** | 1 server  | 14 tools  | Milvus, AI/ML Workflows                      |
+| **Collaboration**    | 1 server  | 27 tools  | Atlassian (Jira, Confluence)                 |
+| **Cloud Storage**    | 1 server  | 42 tools  | Box, File Management                         |
+| **Custom Servers**   | Unlimited | Custom    | Your own integrations                        |
+
+### 🎯 **Key Capabilities**
+
+- **🔌 Plug & Play**: Connect any MCP-compatible server
+- **🏗️ Custom Builder**: Visual server creation with tool selection
+- **🌐 Multi-Protocol**: HTTP REST APIs + WebSocket/STDIO bridges
+- **☁️ Cloud Native**: Built for IBM Cloud, AWS, Azure deployment
+- **🔒 Enterprise Security**: OAuth, API keys, role-based access
+- **📊 Analytics**: Server performance and usage monitoring
+
+## 🚀 **Quick Start**
+
+### 1. **Try the Custom Server Builder** (Recommended)
+
+Create your own MCP server in minutes:
 
 ```bash
-# 1. Start the MCP Hub
+# 1. Start Fusion MCP Hub
+git clone https://github.ibm.com/kirtijha/fusion-mcp-hub.git
+cd fusion-mcp-hub
+npm install
 npm run dev
 
 # 2. Open Custom Server Builder
 open http://localhost:3000/custom-servers
 
-# 3. Select tools from multiple servers
-# 4. Download your custom server package
-# 5. Deploy with dual-mode support (STDIO + HTTP)
+# 3. Select tools, configure, and download your custom server
+# 4. Deploy with dual-mode support (STDIO + HTTP)
 ```
 
-### Start All HTTP Servers
+### 2. **Use Pre-built Servers**
+
+Start with included enterprise servers:
 
 ```bash
-# Clone all repositories
-git clone https://github.com/kirtijha/fusion-mcp-hub.git
-cd fusion-mcp-hub
-
-# Start all internal servers
+# Start all pre-built servers
 ./start-all-servers.sh
 
-# Start additional external servers (separate terminals required)
-# Terminal 1: Atlassian MCP Server
-cd ../mcp-atlassian && source .venv/bin/activate && python http_server.py
-
-# Terminal 2: Box MCP Server
-cd ../mcp-server-box && source .venv/bin/activate && python http_server.py
+# Or start individual servers
+npm run dev                    # Fusion MCP Hub (port 3000)
+node server-salesforce.js     # Enterprise CRM tools
+node server-milvus.js         # Vector database tools
+node server-carbon.js         # Design system tools
 ```
 
-**Note**: The `start-all-servers.sh` script starts the 7 internal hub servers. The Atlassian and Box servers are external and need to be started separately as shown above.
+### 3. **Connect Your Own Servers**
 
-### Health Check All Servers
+Add any MCP-compatible server:
 
 ```bash
-# Check all server status
-curl http://localhost:3000/health  # Salesforce Main (39 tools)
-curl http://localhost:3001/health  # Salesforce Business (25 tools)
-curl http://localhost:3002/health  # Salesforce Developer (29 tools)
-curl http://localhost:3003/health  # Salesforce DevOps (29 tools)
-curl http://localhost:3004/health  # Salesforce Admin (29 tools)
-curl http://localhost:3005/health  # Carbon Salesforce (4 tools)
-curl http://localhost:3006/health  # Milvus Vector (14 tools)
-curl http://localhost:3007/health  # Atlassian MCP (27 tools)
-curl http://localhost:3008/health  # Box MCP (42 tools)
+# Add community servers
+python your-custom-mcp-server.py
+
+# Connect to Fusion MCP Hub via HTTP or WebSocket
+# Configure in Claude Desktop or your AI client
 ```
 
-## 🔄 **Dual Connection Architecture**
+## 🔄 **Dual Protocol Architecture**
 
-All servers support **both HTTP and WebSocket connections** for maximum deployment flexibility:
+**Maximum Compatibility & Flexibility**
 
-### **HTTP Connections (Modern)**
+### **HTTP REST API** (Recommended)
 
-Direct REST API access - ideal for production deployments:
+```json
+{
+  "mcpServers": {
+    "fusion-hub": {
+      "command": "node",
+      "args": ["http-client.js"],
+      "env": {
+        "MCP_SERVER_URL": "http://localhost:3000"
+      }
+    }
+  }
+}
+```
+
+### **WebSocket/STDIO** (Legacy Support)
+
+```json
+{
+  "mcpServers": {
+    "fusion-hub": {
+      "command": "node",
+      "args": ["stdio-server.js"]
+    }
+  }
+}
+```
+
+| Protocol  | Best For                             | Benefits                                             |
+| --------- | ------------------------------------ | ---------------------------------------------------- |
+| **HTTP**  | Production, Cloud, New Projects      | Simpler deployment, better performance, cloud-native |
+| **STDIO** | Development, Legacy, Existing Setups | Protocol compatibility, existing workflows           |
+
+## 🌐 **Enterprise Deployment**
+
+### **Cloud-Native Architecture**
+
+Deploy anywhere with enterprise-grade features:
+
+```yaml
+# Kubernetes deployment example
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: fusion-mcp-hub
+spec:
+  replicas: 3
+  selector:
+    matchLabels:
+      app: fusion-mcp-hub
+  template:
+    spec:
+      containers:
+        - name: fusion-mcp-hub
+          image: fusion-mcp-hub:latest
+          ports:
+            - containerPort: 3000
+```
+
+**Supported Platforms:**
+
+- ✅ **IBM Cloud** (Code Engine, Cloud Foundry)
+- ✅ **AWS** (ECS, Lambda, EC2)
+- ✅ **Azure** (Container Instances, App Service)
+- ✅ **Google Cloud** (Cloud Run, GKE)
+- ✅ **Kubernetes** (Any cluster)
+- ✅ **Docker** (Local or cloud)
+
+## 🛠️ **Adding Your Own Servers**
+
+### **Method 1: Custom Server Builder** (Visual)
+
+1. Open `http://localhost:3000/custom-servers`
+2. Select tools from multiple sources
+3. Configure authentication and settings
+4. Download your custom server package
+5. Deploy anywhere
+
+### **Method 2: Manual Integration** (Code)
+
+```javascript
+// your-custom-server.js
+import { Server } from "@modelcontextprotocol/sdk/server/index.js";
+
+const server = new Server(
+  {
+    name: "my-custom-server",
+    version: "1.0.0",
+  },
+  {
+    capabilities: {
+      tools: {},
+    },
+  }
+);
+
+// Add your tools
+server.setRequestHandler(ListToolsRequestSchema, async () => ({
+  tools: [
+    {
+      name: "my_tool",
+      description: "My custom tool",
+      inputSchema: {
+        /* your schema */
+      },
+    },
+  ],
+}));
+
+export default server;
+```
+
+### **Method 3: Community Servers**
+
+Browse and install from the community marketplace:
+
+- Database connectors (PostgreSQL, MongoDB, Redis)
+- API integrations (GitHub, Slack, Discord)
+- Development tools (Docker, Kubernetes, CI/CD)
+- AI/ML tools (OpenAI, Hugging Face, TensorFlow)
+
+## 📊 **Included Server Examples**
+
+_These are just examples of what's possible with Fusion MCP Hub:_
+
+### **Enterprise CRM Integration**
+
+- **5 specialized servers** with 151+ tools
+- Complete API coverage for modern CRM platforms
+- Business operations, admin, DevOps, and development workflows
+
+### **Design System Integration**
+
+- **Design system components** and utilities
+- Theme management and component libraries
+- UI/UX development acceleration
+
+### **Vector Database & AI/ML**
+
+- **Vector similarity search** and embedding management
+- Machine learning workflow integration
+- AI-powered data processing and analysis
+
+### **Team Collaboration**
+
+- **Project management** and issue tracking
+- Knowledge base and documentation management
+- Team workflow automation
+
+### **Cloud Storage & Files**
+
+- **Enterprise file management** and sharing
+- Document processing and collaboration
+- Content lifecycle management
+
+_Want different integrations? Use the Custom Server Builder to create exactly what you need!_
+
+## 🔧 **Configuration**
+
+### **Environment Setup**
 
 ```bash
-# Direct HTTP connections (no bridge required)
-http://localhost:3000  # Salesforce Main
-http://localhost:3001  # Salesforce Business
-http://localhost:3002  # Salesforce Developer
-http://localhost:3003  # Salesforce DevOps
-http://localhost:3004  # Salesforce Admin
-http://localhost:3005  # Carbon Salesforce
-http://localhost:3006  # Milvus Vector
+# Copy environment template
+cp .env.example .env
+
+# Configure your settings
+FUSION_MCP_PORT=3000
+FUSION_MCP_HOST=0.0.0.0
+
+# Add your API keys and configurations
+OPENAI_API_KEY=your_key_here
+# Add other service credentials as needed
 ```
 
-### **WebSocket Connections (Legacy)**
+### **Claude Desktop Integration**
 
-Bridge-based connections for compatibility with existing setups:
+```json
+{
+  "mcpServers": {
+    "fusion-mcp-hub": {
+      "command": "node",
+      "args": ["http-client.js"],
+      "env": {
+        "MCP_SERVER_URL": "http://localhost:3000"
+      }
+    }
+  }
+}
+```
+
+## 📚 **Documentation**
+
+- 📖 **[Platform Guide](./PLATFORM_GUIDE.md)** - Complete platform documentation
+- 🏗️ **[Custom Server Builder](./CUSTOM_SERVER_GUIDE.md)** - Build your own servers
+- ☁️ **[Deployment Guide](./IBM_CLOUD_DEPLOYMENT.md)** - Production deployment
+- 🔌 **[API Reference](./API_REFERENCE.md)** - HTTP and WebSocket APIs
+- 🧪 **[Testing Guide](./TESTING_GUIDE.md)** - Testing your integrations
+
+## 🤝 **Community & Contribution**
+
+### **Community Features**
+
+- **Server Marketplace** - Share and discover MCP servers
+- **Tool Library** - Reusable tool components
+- **Templates** - Quick-start server templates
+- **Best Practices** - Community-driven guidelines
+
+### **Contributing**
 
 ```bash
-# WebSocket connections (via bridge files)
-ws://localhost:3001   # Salesforce Main (via mcp-bridge.js)
-ws://localhost:3008   # Salesforce Business (via mcp-bridge-business.js)
-ws://localhost:3007   # Salesforce Developer (via mcp-bridge-developer.js)
-ws://localhost:3006   # Salesforce DevOps (via mcp-bridge-devops.js)
-ws://localhost:3005   # Salesforce Admin (via mcp-bridge-admin.js)
-ws://localhost:3009   # Carbon Salesforce (via mcp-bridge-carbon.js)
-ws://localhost:3010   # Milvus Vector (via mcp-bridge-milvus.js)
-ws://localhost:3011   # Atlassian MCP (via mcp-bridge-atlassian.js)
-ws://localhost:3012   # Box MCP (via mcp-bridge-box.js)
+# Fork and clone
+git clone https://github.ibm.com/your-username/fusion-mcp-hub.git
+
+# Create feature branch
+git checkout -b feature/your-feature
+
+# Make your changes and test
+npm test
+npm run lint
+
+# Submit pull request
 ```
 
-### **Connection Benefits**
+**Ways to Contribute:**
 
-| Connection Type | Use Case                           | Benefits                                                     |
-| --------------- | ---------------------------------- | ------------------------------------------------------------ |
-| **HTTP**        | Production, Cloud, CI/CD           | No bridge dependency, simpler deployment, better performance |
-| **WebSocket**   | Legacy, Development, Compatibility | Existing workflow compatibility, stdio protocol support      |
+- �️ **New Server Integrations** - Add support for new platforms
+- 🔧 **Tool Development** - Create reusable tools
+- 📖 **Documentation** - Improve guides and examples
+- 🐛 **Bug Reports** - Help us improve reliability
+- 💡 **Feature Requests** - Suggest new capabilities
 
-**Choose Your Connection Method:**
+## 🚀 **Getting Started**
 
-- 🚀 **HTTP**: Recommended for new deployments and production environments
-- 🔄 **WebSocket**: Use for existing setups or when bridge functionality is required
+### **For Developers**
 
-## 🌐 **Production Deployment**
+1. **Explore** the Custom Server Builder
+2. **Connect** your existing tools and APIs
+3. **Deploy** to your preferred cloud platform
+4. **Share** your servers with the community
 
-### **IBM Cloud Ready**
+### **For Enterprises**
 
-All servers are designed for seamless IBM Cloud deployment:
+1. **Evaluate** with included enterprise servers
+2. **Customize** for your specific workflows
+3. **Deploy** to your infrastructure
+4. **Scale** across your organization
+
+### **For AI Enthusiasts**
+
+1. **Connect** your AI models and tools
+2. **Build** intelligent automation workflows
+3. **Experiment** with multi-agent systems
+4. **Integrate** with popular AI platforms
+
+---
+
+**Ready to transform your development workflow?** Start with the Custom Server Builder and create your first MCP server in minutes!
 
 ```bash
-# Production endpoints (after IBM Cloud deployment)
-https://salesforce-main-mcp.us-south.cf.appdomain.cloud      # 39 tools
-https://salesforce-business-mcp.us-south.cf.appdomain.cloud  # 25 tools
-https://salesforce-developer-mcp.us-south.cf.appdomain.cloud # 29 tools
-https://salesforce-devops-mcp.us-south.cf.appdomain.cloud    # 29 tools
-https://salesforce-admin-mcp.us-south.cf.appdomain.cloud     # 29 tools
-https://carbon-salesforce-mcp.us-south.cf.appdomain.cloud    # 4 tools
-https://milvus-vector-mcp.us-south.cf.appdomain.cloud        # 14 tools
+git clone https://github.ibm.com/kirtijha/fusion-mcp-hub.git
+cd fusion-mcp-hub
+npm install && npm run dev
+open http://localhost:3000/custom-servers
 ```
-
-**Key Benefits:**
-
-- ✅ **No Bridge Required** - Direct HTTP API access eliminates bridge middleware
-- ✅ **Cloud Native** - Built for IBM Cloud Foundry and Code Engine
-- ✅ **Scalable** - Auto-scaling with load balancing
-- ✅ **Enterprise Security** - IBM API Gateway integration
-- ✅ **Simple Migration** - Just update endpoints in Claude Desktop config
-
-📖 **[Complete IBM Cloud Deployment Guide](./IBM_CLOUD_DEPLOYMENT.md)**
-
-## 📋 **Server Details**
-
-**Complete System Administration Solution**
-
-- **16 specialized administrative tools** for comprehensive system management
-- **User Management**: Profiles, permission sets, roles, security analysis
-- **Object & Field Management**: Custom objects/fields with automated permissions
-- **Security & Compliance**: Connected apps, territory management, approval processes
-- **Monitoring & Analytics**: Org limits, audit trails, performance tracking
-- **Port**: 3002
-
-#### 2. Salesforce DevOps MCP Server 🚀
-
-**Deployment & Environment Management Hub**
-
-- **10 specialized DevOps tools** for CI/CD workflows and environment management
-- **Change Management**: Change sets, package management, deployment validation
-- **Environment Management**: Scratch orgs, sandboxes, environment comparison
-- **Code Quality**: Static analysis, test execution, code coverage tracking
-- **Monitoring & Debugging**: Debug logs, error tracking, usage analytics
-- **Port**: 3003
-
-#### 3. Salesforce Developer MCP Server 💻
-
-**Apex Development & Integration Platform**
-
-- **10 specialized development tools** for Apex coding and integration workflows
-- **Apex Development**: Read/write classes and triggers with intelligent assistance
-- **Anonymous Execution**: Test code snippets and debug logic interactively
-- **Real-time Integration**: Platform Events, Streaming API, Change Data Capture
-- **External Integration**: REST/SOAP callouts with comprehensive testing
-- **Heroku Connect**: Bi-directional data synchronization setup
-- **Port**: 3004
-
-#### 4. Salesforce Business MCP Server 💼
-
-**Business Operations & Data Management Suite**
-
-- **26 specialized business tools** for comprehensive data and process management
-- **Core Data Operations**: SOQL/SOSL queries, CRUD, bulk processing, import/export
-- **Analytics & Reporting**: Dashboards, reports, forecasting, Einstein Analytics
-- **Business Automation**: Flows, Process Builder, Workflow Rules, approval processes
-- **Communication**: Email templates, Chatter posts, Knowledge articles, file management
-- **Customer Service**: Case escalation, SLA management, territory assignment
-- **Port**: 3005
-
-#### 5. Original Salesforce MCP Server (Legacy)
 
 **Complete Salesforce Management Solution**
 
@@ -608,7 +765,6 @@ For questions, issues, or support:
 
 - Check individual server documentation
 - Open GitHub issues in respective repositories
-- Contact the IBM Sales Cloud development team
 
 ## 📄 License
 
@@ -616,4 +772,4 @@ This project is licensed under the MIT License - see the [LICENSE](LICENSE) file
 
 ---
 
-**Built with ❤️ for Salesforce developers by the IBM Sales Cloud team**
+**Built with ❤️ for developers by [@kirtijha](https://github.ibm.com/kirtijha)**
