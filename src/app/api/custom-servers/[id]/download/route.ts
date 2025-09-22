@@ -27,13 +27,205 @@ function generateServerCode(config: CustomServerConfig): string {
 import { Server } from "@modelcontextprotocol/sdk/server/index.js";
 import { StdioServerTransport } from "@modelcontextprotocol/sdk/server/stdio.js";
 import { SSEServerTransport } from "@modelcontextprotocol/sdk/server/sse.js";
+import { Client } from "@modelcontextprotocol/sdk/client/index.js";
+import { StdioClientTransport } from "@modelcontextprotocol/sdk/client/stdio.js";
 import express from "express";
 import cors from "cors";
 import axios from "axios";
+import { spawn } from "child_process";
+import fs from "fs";
+import path from "path";
 import {
   CallToolRequestSchema,
   ListToolsRequestSchema,
 } from "@modelcontextprotocol/sdk/types.js";
+
+// Backend server connection management
+class BackendServerManager {
+  constructor() {
+    this.connections = new Map();
+    this.serverConfigs = new Map();
+    this.mcpConfigPath = this.findMcpConfigPath();
+    this.loadServerConfigs();
+  }
+
+  findMcpConfigPath() {
+    // Common paths for mcp.json
+    const possiblePaths = [
+      path.join(process.env.HOME, 'Library/Application Support/Code/User/mcp.json'),
+      path.join(process.env.HOME, '.config/Code/User/mcp.json'),
+      path.join(process.cwd(), 'mcp.json'),
+      '/Users/kirtijha/Library/Application Support/Code/User/mcp.json'
+    ];
+
+    for (const configPath of possiblePaths) {
+      if (fs.existsSync(configPath)) {
+        console.error(\`Found mcp.json at: \${configPath}\`);
+        return configPath;
+      }
+    }
+
+    throw new Error('Could not find mcp.json configuration file');
+  }
+
+  loadServerConfigs() {
+    try {
+      const mcpConfig = JSON.parse(fs.readFileSync(this.mcpConfigPath, 'utf8'));
+      
+      // Map the server IDs to their mcp.json configurations
+      const serverMapping = {
+        "salesforce-mcp-server": "salesforce", // Maps to "salesforce" in mcp.json
+        "milvus-mcp-server": "milvus"          // Maps to "milvus" in mcp.json
+      };
+
+      console.error(\`Loading server configs from \${this.mcpConfigPath}\`);
+      console.error(\`Available servers in mcp.json:\`, Object.keys(mcpConfig.servers || {}));
+
+      for (const [customServerId, mcpServerId] of Object.entries(serverMapping)) {
+        const serverConfig = mcpConfig.servers[mcpServerId];
+        console.error(\`Looking for server '\${mcpServerId}' for custom server '\${customServerId}'\`);
+        console.error(\`Found config:\`, serverConfig);
+        
+        if (serverConfig && serverConfig.type === 'stdio') {
+          const config = {
+            command: serverConfig.command === 'node' ? '/usr/local/bin/node' : serverConfig.command,
+            args: serverConfig.args || [],
+            env: serverConfig.env || {}
+          };
+          
+          console.error(\`Setting config for \${customServerId}:\`, config);
+          this.serverConfigs.set(customServerId, config);
+          console.error(\`Loaded config for \${customServerId} from mcp.json:\${mcpServerId}\`);
+        } else {
+          console.error(\`Warning: Could not find stdio server config for \${mcpServerId} in mcp.json\`);
+          console.error(\`Available config:\`, serverConfig);
+        }
+      }
+
+      console.error(\`Total loaded configs:\`, this.serverConfigs.size);
+      console.error(\`Loaded server IDs:\`, Array.from(this.serverConfigs.keys()));
+
+    } catch (error) {
+      console.error('Error loading mcp.json:', error);
+      throw new Error(\`Failed to load server configurations: \${error.message}\`);
+    }
+  }
+
+  async getServerConnection(serverId) {
+    if (this.connections.has(serverId)) {
+      const connection = this.connections.get(serverId);
+      // For now, assume connection is valid if it exists
+      return connection;
+    }
+
+    return await this.createServerConnection(serverId);
+  }
+
+  async createServerConnection(serverId) {
+    console.error(\`=== DEBUG createServerConnection ===\`);
+    console.error(\`Requested serverId: \${serverId}\`);
+    console.error(\`Available serverConfigs keys:\`, Array.from(this.serverConfigs.keys()));
+    console.error(\`ServerConfigs map:\`, Array.from(this.serverConfigs.entries()));
+    
+    const config = this.serverConfigs.get(serverId);
+    console.error(\`Creating connection for \${serverId}\`);
+    console.error(\`Retrieved config:\`, config);
+    
+    if (!config) {
+      console.error(\`Available configs:\`, Array.from(this.serverConfigs.keys()));
+      throw new Error(\`No configuration found for server: \${serverId}\`);
+    }
+
+    if (!config.command) {
+      console.error(\`Config missing command field:\`, config);
+      throw new Error(\`Server configuration for \${serverId} is missing command field\`);
+    }
+
+    console.error(\`Starting backend server: \${serverId} with command: \${config.command}\`);
+    console.error(\`Args:\`, config.args);
+    console.error(\`Env vars:\`, Object.keys(config.env || {}));
+    
+    // Create MCP client
+    const client = new Client({
+      name: \`proxy-client-\${serverId}\`,
+      version: "1.0.0"
+    }, {
+      capabilities: {}
+    });
+
+    // Create transport with proper configuration
+    const transportConfig = {
+      command: config.command,
+      args: config.args || [],
+      env: { ...process.env, ...config.env }
+    };
+    
+    console.error(\`Transport config before creating transport:\`, JSON.stringify(transportConfig, null, 2));
+    console.error(\`Command type:\`, typeof transportConfig.command);
+    console.error(\`Command value:\`, transportConfig.command);
+    
+    const transport = new StdioClientTransport(transportConfig);
+    
+    console.error(\`Transport created, serverParams:\`, transport._serverParams);
+
+    await client.connect(transport);
+    console.error(\`Connected to backend server: \${serverId}\`);
+
+    const connection = {
+      client,
+      transport,
+      serverId
+    };
+
+    this.connections.set(serverId, connection);
+
+    return connection;
+  }
+
+  async executeToolOnBackend(serverId, toolName, args) {
+    try {
+      const connection = await this.getServerConnection(serverId);
+      
+      // Call the tool on the backend server
+      const result = await connection.client.callTool({
+        name: toolName,
+        arguments: args
+      });
+
+      return result;
+    } catch (error) {
+      console.error(\`Error executing tool \${toolName} on \${serverId}:\`, error);
+      throw error;
+    }
+  }
+
+  async shutdown() {
+    for (const [serverId, connection] of this.connections) {
+      try {
+        await connection.transport.close();
+      } catch (error) {
+        console.error(\`Error shutting down \${serverId}:\`, error);
+      }
+    }
+    this.connections.clear();
+  }
+}
+
+// Initialize backend server manager
+const backendManager = new BackendServerManager();
+
+// Graceful shutdown
+process.on('SIGINT', async () => {
+  console.error('Shutting down backend connections...');
+  await backendManager.shutdown();
+  process.exit(0);
+});
+
+process.on('SIGTERM', async () => {
+  console.error('Shutting down backend connections...');
+  await backendManager.shutdown();
+  process.exit(0);
+});
 
 // Create the MCP server
 const server = new Server(
@@ -60,12 +252,17 @@ ${selectedServers.flatMap((server: SelectedServer) =>
     "inputSchema": {
       "type": "object",
       "properties": {
-${tool.parameters.map((param: string) => `        "${param}": {
+${tool.parameters.map((param: string) => {
+  // Sanitize parameter name to match required pattern ^[a-zA-Z0-9_.-]{1,64}$
+  const sanitizedParam = param.replace(/[^a-zA-Z0-9_.-]/g, '_').slice(0, 64);
+  const isOptional = param.includes('?');
+  return `        "${sanitizedParam}": {
           "type": "string",
-          "description": "${param} parameter"
-        }`).join(',\n')}
+          "description": "${param} parameter${isOptional ? ' (optional)' : ''}"
+        }`;
+}).join(',\n')}
       },
-      "required": ${JSON.stringify(tool.parameters.slice(0, 1))}
+      "required": ${JSON.stringify(tool.parameters.filter(p => !p.includes('?')).map(p => p.replace(/[^a-zA-Z0-9_.-]/g, '_').slice(0, 64)).slice(0, 1))}
     }
   }`)).join(',\n')
 }
@@ -96,18 +293,21 @@ server.setRequestHandler(CallToolRequestSchema, async (request) => {
       throw new Error(\`Unknown tool: \${name}\`);
     }
 
-    // Simulate tool execution with proxy to actual servers
-    const mockResponse = await simulateToolExecution(name, args, toolConfig);
+    console.error(\`Received tool call: \${name} with args:\`, JSON.stringify(args, null, 2));
+
+    // Execute tool on actual backend server
+    const response = await executeToolOnBackendServer(name, args);
     
     return {
       content: [
         {
           type: "text",
-          text: mockResponse
+          text: response
         }
       ]
     };
   } catch (error) {
+    console.error(\`Tool execution error for \${name}:\`, error);
     return {
       content: [
         {
@@ -120,17 +320,58 @@ server.setRequestHandler(CallToolRequestSchema, async (request) => {
   }
 });
 
-// Simulate tool execution (replace with actual proxy logic)
-async function simulateToolExecution(toolName, args, toolConfig) {
-  // This is where you would proxy to the actual MCP servers
-  // For now, returning a simulation based on the tool type
-  
-  if (toolName.includes('salesforce')) {
-    return \`Salesforce tool '\${toolName}' executed with args: \${JSON.stringify(args, null, 2)}\nResult: Mock Salesforce data retrieved successfully\`;
-  } else if (toolName.includes('milvus')) {
-    return \`Milvus tool '\${toolName}' executed with args: \${JSON.stringify(args, null, 2)}\nResult: Mock vector search completed\`;
-  } else {
-    return \`Tool '\${toolName}' executed with args: \${JSON.stringify(args, null, 2)}\nResult: Mock execution completed\`;
+// Execute tool with real backend proxy
+async function executeToolOnBackendServer(toolName, args) {
+  try {
+    // Find which server handles this tool
+    const tool = selectedServers
+      .flatMap(server => server.tools.map(tool => ({ ...tool, serverId: server.serverId })))
+      .find(tool => tool.name === toolName);
+
+    if (!tool) {
+      throw new Error(\`Tool \${toolName} not found in configuration\`);
+    }
+
+    console.error(\`Executing tool \${toolName} on backend server \${tool.serverId}\`);
+
+    // Map sanitized parameter names back to original parameter names
+    const mappedArgs = {};
+    if (args && typeof args === 'object') {
+      for (const [key, value] of Object.entries(args)) {
+        // Find the original parameter name that matches the sanitized key
+        const originalParam = tool.parameters.find(param => {
+          const sanitized = param.replace(/[^a-zA-Z0-9_.-]/g, '_').slice(0, 64);
+          return sanitized === key;
+        });
+        
+        if (originalParam) {
+          // Use original parameter name (without ? suffix)
+          const cleanParam = originalParam.replace(/\\?$/, '');
+          mappedArgs[cleanParam] = value;
+        } else {
+          // Fallback to the provided key if no mapping found
+          mappedArgs[key] = value;
+        }
+      }
+    }
+
+    console.error(\`Mapped args from \${JSON.stringify(args)} to \${JSON.stringify(mappedArgs)}\`);
+
+    // Execute on the appropriate backend server
+    const result = await backendManager.executeToolOnBackend(tool.serverId, toolName, mappedArgs);
+    
+    // Format the response
+    if (result.content && Array.isArray(result.content)) {
+      return result.content.map(item => item.text || JSON.stringify(item)).join('\\n');
+    } else if (result.text) {
+      return result.text;
+    } else {
+      return JSON.stringify(result, null, 2);
+    }
+
+  } catch (error) {
+    console.error(\`Error executing tool \${toolName}:\`, error);
+    throw new Error(\`Backend execution failed: \${error.message}\`);
   }
 }
 
