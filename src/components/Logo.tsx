@@ -13,9 +13,6 @@ export function Logo({
   animated = true,
   className = "",
 }: LogoProps) {
-  // Generate unique IDs to avoid conflicts
-  const uniqueId = Math.random().toString(36).substr(2, 9);
-
   const sizeClasses = {
     sm: "w-8 h-8",
     md: "w-12 h-12",
@@ -80,34 +77,16 @@ export function Logo({
     >
       {/* Background circle with gradient */}
       <defs>
-        <linearGradient
-          id={`bgGradient-${uniqueId}`}
-          x1="0%"
-          y1="0%"
-          x2="100%"
-          y2="100%"
-        >
+        <linearGradient id="bgGradient" x1="0%" y1="0%" x2="100%" y2="100%">
           <stop offset="0%" stopColor="#3B82F6" />
           <stop offset="50%" stopColor="#8B5CF6" />
           <stop offset="100%" stopColor="#EC4899" />
         </linearGradient>
-        <linearGradient
-          id={`nodeGradient-${uniqueId}`}
-          x1="0%"
-          y1="0%"
-          x2="100%"
-          y2="100%"
-        >
+        <linearGradient id="nodeGradient" x1="0%" y1="0%" x2="100%" y2="100%">
           <stop offset="0%" stopColor="#60A5FA" />
           <stop offset="100%" stopColor="#A78BFA" />
         </linearGradient>
-        <linearGradient
-          id={`centerGradient-${uniqueId}`}
-          x1="0%"
-          y1="0%"
-          x2="100%"
-          y2="100%"
-        >
+        <linearGradient id="centerGradient" x1="0%" y1="0%" x2="100%" y2="100%">
           <stop offset="0%" stopColor="#F59E0B" />
           <stop offset="100%" stopColor="#EF4444" />
         </linearGradient>
@@ -118,7 +97,7 @@ export function Logo({
         cx="50"
         cy="50"
         r="48"
-        fill={`url(#bgGradient-${uniqueId})`}
+        fill="url(#bgGradient)"
         className="drop-shadow-lg"
         {...(animated
           ? {
@@ -231,7 +210,7 @@ export function Logo({
         cx="25"
         cy="25"
         r="6"
-        fill={`url(#nodeGradient-${uniqueId})`}
+        fill="url(#nodeGradient)"
         className="drop-shadow-md"
         {...(animated
           ? {
@@ -245,7 +224,7 @@ export function Logo({
         cx="75"
         cy="25"
         r="6"
-        fill={`url(#nodeGradient-${uniqueId})`}
+        fill="url(#nodeGradient)"
         className="drop-shadow-md"
         {...(animated
           ? {
@@ -259,7 +238,7 @@ export function Logo({
         cx="25"
         cy="75"
         r="6"
-        fill={`url(#nodeGradient-${uniqueId})`}
+        fill="url(#nodeGradient)"
         className="drop-shadow-md"
         {...(animated
           ? {
@@ -273,7 +252,7 @@ export function Logo({
         cx="75"
         cy="75"
         r="6"
-        fill={`url(#nodeGradient-${uniqueId})`}
+        fill="url(#nodeGradient)"
         className="drop-shadow-md"
         {...(animated
           ? {
@@ -289,7 +268,7 @@ export function Logo({
         cx="50"
         cy="50"
         r="12"
-        fill={`url(#centerGradient-${uniqueId})`}
+        fill="url(#centerGradient)"
         className="drop-shadow-lg"
         {...(animated
           ? {

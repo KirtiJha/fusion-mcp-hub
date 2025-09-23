@@ -9,7 +9,12 @@ export async function GET(request: NextRequest) {
     const skip = parseInt(searchParams.get("skip") || "0");
 
     const result = await serverService.getAllSubmissions({
-      status: status as any,
+      status: status as
+        | "pending"
+        | "approved"
+        | "rejected"
+        | "needs_changes"
+        | undefined,
       limit,
       skip,
     });

@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useEffect } from "react";
+import { Suspense, useState, useEffect } from "react";
 import { useSearchParams } from "next/navigation";
 import { Badge } from "@/components/ui/badge";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -68,7 +68,15 @@ interface DeploymentResult {
   error?: string;
 }
 
-export default function CustomServerPage() {
+export default function CustomServerPageWrapper() {
+  return (
+    <Suspense fallback={<div>Loading...</div>}>
+      <CustomServerPage />
+    </Suspense>
+  );
+}
+
+function CustomServerPage() {
   const searchParams = useSearchParams();
   const {
     servers: mongoServers,

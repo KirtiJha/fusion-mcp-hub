@@ -3,10 +3,17 @@
   "version": "0.1.0",
   "private": true,
   "scripts": {
+    "compile": "tsc",
     "dev": "next dev --turbopack",
-    "build": "next build --turbopack",
-    "start": "next start",
-    "lint": "eslint",
+    "build": "next build",
+    "start": "npm run build && next start",
+    "lint": "next lint",
+    "lint:fix": "next lint --fix",
+    "prettier:verify": "prettier --no-error-on-unmatched-pattern --list-different \"**/*.{css,js,jsx,ts,tsx,xml,html,yml,yaml,mjs}\"",
+    "prettier:write": "prettier --write --no-error-on-unmatched-pattern --list-different \"**/*.{css,js,jsx,ts,tsx,xml,html,yml,yaml,mjs}\"",
+    "unit-test": "echo 'todo unit test'",
+    "e2e": "echo 'todo e2e test'",
+    "prepare": "husky",
     "seed": "npx tsx scripts/seed-database.ts"
   },
   "dependencies": {
