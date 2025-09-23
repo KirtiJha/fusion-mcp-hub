@@ -18,6 +18,9 @@
   },
   "dependencies": {
     "@hookform/resolvers": "^5.2.2",
+    "@ibm-cloud/watsonx-ai": "^1.6.13",
+    "@langchain/community": "^0.3.56",
+    "@langchain/core": "^0.3.77",
     "@modelcontextprotocol/sdk": "^1.18.1",
     "@radix-ui/react-accordion": "^1.2.12",
     "@radix-ui/react-alert-dialog": "^1.1.15",
@@ -39,6 +42,7 @@
     "clsx": "^2.1.1",
     "dotenv": "^17.2.2",
     "framer-motion": "^12.23.14",
+    "ibm-cloud-sdk-core": "^5.4.3",
     "jszip": "^3.10.1",
     "lucide-react": "^0.544.0",
     "mongodb": "^6.20.0",

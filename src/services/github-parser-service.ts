@@ -1,4 +1,5 @@
 import { MCPServer, Tool, SetupStep } from "@/data/mcpServers";
+import { LLMToolExtractionService } from "./llm-tool-extraction-service";
 
 export interface GitHubRepoInfo {
   owner: string;
@@ -123,13 +124,40 @@ export class GitHubParserService {
   }
 
   /**
+   * Get headers for GitHub API requests (with optional authentication)
+   */
+  private static getGitHubHeaders(): Record<string, string> {
+    const headers: Record<string, string> = {
+      Accept: "application/vnd.github.v3+json",
+      "User-Agent": "fusion-mcp-hub",
+    };
+
+    // Add GitHub token if available (helps avoid rate limits)
+    const githubToken =
+      process.env.GITHUB_TOKEN || process.env.GITHUB_PERSONAL_ACCESS_TOKEN;
+    if (githubToken && githubToken !== "your_github_token_here") {
+      headers["Authorization"] = `token ${githubToken}`;
+    }
+
+    return headers;
+  }
+
+  /**
    * Fetch repository data from GitHub API
    */
   private static async fetchRepositoryData(
     repoInfo: GitHubRepoInfo
   ): Promise<GitHubRepository | null> {
-    const response = await fetch(repoInfo.apiUrl);
+    const response = await fetch(repoInfo.apiUrl, {
+      headers: this.getGitHubHeaders(),
+    });
+
     if (!response.ok) {
+      if (response.status === 403) {
+        throw new Error(
+          `GitHub API rate limit exceeded. Consider adding a GITHUB_TOKEN to your .env.local file. Status: ${response.status}`
+        );
+      }
       throw new Error(`Failed to fetch repository data: ${response.status}`);
     }
     return await response.json();
@@ -228,19 +256,44 @@ export class GitHubParserService {
     const packageJson = await this.getPackageJson(repoInfo);
     const readme = await this.getReadme(repoInfo);
 
+    // Use enhanced LLM tool extraction if README is available
+    let extractionResult = null;
+    if (readme) {
+      try {
+        extractionResult = await LLMToolExtractionService.extractToolsEnhanced(
+          readme,
+          repoInfo.repo,
+          repoData.html_url
+        );
+      } catch (error) {
+        console.warn(
+          "LLM extraction failed, falling back to basic extraction:",
+          error
+        );
+      }
+    }
+
     const serverData: Partial<MCPServer> = {
       id: this.generateServerId(repoInfo.repo),
-      name: this.extractName(repoData, packageJson),
-      description: this.extractDescription(repoData, packageJson, readme),
-      version: this.extractVersion(packageJson),
+      name:
+        extractionResult?.overview?.name ||
+        this.extractName(repoData, packageJson),
+      description:
+        extractionResult?.overview?.description ||
+        this.extractDescription(repoData, packageJson, readme),
+      version:
+        extractionResult?.overview?.version || this.extractVersion(packageJson),
       language: this.detectLanguage(repoData, packageJson),
-      category: this.inferCategory(repoData, packageJson, readme),
-      features: this.extractFeatures(readme),
-      tools: await this.extractTools(repoInfo, readme),
-      setupInstructions: await this.generateSetupInstructions(
-        repoInfo,
-        packageJson
-      ),
+      category:
+        extractionResult?.overview?.category ||
+        this.inferCategory(repoData, packageJson, readme),
+      features:
+        extractionResult?.overview?.features || this.extractFeatures(readme),
+      tools:
+        extractionResult?.tools || (await this.extractTools(repoInfo, readme)),
+      setupInstructions: extractionResult?.installation
+        ? this.convertInstallationToSetup(extractionResult.installation)
+        : await this.generateSetupInstructions(repoInfo, packageJson),
       useCases: this.extractUseCases(readme),
       githubUrl: repoData.html_url,
       icon: this.generateIcon(repoInfo.repo),
@@ -255,6 +308,25 @@ export class GitHubParserService {
   }
 
   /**
+   * Convert LLM installation steps to SetupStep format
+   */
+  private static convertInstallationToSetup(
+    installation: Array<{
+      step: number;
+      title: string;
+      description: string;
+      code?: string;
+    }>
+  ): SetupStep[] {
+    return installation.map((step) => ({
+      step: step.step,
+      title: step.title,
+      description: step.description,
+      code: step.code,
+    }));
+  }
+
+  /**
    * Fetch file content from repository
    */
   private static async fetchFileContent(
@@ -262,7 +334,9 @@ export class GitHubParserService {
     path: string
   ): Promise<string | null> {
     try {
-      const response = await fetch(`${repoInfo.apiUrl}/contents/${path}`);
+      const response = await fetch(`${repoInfo.apiUrl}/contents/${path}`, {
+        headers: this.getGitHubHeaders(),
+      });
       if (!response.ok) return null;
 
       const data = await response.json();

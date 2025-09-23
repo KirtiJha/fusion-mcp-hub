@@ -1,7 +1,7 @@
 "use client";
 
 import { motion } from "framer-motion";
-import { Code, Database, Settings, Zap } from "lucide-react";
+import { Zap } from "lucide-react";
 import type { MCPServer } from "@/data/mcpServers";
 
 interface ServerOverviewProps {
@@ -9,31 +9,11 @@ interface ServerOverviewProps {
 }
 
 export default function ServerOverview({ server }: ServerOverviewProps) {
-  const features = [
-    {
-      icon: Code,
-      title: "AI-Powered Development",
-      description:
-        "Leverage intelligent code assistance and automated workflows",
-    },
-    {
-      icon: Database,
-      title: "Data Management",
-      description: "Comprehensive data operations and query capabilities",
-    },
-    {
-      icon: Settings,
-      title: "Easy Integration",
-      description:
-        "Seamless integration with your existing development environment",
-    },
-    {
-      icon: Zap,
-      title: "High Performance",
-      description:
-        "Optimized for speed and reliability in production environments",
-    },
-  ];
+  const features = server.features.map((feature) => ({
+    icon: Zap, // Default icon for all features; can be customized if needed
+    title: feature,
+    description: "", // Description can be added dynamically if available in the server object
+  }));
 
   const stats = [
     { label: "Total Tools", value: server.tools.length },
@@ -60,11 +40,11 @@ export default function ServerOverview({ server }: ServerOverviewProps) {
               <p className="text-white/70 leading-relaxed">
                 {server.description}
               </p>
-              <p className="text-white/70 leading-relaxed mt-4">
+              {/* <p className="text-white/70 leading-relaxed mt-4">
                 This MCP server provides comprehensive integration capabilities
                 for Salesforce development workflows, offering a wide range of
                 tools and utilities to streamline your development process.
-              </p>
+              </p> */}
             </div>
           </div>
 
