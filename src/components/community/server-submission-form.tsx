@@ -1003,7 +1003,7 @@ Configure settings in config.json..."
                         Submitting...
                       </>
                     ) : (
-                      "Submit Server"
+                      ""
                     )}
                   </Button>
                 )}

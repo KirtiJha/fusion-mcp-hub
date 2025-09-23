@@ -42,7 +42,7 @@ export default function Home() {
       <Navigation />
 
       {/* Hero Section */}
-      <Hero />
+      <Hero servers={servers} isLoading={isLoading} />
 
       {/* MCP Servers Section */}
       <section className="pb-32 pt-16 relative">
@@ -65,14 +65,6 @@ export default function Home() {
               {/* Action Buttons */}
               <div className="flex items-center gap-3">
                 <AddServerFromGitHubModal />
-                <Button
-                  className="flex items-center gap-2"
-                  onClick={() => router.push("/?tab=submit")}
-                  variant="outline"
-                >
-                  <Plus className="h-4 w-4" />
-                  Submit Server
-                </Button>
               </div>
             </div>
             <p className="text-slate-400 text-lg">

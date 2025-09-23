@@ -12,9 +12,24 @@ import {
   ChevronUp,
 } from "lucide-react";
 import { Logo } from "@/components/Logo";
+import type { MCPServer } from "@/data/mcpServers";
 
-export function Hero() {
+interface HeroProps {
+  servers?: MCPServer[];
+  isLoading?: boolean;
+}
+
+export function Hero({ servers = [], isLoading = false }: HeroProps) {
   const [isQuickStartExpanded, setIsQuickStartExpanded] = useState(false);
+
+  // Calculate stats from server data
+  const serverCount = servers.length;
+  const totalTools = servers.reduce(
+    (total, server) => total + server.tools.length,
+    0
+  );
+  const categories = [...new Set(servers.map((server) => server.category))];
+  const categoryCount = categories.length;
 
   return (
     <section className="relative overflow-hidden">
@@ -151,12 +166,18 @@ export function Hero() {
             <div className="bg-gradient-to-br from-slate-800/40 to-slate-900/40 backdrop-blur-xl shadow-2xl rounded-xl p-6">
               <div className="grid grid-cols-3 gap-6 text-center">
                 <div>
-                  <div className="text-2xl font-bold text-blue-400 mb-1">7</div>
+                  <div className="text-2xl font-bold text-blue-400 mb-1">
+                    {isLoading ? "..." : serverCount}
+                  </div>
                   <div className="text-gray-400 text-xs">MCP Servers</div>
                 </div>
                 <div>
                   <div className="text-2xl font-bold text-purple-400 mb-1">
-                    150+
+                    {isLoading
+                      ? "..."
+                      : totalTools > 0
+                      ? `${totalTools}+`
+                      : "0"}
                   </div>
                   <div className="text-gray-400 text-xs">Specialized Tools</div>
                 </div>
