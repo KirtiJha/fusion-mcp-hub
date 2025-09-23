@@ -46,7 +46,7 @@ Create your own MCP server in minutes:
 
 ```bash
 # 1. Start Fusion MCP Hub
-git clone https://github.ibm.com/kirtijha/fusion-mcp-hub.git
+git clone https://github.ibm.com/BPManagementTools/fusion-mcp-hub.git
 cd fusion-mcp-hub
 npm install
 npm run dev
@@ -349,7 +349,7 @@ npm run lint
 **Ready to transform your development workflow?** Start with the Custom Server Builder and create your first MCP server in minutes!
 
 ```bash
-git clone https://github.ibm.com/kirtijha/fusion-mcp-hub.git
+git clone https://github.ibm.com/BPManagementTools/fusion-mcp-hub.git
 cd fusion-mcp-hub
 npm install && npm run dev
 open http://localhost:3000/custom-servers
