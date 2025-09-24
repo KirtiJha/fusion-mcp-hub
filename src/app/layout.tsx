@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { Inter } from "next/font/google";
 import "./globals.css";
 import { MCPProvider } from "@/contexts/MCPContext";
+import { Toaster } from "sonner";
 
 const inter = Inter({
   subsets: ["latin"],
@@ -61,6 +62,7 @@ export default function RootLayout({
         <div className="relative z-10 min-h-screen">
           <MCPProvider>{children}</MCPProvider>
         </div>
+        <Toaster />
       </body>
     </html>
   );

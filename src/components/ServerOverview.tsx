@@ -16,6 +16,7 @@ export default function ServerOverview({ server }: ServerOverviewProps) {
   }));
 
   const stats = [
+    { label: "Server ID", value: server.id },
     { label: "Total Tools", value: server.tools.length },
     { label: "Language", value: server.language },
     { label: "Category", value: server.category },

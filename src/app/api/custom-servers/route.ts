@@ -237,32 +237,29 @@ class BackendServerManager {
     try {
       const mcpConfig = JSON.parse(fs.readFileSync(this.mcpConfigPath, 'utf8'));
       
-      // Map the server IDs to their mcp.json configurations
-      const serverMapping = {
-        "salesforce-mcp-server": "salesforce", // Maps to "salesforce" in mcp.json
-        "milvus-mcp-server": "milvus"          // Maps to "milvus" in mcp.json
-      };
-
       console.error(\`Loading server configs from \${this.mcpConfigPath}\`);
       console.error(\`Available servers in mcp.json:\`, Object.keys(mcpConfig.servers || {}));
 
-      for (const [customServerId, mcpServerId] of Object.entries(serverMapping)) {
-        const serverConfig = mcpConfig.servers[mcpServerId];
-        console.error(\`Looking for server '\${mcpServerId}' for custom server '\${customServerId}'\`);
+      // Load all available server configurations from mcp.json
+      // Server IDs should match the keys in mcp.json
+      const servers = mcpConfig.clients?.claude?.mcpServers || mcpConfig.servers || {};
+      
+      for (const [serverId, serverConfig] of Object.entries(servers)) {
+        console.error(\`Loading server '\${serverId}'\`);
         console.error(\`Found config:\`, serverConfig);
         
-        if (serverConfig && serverConfig.type === 'stdio') {
+        if (serverConfig && (serverConfig.type === 'stdio' || serverConfig.command)) {
           const config = {
             command: serverConfig.command === 'node' ? '/usr/local/bin/node' : serverConfig.command,
             args: serverConfig.args || [],
             env: serverConfig.env || {}
           };
           
-          console.error(\`Setting config for \${customServerId}:\`, config);
-          this.serverConfigs.set(customServerId, config);
-          console.error(\`Loaded config for \${customServerId} from mcp.json:\${mcpServerId}\`);
+          console.error(\`Setting config for \${serverId}:\`, config);
+          this.serverConfigs.set(serverId, config);
+          console.error(\`Loaded config for \${serverId}\`);
         } else {
-          console.error(\`Warning: Could not find stdio server config for \${mcpServerId} in mcp.json\`);
+          console.error(\`Warning: Could not find valid server config for \${serverId} in mcp.json\`);
           console.error(\`Available config:\`, serverConfig);
         }
       }

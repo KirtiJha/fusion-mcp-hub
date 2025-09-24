@@ -238,6 +238,28 @@ export default function ServerDetailModal({
                     </p>
                   </div>
 
+                  {/* Server Information */}
+                  <div className="p-6 bg-slate-800/30 rounded-2xl border border-slate-700/50">
+                    <h3 className="font-semibold text-white mb-3 flex items-center gap-2">
+                      <Settings className="w-5 h-5 text-blue-400" />
+                      Server Information
+                    </h3>
+                    <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                      <div>
+                        <p className="text-slate-400 text-sm">Server ID</p>
+                        <code className="text-cyan-400 font-mono text-sm bg-slate-700/50 px-2 py-1 rounded">
+                          {server.id}
+                        </code>
+                      </div>
+                      <div>
+                        <p className="text-slate-400 text-sm">Language</p>
+                        <p className="text-white font-medium">
+                          {server.language}
+                        </p>
+                      </div>
+                    </div>
+                  </div>
+
                   {/* Stats */}
                   <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
                     <div className="p-6 bg-slate-800/50 rounded-2xl border border-slate-700/50">

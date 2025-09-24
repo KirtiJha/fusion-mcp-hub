@@ -116,7 +116,7 @@ function CustomServerPage() {
 
   // Convert MongoDB servers to MCPServer format for compatibility
   const servers: MCPServer[] = mongoServers.map((server) => ({
-    id: server._id?.toString() || server.id,
+    id: server.id || server._id?.toString(),
     name: server.name,
     description: server.description,
     version: server.version,
