@@ -10,7 +10,7 @@ Transform your development workflow with a comprehensive MCP hub that unifies AI
 
 ### � **Universal MCP Platform**
 
-- **Custom Server Builder**: Create personalized MCP servers in minutes
+- **Custom Server Builder**: Create personalized MCP servers in minutes for your workflows
 - **Dual Protocol Support**: Both HTTP and WebSocket/STDIO connections
 - **Enterprise Ready**: Production-grade deployment and scaling
 - **Plugin Architecture**: Extensible with community and custom servers
