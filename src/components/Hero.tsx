@@ -28,8 +28,6 @@ export function Hero({ servers = [], isLoading = false }: HeroProps) {
     (total, server) => total + server.tools.length,
     0
   );
-  const categories = [...new Set(servers.map((server) => server.category))];
-  const categoryCount = categories.length;
 
   return (
     <section className="relative overflow-hidden">
@@ -125,36 +123,41 @@ export function Hero({ servers = [], isLoading = false }: HeroProps) {
           </motion.div>
 
           {/* CTA Buttons */}
-          {/* <motion.div
+          <motion.div
             initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.8, delay: 1 }}
             className="flex flex-col sm:flex-row gap-3 justify-center items-center mb-12"
           >
-            <motion.button
+            <motion.a
+              href="/composition"
               whileHover={{ scale: 1.05 }}
               whileTap={{ scale: 0.95 }}
-              className="group relative px-6 py-3 bg-gradient-to-r from-blue-500 via-purple-500 to-pink-500 rounded-xl font-semibold text-white shadow-xl hover:shadow-purple-500/25 transition-all duration-300 overflow-hidden"
+              className="group relative px-8 py-4 bg-gradient-to-r from-blue-500 via-purple-500 to-pink-500 rounded-xl font-semibold text-white shadow-xl hover:shadow-purple-500/25 transition-all duration-300 overflow-hidden"
             >
               <div className="absolute inset-0 bg-gradient-to-r from-blue-600 via-purple-600 to-pink-600 opacity-0 group-hover:opacity-100 transition-opacity duration-300"></div>
               <div className="relative flex items-center">
-                <Sparkles className="w-4 h-4 mr-2 group-hover:animate-spin" />
-                Explore MCP Servers
-                <ArrowRight className="ml-2 w-4 h-4 group-hover:translate-x-1 transition-transform" />
+                <Sparkles className="w-5 h-5 mr-3 group-hover:animate-spin" />
+                Smart Composition Engine
+                <Zap className="ml-3 w-5 h-5 group-hover:scale-110 transition-transform" />
               </div>
-            </motion.button>
+              <div className="relative text-xs text-blue-100 mt-1 text-center">
+                AI-Powered Workflow Builder
+              </div>
+            </motion.a>
 
-            <motion.button
+            <motion.a
+              href="/servers"
               whileHover={{ scale: 1.05 }}
               whileTap={{ scale: 0.95 }}
               className="group bg-gradient-to-r from-slate-800/60 to-slate-700/60 hover:from-slate-700/80 hover:to-slate-600/80 backdrop-blur-sm shadow-lg px-6 py-3 rounded-xl font-semibold text-gray-200 transition-all duration-300"
             >
               <div className="flex items-center">
-                <Star className="w-4 h-4 mr-2 text-yellow-400" />
-                View Documentation
+                <Code className="w-4 h-4 mr-2 text-green-400" />
+                Browse Servers
               </div>
-            </motion.button>
-          </motion.div> */}
+            </motion.a>
+          </motion.div>
 
           {/* Stats */}
           <motion.div
