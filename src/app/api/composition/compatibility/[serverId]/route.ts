@@ -4,11 +4,12 @@ import { mcpServers } from "@/data/mcpServers";
 
 export async function GET(
   request: NextRequest,
-  { params }: { params: { serverId: string } }
+  { params }: { params: Promise<{ serverId: string }> }
 ) {
   try {
+    const { serverId } = await params;
     const compatibility = await compositionService.getServerCompatibility(
-      params.serverId,
+      serverId,
       mcpServers
     );
 

@@ -3,10 +3,11 @@ import { compositionService } from "@/services/compositionService";
 
 export async function GET(
   request: NextRequest,
-  { params }: { params: { id: string } }
+  { params }: { params: Promise<{ id: string }> }
 ) {
   try {
-    const template = compositionService.getTemplate(params.id);
+    const { id } = await params;
+    const template = compositionService.getTemplate(id);
 
     if (!template) {
       return NextResponse.json(
