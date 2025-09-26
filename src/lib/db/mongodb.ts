@@ -1,52 +1,41 @@
 import { MongoClient, Db } from "mongodb";
 
-// Declare the global type at the top level
-declare global {
-  var _mongoClientPromise: Promise<MongoClient> | undefined;
-}
-
+const uri: string | undefined = process.env.MONGODB_URI;
 const dbName = process.env.MONGODB_DB || "mcp_hub";
 
-// This ensures this code only runs on the server side
 let client: MongoClient;
 let clientPromise: Promise<MongoClient>;
 
-if (typeof window === "undefined") {
-  const uri = process.env.MONGODB_URI;
-
-  if (!uri) {
-    throw new Error("Please define the MONGODB_URI environment variable");
-  }
-
-  if (process.env.NODE_ENV === "development") {
-    // In development mode we use a global variable so that the value
-    // is preserved across module reloads caused by HMR (Hot Module Replacement).
-    if (!global._mongoClientPromise) {
-      client = new MongoClient(uri);
-      global._mongoClientPromise = client.connect();
-    }
-    clientPromise = global._mongoClientPromise;
-  } else {
-    // In production mode, it's best to not use a global variable.
-    client = new MongoClient(uri);
-    clientPromise = client.connect();
+declare global {
+  interface Global {
+    _mongoClientPromise?: Promise<MongoClient>;
   }
 }
 
-export async function getDatabase(): Promise<Db> {
-  if (typeof window !== "undefined") {
-    throw new Error(
-      "MongoDB connection should not be called on the client side"
-    );
-  }
+const globalWithMongo = global as unknown as Global;
 
-  try {
-    const client = await clientPromise;
-    return client.db(dbName);
-  } catch (error) {
-    console.error("Failed to connect to MongoDB:", error);
-    throw error;
+if (!uri) {
+  throw new Error("Please define the MONGODB_URI environment variable");
+}
+
+if (process.env.NODE_ENV === "development") {
+  if (!globalWithMongo._mongoClientPromise) {
+    client = new MongoClient(uri);
+    globalWithMongo._mongoClientPromise = client.connect();
   }
+  clientPromise = globalWithMongo._mongoClientPromise;
+} else {
+  client = new MongoClient(uri);
+  clientPromise = client.connect();
+}
+
+export default async function connectDB(): Promise<Db> {
+  const client = await clientPromise;
+  return client.db(dbName);
+}
+
+export async function getDatabase(): Promise<Db> {
+  return connectDB();
 }
 
 export async function getServersCollection() {
