@@ -1,37 +1,52 @@
 import { MongoClient, Db } from "mongodb";
-import { config } from "dotenv";
 
-// Load environment variables
-config();
+// Declare the global type at the top level
+declare global {
+  var _mongoClientPromise: Promise<MongoClient> | undefined;
+}
 
-const uri = process.env.MONGODB_URI;
 const dbName = process.env.MONGODB_DB || "mcp_hub";
 
+// This ensures this code only runs on the server side
 let client: MongoClient;
 let clientPromise: Promise<MongoClient>;
 
-if (!uri) {
-  throw new Error("Please define the MONGODB_URI environment variable");
-}
+if (typeof window === "undefined") {
+  const uri = process.env.MONGODB_URI;
 
-if (process.env.NODE_ENV === "development") {
-  const globalWithMongo = global as typeof globalThis & {
-    _mongoClientPromise?: Promise<MongoClient>;
-  };
-
-  if (!globalWithMongo._mongoClientPromise) {
-    client = new MongoClient(uri);
-    globalWithMongo._mongoClientPromise = client.connect();
+  if (!uri) {
+    throw new Error("Please define the MONGODB_URI environment variable");
   }
-  clientPromise = globalWithMongo._mongoClientPromise;
-} else {
-  client = new MongoClient(uri);
-  clientPromise = client.connect();
+
+  if (process.env.NODE_ENV === "development") {
+    // In development mode we use a global variable so that the value
+    // is preserved across module reloads caused by HMR (Hot Module Replacement).
+    if (!global._mongoClientPromise) {
+      client = new MongoClient(uri);
+      global._mongoClientPromise = client.connect();
+    }
+    clientPromise = global._mongoClientPromise;
+  } else {
+    // In production mode, it's best to not use a global variable.
+    client = new MongoClient(uri);
+    clientPromise = client.connect();
+  }
 }
 
 export async function getDatabase(): Promise<Db> {
-  const client = await clientPromise;
-  return client.db(dbName);
+  if (typeof window !== "undefined") {
+    throw new Error(
+      "MongoDB connection should not be called on the client side"
+    );
+  }
+
+  try {
+    const client = await clientPromise;
+    return client.db(dbName);
+  } catch (error) {
+    console.error("Failed to connect to MongoDB:", error);
+    throw error;
+  }
 }
 
 export async function getServersCollection() {
@@ -64,4 +79,5 @@ export async function getCategoriesCollection() {
   return db.collection("server_categories");
 }
 
-export { clientPromise };
+// Only export client in server-side context
+export { client, clientPromise };
