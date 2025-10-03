@@ -1,20 +1,23 @@
 "use client";
 
 import { Suspense } from "react";
+import { useSession } from "next-auth/react";
+import { useRouter } from "next/navigation";
 import MCPServerCard from "../components/MCPServerCard";
 import { CustomServerCard } from "../components/CustomServerCard";
 import { Hero } from "@/components/Hero";
 import { Footer } from "@/components/Footer";
 import { Navigation } from "@/components/navigation";
-import { useRouter } from "next/navigation";
 import { Button } from "@/components/ui/button";
-import { Plus, Loader2, AlertCircle, Wrench } from "lucide-react";
+import { Plus, Loader2, AlertCircle, Wrench, LogIn } from "lucide-react";
 import { SubmitModalHandler } from "@/components/submit-modal-handler";
 import { AddServerFromGitHubModal } from "@/components/AddServerFromGitHubModal";
 import { useServers } from "@/hooks/useServers";
 import { useCustomServers } from "@/hooks/useCustomServers";
+import Link from "next/link";
 
 export default function Home() {
+  const { data: session, status } = useSession();
   const router = useRouter();
   const { servers, isLoading, error } = useServers();
   const {
@@ -35,6 +38,80 @@ export default function Home() {
   const handleCustomServerClick = (serverId: string) => {
     router.push(`/custom-server?tab=manage&serverId=${serverId}`);
   };
+
+  // Show loading state while checking authentication
+  if (status === "loading") {
+    return (
+      <div className="min-h-screen bg-gray-950 flex items-center justify-center">
+        <div className="text-center">
+          <Loader2 className="w-8 h-8 animate-spin text-blue-400 mx-auto mb-4" />
+          <p className="text-gray-400">Loading...</p>
+        </div>
+      </div>
+    );
+  }
+
+  // Show welcome message for unauthenticated users
+  if (!session) {
+    return (
+      <div>
+        {/* Navigation */}
+        <Navigation />
+
+        {/* Public Hero Section */}
+        <Hero servers={servers} isLoading={isLoading} />
+
+        {/* Public preview of servers - read only */}
+        <section className="pb-32 pt-16 relative">
+          <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div className="text-center mb-12">
+              <h2 className="text-3xl font-bold text-white mb-4">
+                Available MCP Servers
+              </h2>
+              <p className="text-gray-400 max-w-2xl mx-auto mb-8">
+                Sign in to access and manage these powerful MCP servers for your
+                development workflow.
+              </p>
+              <Link
+                href="/login"
+                className="inline-flex items-center space-x-2 bg-gradient-to-r from-blue-600 to-purple-600 text-white px-6 py-3 rounded-lg shadow-lg hover:shadow-blue-500/25 transition-all duration-300"
+              >
+                <LogIn className="w-5 h-5" />
+                <span>Sign In to Access</span>
+              </Link>
+            </div>
+
+            {/* Server preview grid - disabled */}
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 opacity-60 pointer-events-none">
+              {isLoading
+                ? Array.from({ length: 6 }).map((_, i) => (
+                    <div
+                      key={i}
+                      className="bg-slate-800/50 rounded-xl p-6 animate-pulse"
+                    >
+                      <div className="h-6 bg-slate-700 rounded mb-4"></div>
+                      <div className="h-4 bg-slate-700 rounded mb-2"></div>
+                      <div className="h-4 bg-slate-700 rounded w-3/4"></div>
+                    </div>
+                  ))
+                : servers
+                    .slice(0, 6)
+                    .map((server, index) => (
+                      <MCPServerCard
+                        key={server.id}
+                        server={server}
+                        index={index}
+                        onCardClick={() => {}}
+                      />
+                    ))}
+            </div>
+          </div>
+        </section>
+
+        <Footer />
+      </div>
+    );
+  }
 
   return (
     <div>

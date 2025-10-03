@@ -17,15 +17,19 @@ import {
   Info,
   Filter,
   X,
+  Settings,
 } from "lucide-react";
 import { MCPServer } from "@/data/mcpServers";
 import { CompositionServer } from "@/types/composition";
+import { ToolSelector } from "./ToolSelector";
+import { CustomizeServerDialog } from "./CustomizeServerDialog";
 
 interface ServerSelectionProps {
   servers: MCPServer[];
   selectedServers: CompositionServer[];
-  onServerAdd: (server: MCPServer) => void;
+  onServerAdd: (server: MCPServer, selectedTools?: string[]) => void;
   onServerRemove: (serverId: string) => void;
+  onToolsUpdate?: (serverId: string, selectedTools: string[]) => void;
   compatibilityInfo?: {
     score: number;
     issues: Array<{ type: "error" | "warning" | "info"; message: string }>;
@@ -37,11 +41,19 @@ export function ServerSelection({
   selectedServers,
   onServerAdd,
   onServerRemove,
+  onToolsUpdate,
   compatibilityInfo,
 }: ServerSelectionProps) {
   const [searchQuery, setSearchQuery] = useState("");
   const [categoryFilter, setCategoryFilter] = useState<string[]>([]);
   const [showFilters, setShowFilters] = useState(false);
+  const [toolSelectorOpen, setToolSelectorOpen] = useState(false);
+  const [serverToAdd, setServerToAdd] = useState<MCPServer | null>(null);
+  const [customizeDialogOpen, setCustomizeDialogOpen] = useState(false);
+  const [serverToCustomize, setServerToCustomize] = useState<{
+    server: MCPServer;
+    compositionServer: CompositionServer;
+  } | null>(null);
 
   // Get unique categories
   const categories = useMemo(() => {
@@ -75,8 +87,44 @@ export function ServerSelection({
     if (isServerSelected(server.id)) {
       onServerRemove(server.id);
     } else {
-      onServerAdd(server);
+      // Open tool selector dialog
+      setServerToAdd(server);
+      setToolSelectorOpen(true);
     }
+  };
+
+  const handleToolSelectionConfirm = (selectedTools: string[]) => {
+    if (serverToAdd) {
+      onServerAdd(serverToAdd, selectedTools);
+      setServerToAdd(null);
+    }
+  };
+
+  const handleCustomizeServer = (serverId: string) => {
+    const server = servers.find((s) => s.id === serverId);
+    const compositionServer = selectedServers.find(
+      (s) => s.serverId === serverId
+    );
+
+    if (server && compositionServer) {
+      setServerToCustomize({ server, compositionServer });
+      setCustomizeDialogOpen(true);
+    }
+  };
+
+  const handleCustomizeSave = (updates: Partial<CompositionServer>) => {
+    if (serverToCustomize && onToolsUpdate) {
+      // Update the server with new settings
+      if (updates.selectedTools) {
+        onToolsUpdate(
+          serverToCustomize.compositionServer.serverId,
+          updates.selectedTools
+        );
+      }
+      // Note: For alias and required updates, you might need to add those handlers
+      // to the parent component or extend the onToolsUpdate function
+    }
+    setServerToCustomize(null);
   };
 
   const handleCategoryToggle = (category: string) => {
@@ -273,6 +321,17 @@ export function ServerSelection({
                       </div>
                     </div>
                     <div className="flex items-center space-x-2">
+                      <Button
+                        variant="ghost"
+                        size="sm"
+                        onClick={() =>
+                          handleCustomizeServer(selectedServer.serverId)
+                        }
+                        className="text-slate-400 hover:text-blue-400"
+                        title="Customize server"
+                      >
+                        <Settings className="w-4 h-4" />
+                      </Button>
                       <Badge
                         className={`text-xs ${
                           selectedServer.required
@@ -409,6 +468,33 @@ export function ServerSelection({
             Try adjusting your search or filter criteria
           </p>
         </div>
+      )}
+
+      {/* Tool Selector Dialog */}
+      {serverToAdd && (
+        <ToolSelector
+          server={serverToAdd}
+          open={toolSelectorOpen}
+          onOpenChange={(open) => {
+            setToolSelectorOpen(open);
+            if (!open) setServerToAdd(null);
+          }}
+          onConfirm={handleToolSelectionConfirm}
+        />
+      )}
+
+      {/* Customize Server Dialog */}
+      {serverToCustomize && (
+        <CustomizeServerDialog
+          server={serverToCustomize.server}
+          compositionServer={serverToCustomize.compositionServer}
+          open={customizeDialogOpen}
+          onOpenChange={(open) => {
+            setCustomizeDialogOpen(open);
+            if (!open) setServerToCustomize(null);
+          }}
+          onSave={handleCustomizeSave}
+        />
       )}
     </div>
   );

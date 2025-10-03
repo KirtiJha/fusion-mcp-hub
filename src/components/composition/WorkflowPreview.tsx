@@ -7,7 +7,6 @@ import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import {
   ArrowRight,
-  Play,
   Clock,
   CheckCircle,
   AlertTriangle,
@@ -29,8 +28,6 @@ interface WorkflowPreviewProps {
     recommendations: string[];
   };
   onApply?: () => void;
-  onDownloadConfig?: () => void;
-  onCustomize?: () => void;
 }
 
 export function WorkflowPreview({
@@ -38,8 +35,6 @@ export function WorkflowPreview({
   customServers,
   analysisResults,
   onApply,
-  onDownloadConfig,
-  onCustomize,
 }: WorkflowPreviewProps) {
   const [expandedServer, setExpandedServer] = useState<string | null>(null);
   const [showConnections] = useState(true);
@@ -146,17 +141,6 @@ export function WorkflowPreview({
                 <Copy className="w-4 h-4 mr-2" />
                 Copy Config
               </Button>
-              {onDownloadConfig && (
-                <Button
-                  variant="outline"
-                  size="sm"
-                  onClick={onDownloadConfig}
-                  className="text-slate-300 border-slate-600 hover:bg-slate-700"
-                >
-                  <Download className="w-4 h-4 mr-2" />
-                  Download
-                </Button>
-              )}
             </div>
           </div>
         </CardHeader>
@@ -360,17 +344,6 @@ export function WorkflowPreview({
 
       {/* Action buttons */}
       <div className="flex justify-end space-x-3">
-        {onCustomize && (
-          <Button
-            variant="outline"
-            onClick={onCustomize}
-            className="text-slate-300 border-slate-600 hover:bg-slate-700"
-          >
-            <Settings className="w-4 h-4 mr-2" />
-            Customize
-          </Button>
-        )}
-
         {isTemplate && (
           <Button
             variant="outline"
@@ -392,8 +365,8 @@ export function WorkflowPreview({
             onClick={onApply}
             className="bg-gradient-to-r from-blue-600 to-purple-600 hover:from-blue-500 hover:to-purple-500 text-white"
           >
-            <Play className="w-4 h-4 mr-2" />
-            Apply Workflow
+            <Download className="w-4 h-4 mr-2" />
+            Generate Server Package
           </Button>
         )}
       </div>

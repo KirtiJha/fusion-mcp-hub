@@ -4,7 +4,8 @@
   "private": true,
   "scripts": {
     "compile": "tsc",
-    "dev": "next dev --turbopack",
+    "dev": "next dev",
+    "dev:turbo": "next dev --turbopack",
     "build": "next build",
     "start": "npm run build && next start",
     "lint": "next lint",
@@ -14,9 +15,12 @@
     "unit-test": "echo 'todo unit test'",
     "e2e": "echo 'todo e2e test'",
     "prepare": "husky",
-    "seed": "npx tsx scripts/seed-database.ts"
+    "seed": "npx tsx scripts/seed-database.ts",
+    "validate-auth": "node scripts/validate-auth.js"
   },
   "dependencies": {
+    "@auth/core": "^0.40.0",
+    "@auth/mongodb-adapter": "^3.10.0",
     "@hookform/resolvers": "^5.2.2",
     "@ibm-cloud/watsonx-ai": "^1.6.13",
     "@langchain/community": "^0.3.56",
@@ -43,11 +47,12 @@
     "dotenv": "^16.4.5",
     "framer-motion": "^12.23.14",
     "ibm-cloud-sdk-core": "^5.4.3",
+    "jose": "^6.1.0",
     "jszip": "^3.10.1",
     "lucide-react": "^0.544.0",
     "mongodb": "^6.20.0",
     "next": "15.3.2",
-    "next-auth": "^4.24.11",
+    "next-auth": "^5.0.0-beta.25",
     "react": "19.1.0",
     "react-dom": "19.1.0",
     "react-hook-form": "^7.62.0",

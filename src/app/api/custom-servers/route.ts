@@ -56,10 +56,56 @@ export async function POST(request: NextRequest) {
       deploymentConfig,
     } = body;
 
-    // Validate required fields
-    if (!name || !description || !selectedServers || !deploymentConfig) {
+    console.log("Custom server request received:", {
+      name,
+      selectedServersCount: selectedServers?.length,
+      totalTools: selectedServers?.reduce((sum, s) => sum + s.tools.length, 0),
+    });
+
+    // Log first tool structure for debugging
+    if (selectedServers?.[0]?.tools?.[0]) {
+      console.log("First tool structure:", {
+        name: selectedServers[0].tools[0].name,
+        parametersType: typeof selectedServers[0].tools[0].parameters,
+        parametersIsArray: Array.isArray(
+          selectedServers[0].tools[0].parameters
+        ),
+        parametersValue: selectedServers[0].tools[0].parameters,
+      });
+    }
+
+    // Validate required fields (description can be empty string)
+    if (!name || selectedServers === undefined || !deploymentConfig) {
+      console.error("Validation failed:", {
+        hasName: !!name,
+        hasSelectedServers: selectedServers !== undefined,
+        hasDeploymentConfig: !!deploymentConfig,
+      });
       return NextResponse.json(
-        { success: false, error: "Missing required fields" },
+        {
+          success: false,
+          error: "Missing required fields",
+          details: {
+            hasName: !!name,
+            hasSelectedServers: selectedServers !== undefined,
+            hasDeploymentConfig: !!deploymentConfig,
+          },
+        },
+        { status: 400 }
+      );
+    }
+
+    // Validate selectedServers is an array
+    if (!Array.isArray(selectedServers) || selectedServers.length === 0) {
+      console.error("Invalid selectedServers:", {
+        isArray: Array.isArray(selectedServers),
+        length: Array.isArray(selectedServers) ? selectedServers.length : "N/A",
+      });
+      return NextResponse.json(
+        {
+          success: false,
+          error: "selectedServers must be a non-empty array",
+        },
         { status: 400 }
       );
     }
@@ -409,34 +455,48 @@ const selectedServers = ${JSON.stringify(selectedServers, null, 2)};
 const tools = [
 ${selectedServers
   .flatMap((server: SelectedServer) =>
-    server.tools.map(
-      (tool: SelectedTool) => `  {
+    server.tools.map((tool: SelectedTool) => {
+      // Ensure parameters is an array
+      const parameters = Array.isArray(tool.parameters) ? tool.parameters : [];
+
+      return `  {
     "name": "${tool.name}",
     "description": "${tool.description}",
     "inputSchema": {
       "type": "object",
       "properties": {
-${tool.parameters
-  .map((param: string) => {
-    // Sanitize parameter name to match required pattern ^[a-zA-Z0-9_.-]{1,64}$
-    const sanitizedParam = param.replace(/[^a-zA-Z0-9_.-]/g, "_").slice(0, 64);
-    const isOptional = param.includes("?");
-    return `        "${sanitizedParam}": {
+${
+  parameters.length > 0
+    ? parameters
+        .map((param: string) => {
+          // Sanitize parameter name to match required pattern ^[a-zA-Z0-9_.-]{1,64}$
+          const sanitizedParam = param
+            .replace(/[^a-zA-Z0-9_.-]/g, "_")
+            .slice(0, 64);
+          const isOptional = param.includes("?");
+          return `        "${sanitizedParam}": {
           "type": "string",
           "description": "${param} parameter${isOptional ? " (optional)" : ""}"
         }`;
-  })
-  .join(",\n")}
+        })
+        .join(",\n")
+    : `        "input": {
+          "type": "string",
+          "description": "Input parameter"
+        }`
+}
       },
       "required": ${JSON.stringify(
-        tool.parameters
-          .filter((p) => !p.includes("?"))
-          .map((p) => p.replace(/[^a-zA-Z0-9_.-]/g, "_").slice(0, 64))
-          .slice(0, 1)
+        parameters.length > 0
+          ? parameters
+              .filter((p) => !p.includes("?"))
+              .map((p) => p.replace(/[^a-zA-Z0-9_.-]/g, "_").slice(0, 64))
+              .slice(0, 1)
+          : []
       )}
     }
-  }`
-    )
+  }`;
+    })
   )
   .join(",\n")}
 ];

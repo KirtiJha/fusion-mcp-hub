@@ -115,34 +115,45 @@ export function useServerCompatibility() {
   const [analysis, setAnalysis] = useState<CompositionAnalysis | null>(null);
   const [isAnalyzing, setIsAnalyzing] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [lastAnalyzedServers, setLastAnalyzedServers] = useState<string>("");
 
-  const analyzeCompatibility = useCallback(async (serverIds: string[]) => {
-    try {
-      setIsAnalyzing(true);
-      setError(null);
-
-      const response = await fetch("/api/composition/analyze", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ serverIds }),
-      });
-
-      const result = await response.json();
-
-      if (result.success) {
-        setAnalysis(result.data);
-        return result.data;
-      } else {
-        setError(result.error || "Analysis failed");
-        return null;
+  const analyzeCompatibility = useCallback(
+    async (serverIds: string[]) => {
+      // Prevent duplicate calls for the same server combination
+      const serverKey = serverIds.sort().join(",");
+      if (serverKey === lastAnalyzedServers) {
+        return analysis;
       }
-    } catch {
-      setError("Network error during analysis");
-      return null;
-    } finally {
-      setIsAnalyzing(false);
-    }
-  }, []);
+
+      try {
+        setIsAnalyzing(true);
+        setError(null);
+        setLastAnalyzedServers(serverKey);
+
+        const response = await fetch("/api/composition/analyze", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ serverIds }),
+        });
+
+        const result = await response.json();
+
+        if (result.success) {
+          setAnalysis(result.data);
+          return result.data;
+        } else {
+          setError(result.error || "Analysis failed");
+          return null;
+        }
+      } catch {
+        setError("Network error during analysis");
+        return null;
+      } finally {
+        setIsAnalyzing(false);
+      }
+    },
+    [lastAnalyzedServers, analysis]
+  );
 
   const getServerCompatibility = useCallback(async (serverId: string) => {
     try {
@@ -167,6 +178,7 @@ export function useServerCompatibility() {
     setAnalysis(null);
     setCompatibility(null);
     setError(null);
+    setLastAnalyzedServers("");
   }, []);
 
   return {

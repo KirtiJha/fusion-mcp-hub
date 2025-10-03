@@ -1,8 +1,14 @@
 "use client";
 
-import { useState, useEffect } from "react";
+import { useState, useEffect, useMemo } from "react";
 import { motion, AnimatePresence } from "framer-motion";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import {
+  Card,
+  CardContent,
+  CardHeader,
+  CardTitle,
+  CardDescription,
+} from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Badge } from "@/components/ui/badge";
@@ -19,37 +25,511 @@ import {
   TrendingUp,
   Zap,
   Users,
+  Wand2,
 } from "lucide-react";
 import { Navigation } from "@/components/navigation";
 import { Footer } from "@/components/Footer";
 import { WorkflowTemplateCard } from "@/components/composition/WorkflowTemplateCard";
 import { ServerSelection } from "@/components/composition/ServerSelection";
 import { WorkflowPreview } from "@/components/composition/WorkflowPreview";
+import { IntentCapture } from "@/components/composition/IntentCapture";
+import { WorkflowAnalysisResults } from "@/components/composition/WorkflowAnalysisResults";
+import { WorkflowGenerationSuccess } from "@/components/composition/WorkflowGenerationSuccess";
+import { SaveProfileDialog } from "@/components/composition/SaveProfileDialog";
+import { SaveServerConfigDialog } from "@/components/composition/SaveServerConfigDialog";
+import { ServerConfigurationModal } from "@/components/composition/ServerConfigurationModal";
 import { useCompositionEngine } from "@/hooks/useComposition";
 import { useServers } from "@/hooks/useServers";
 import { MCPServer } from "@/data/mcpServers";
 import { CompositionServer, WorkflowTemplate } from "@/types/composition";
+import type {
+  WorkflowIntent,
+  ToolRecommendation,
+  GeneratedWorkflow,
+} from "@/services/workflowAnalysisService";
+import {
+  checkMCPServerConfiguration,
+  type ServerConfigStatus,
+  saveMCPConfig,
+  loadMCPConfig,
+  parseMCPJsonFile,
+} from "@/lib/mcp-client-checker";
+import { toast } from "sonner";
 
 export default function SmartCompositionPage() {
   const { templates, compatibility, profiles, ui } = useCompositionEngine();
+  const { analyzeCompatibility, clearAnalysis } = compatibility;
   const { servers } = useServers();
-  const [activeTab, setActiveTab] = useState("browse");
+  const [activeTab, setActiveTab] = useState("intent");
   const [selectedTemplate, setSelectedTemplate] =
     useState<WorkflowTemplate | null>(null);
   const [showPreview, setShowPreview] = useState(false);
   const [favoriteTemplates, setFavoriteTemplates] = useState<Set<string>>(
     new Set()
   );
+  const { selectedServers } = ui.uiState;
+
+  // Dialog states
+  const [showSaveProfileDialog, setShowSaveProfileDialog] = useState(false);
+  const [showServerConfigDialog, setShowServerConfigDialog] = useState(false);
+  const [showWorkflowServerConfigDialog, setShowWorkflowServerConfigDialog] =
+    useState(false);
+  const [showServerConfigModal, setShowServerConfigModal] = useState(false);
+  const [serverConfigStatuses, setServerConfigStatuses] = useState<
+    ServerConfigStatus[]
+  >([]);
+  const [pendingConfigAction, setPendingConfigAction] = useState<
+    "manual" | "workflow" | null
+  >(null);
+  const [isSavingProfile, setIsSavingProfile] = useState(false);
+  const [existingServers, setExistingServers] = useState<
+    Array<{ name: string }>
+  >([]);
+  const [pendingWorkflowServerIds, setPendingWorkflowServerIds] = useState<
+    string[]
+  >([]);
+
+  // MCP Config state
+  const [mcpConfigLoaded, setMcpConfigLoaded] = useState(false);
+
+  // Check if MCP config is loaded on mount
+  useEffect(() => {
+    const config = loadMCPConfig();
+    setMcpConfigLoaded(!!config);
+  }, []);
+
+  // Workflow analysis state
+  const [workflowIntent, setWorkflowIntent] = useState<WorkflowIntent | null>(
+    null
+  );
+  const [workflowRecommendations, setWorkflowRecommendations] = useState<
+    ToolRecommendation[]
+  >([]);
+  const [generatedWorkflow, setGeneratedWorkflow] =
+    useState<GeneratedWorkflow | null>(null);
+  const [isAnalyzingIntent, setIsAnalyzingIntent] = useState(false);
+  const [isGeneratingServer, setIsGeneratingServer] = useState(false);
+  const [generatedServerData, setGeneratedServerData] = useState<{
+    id?: string;
+    _id?: string;
+    name?: string;
+    mcpConfig?: Record<string, unknown>;
+    metadata?: {
+      totalTools?: number;
+      totalServers?: number;
+      complexity?: string;
+      estimatedTime?: string;
+    };
+  } | null>(null);
+
+  // Handle workflow intent analysis
+  const handleAnalyzeIntent = async (description: string) => {
+    setIsAnalyzingIntent(true);
+    try {
+      const response = await fetch("/api/composition/workflow/analyze", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ description }),
+      });
+
+      const result = await response.json();
+
+      if (result.success) {
+        setWorkflowIntent(result.data.intent);
+        setWorkflowRecommendations(result.data.recommendations);
+        setGeneratedWorkflow(result.data.workflow);
+        setActiveTab("workflow-builder");
+        toast.success("Workflow analyzed successfully!");
+      } else {
+        toast.error(result.error || "Failed to analyze workflow");
+      }
+    } catch (error) {
+      console.error("Error analyzing intent:", error);
+      toast.error("Failed to analyze workflow intent");
+    } finally {
+      setIsAnalyzingIntent(false);
+    }
+  };
+
+  // Handle workflow server generation - check configuration first
+  const handleGenerateWorkflow = async (selectedServerIds: string[]) => {
+    if (!workflowIntent || !generatedWorkflow) return;
+
+    try {
+      // Step 1: Check if all selected servers are configured
+      const serverConfigs = workflowRecommendations
+        .filter((rec) => selectedServerIds.includes(rec.serverId))
+        .map((rec) => ({
+          id: rec.serverId,
+          name: rec.serverName,
+        }));
+
+      const { serverStatuses, allConfigured, configLoaded } =
+        await checkMCPServerConfiguration(serverConfigs);
+
+      if (!configLoaded) {
+        // No config uploaded - show modal to prompt upload
+        setServerConfigStatuses(serverStatuses);
+        setPendingConfigAction("workflow");
+        setPendingWorkflowServerIds(selectedServerIds);
+        setShowServerConfigModal(true);
+        return;
+      }
+
+      if (!allConfigured) {
+        // Show configuration modal with missing servers
+        setServerConfigStatuses(serverStatuses);
+        setPendingConfigAction("workflow");
+        setPendingWorkflowServerIds(selectedServerIds);
+        setShowServerConfigModal(true);
+        return;
+      }
+
+      // Step 2: Store selected server IDs for later use
+      setPendingWorkflowServerIds(selectedServerIds);
+
+      // Step 3: Fetch existing servers to check for duplicates
+      const response = await fetch("/api/custom-servers");
+      const result = await response.json();
+      if (result.success && result.servers) {
+        setExistingServers(
+          result.servers.map((s: { name: string }) => ({ name: s.name }))
+        );
+      }
+
+      // Step 4: Show server name dialog
+      setShowWorkflowServerConfigDialog(true);
+    } catch (error) {
+      console.error("Error checking server configuration:", error);
+      toast.error("Failed to validate server configuration");
+    }
+  };
+
+  // Actually generate the workflow server after name confirmation
+  const handleGenerateWorkflowConfirm = async (
+    name: string,
+    description: string
+  ) => {
+    if (
+      !workflowIntent ||
+      !generatedWorkflow ||
+      pendingWorkflowServerIds.length === 0
+    )
+      return;
+
+    setIsGeneratingServer(true);
+    try {
+      const response = await fetch("/api/composition/workflow/generate", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          description: workflowIntent.rawDescription,
+          selectedRecommendations: pendingWorkflowServerIds,
+          workflowName: name,
+          workflowDescription: description,
+        }),
+      });
+
+      const result = await response.json();
+
+      if (result.success) {
+        setGeneratedServerData(result.data);
+        setActiveTab("success");
+        toast.success("Workflow server generated successfully!");
+        setPendingWorkflowServerIds([]); // Clear pending IDs
+      } else {
+        toast.error(result.error || "Failed to generate workflow server");
+      }
+    } catch (error) {
+      console.error("Error generating workflow:", error);
+      toast.error("Failed to generate workflow server");
+    } finally {
+      setIsGeneratingServer(false);
+    }
+  };
+
+  // Handle configuration modal recheck
+  const handleRecheckConfiguration = async () => {
+    try {
+      const serverConfigs =
+        pendingConfigAction === "manual"
+          ? ui.uiState.selectedServers.map((server) => ({
+              id: server.serverId,
+              name: server.serverName,
+            }))
+          : workflowRecommendations
+              .filter((rec) => pendingWorkflowServerIds.includes(rec.serverId))
+              .map((rec) => ({
+                id: rec.serverId,
+                name: rec.serverName,
+              }));
+
+      const { serverStatuses, allConfigured } =
+        await checkMCPServerConfiguration(serverConfigs);
+      setServerConfigStatuses(serverStatuses);
+
+      if (allConfigured) {
+        toast.success("All servers are now configured!");
+      } else {
+        toast.warning("Some servers are still not configured");
+      }
+    } catch (error) {
+      console.error("Error rechecking configuration:", error);
+      toast.error("Failed to recheck configuration");
+    }
+  };
+
+  // Handle proceeding after configuration is complete
+  const handleConfigurationComplete = async () => {
+    setShowServerConfigModal(false);
+
+    try {
+      // Fetch existing servers for duplicate check
+      const response = await fetch("/api/custom-servers");
+      const result = await response.json();
+      if (result.success && result.servers) {
+        setExistingServers(
+          result.servers.map((s: { name: string }) => ({ name: s.name }))
+        );
+      }
+
+      // Show appropriate dialog based on action type
+      if (pendingConfigAction === "manual") {
+        setShowServerConfigDialog(true);
+      } else if (pendingConfigAction === "workflow") {
+        setShowWorkflowServerConfigDialog(true);
+      }
+
+      setPendingConfigAction(null);
+    } catch (error) {
+      console.error("Error proceeding after configuration:", error);
+      toast.error("Failed to proceed");
+    }
+  };
+
+  // Handle MCP config file upload
+  const handleMCPConfigUpload = async (
+    event: React.ChangeEvent<HTMLInputElement>
+  ) => {
+    const file = event.target.files?.[0];
+    if (!file) return;
+
+    try {
+      const content = await file.text();
+      const result = parseMCPJsonFile(content);
+
+      if (!result.success || !result.config) {
+        toast.error(result.error || "Failed to parse mcp.json");
+        return;
+      }
+
+      // Save to sessionStorage
+      saveMCPConfig(result.config);
+      setMcpConfigLoaded(true);
+
+      const serverCount = Object.keys(result.config.servers || {}).length;
+      toast.success(
+        `mcp.json loaded successfully! Found ${serverCount} servers.`
+      );
+    } catch (error) {
+      console.error("Error uploading mcp.json:", error);
+      toast.error("Failed to read file");
+    }
+
+    // Reset input
+    event.target.value = "";
+  };
+
+  // Handle download
+  const handleDownloadServer = async () => {
+    if (!generatedServerData?.id && !generatedServerData?._id) return;
+
+    try {
+      const serverId = generatedServerData.id || generatedServerData._id;
+      const downloadUrl = `/api/custom-servers/${serverId}/download`;
+      const response = await fetch(downloadUrl);
+      const blob = await response.blob();
+      const url = window.URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = `${(generatedServerData.name || "custom-server")
+        .toLowerCase()
+        .replace(/\s+/g, "-")}.zip`;
+      document.body.appendChild(a);
+      a.click();
+      window.URL.revokeObjectURL(url);
+      document.body.removeChild(a);
+      toast.success("Server package downloaded!");
+    } catch (error) {
+      console.error("Error downloading server:", error);
+      toast.error("Failed to download server package");
+    }
+  };
+
+  // Reset workflow
+  const handleResetWorkflow = () => {
+    setWorkflowIntent(null);
+    setWorkflowRecommendations([]);
+    setGeneratedWorkflow(null);
+    setGeneratedServerData(null);
+    setActiveTab("intent");
+  };
+
+  // Handle manual builder server generation
+  const handleGenerateFromBuilder = async () => {
+    if (ui.uiState.selectedServers.length === 0) {
+      toast.error("Please select at least one server");
+      return;
+    }
+
+    try {
+      // Step 1: Check if all selected servers are configured in user's local mcp.json
+      const serverConfigs = ui.uiState.selectedServers.map((server) => ({
+        id: server.serverId,
+        name: server.serverName,
+      }));
+
+      const { serverStatuses, allConfigured, configLoaded } =
+        await checkMCPServerConfiguration(serverConfigs);
+
+      if (!configLoaded) {
+        // No config uploaded - show modal to prompt upload
+        setServerConfigStatuses(serverStatuses);
+        setPendingConfigAction("manual");
+        setShowServerConfigModal(true);
+        return;
+      }
+
+      if (!allConfigured) {
+        // Show configuration modal with missing servers
+        setServerConfigStatuses(serverStatuses);
+        setPendingConfigAction("manual");
+        setShowServerConfigModal(true);
+        return;
+      }
+
+      // Step 2: All servers configured, proceed to fetch existing servers for duplicate check
+      const response = await fetch("/api/custom-servers");
+      const result = await response.json();
+      if (result.success && result.servers) {
+        setExistingServers(
+          result.servers.map((s: { name: string }) => ({ name: s.name }))
+        );
+      }
+
+      // Step 3: Show server name dialog
+      setShowServerConfigDialog(true);
+    } catch (error) {
+      console.error("Error checking server configuration:", error);
+      toast.error("Failed to validate server configuration");
+    }
+  };
+
+  const handleGenerateServerConfirm = async (
+    name: string,
+    description: string
+  ) => {
+    setIsGeneratingServer(true);
+    try {
+      // Convert selected servers to the format expected by custom-servers API
+      const selectedServersFormatted = ui.uiState.selectedServers.map(
+        (server) => {
+          const mcpServer = servers.find((s) => s.id === server.serverId);
+          return {
+            serverId: server.serverId,
+            serverName: server.serverName,
+            tools: server.selectedTools.map((toolName) => {
+              const tool = mcpServer?.tools?.find(
+                (t: { name: string }) => t.name === toolName
+              );
+              return {
+                name: toolName,
+                description: tool?.description || "",
+                parameters: tool?.parameters || [],
+                category: mcpServer?.category || "General",
+                serverId: server.serverId,
+                serverName: server.serverName,
+              };
+            }),
+            endpoint: mcpServer?.defaultEndpoint || "",
+            isLocal: true,
+          };
+        }
+      );
+
+      const customServerConfig = {
+        name,
+        description,
+        category: "Custom Integration",
+        icon: "⚡",
+        color: "from-blue-500 to-purple-600",
+        selectedServers: selectedServersFormatted,
+        deploymentConfig: {
+          type: "local" as const,
+          port: 4000,
+          bridgePort: 4001,
+          healthEndpoint: "/health",
+          toolsEndpoint: "/tools",
+        },
+      };
+
+      const response = await fetch("/api/custom-servers", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(customServerConfig),
+      });
+
+      const result = await response.json();
+
+      if (result.success) {
+        setGeneratedServerData({
+          id: result.data.serverId,
+          _id: result.data.serverId,
+          name: customServerConfig.name,
+          mcpConfig: result.data.mcpConfig,
+          metadata: {
+            totalTools: selectedServersFormatted.reduce(
+              (sum, s) => sum + s.tools.length,
+              0
+            ),
+            totalServers: selectedServersFormatted.length,
+            complexity: "medium",
+            estimatedTime: "5 minutes",
+          },
+        });
+        setActiveTab("success");
+        toast.success("Custom server generated successfully!");
+      } else {
+        toast.error(result.error || "Failed to generate custom server");
+      }
+    } catch (error) {
+      console.error("Error generating custom server:", error);
+      toast.error("Failed to generate custom server");
+    } finally {
+      setIsGeneratingServer(false);
+    }
+  };
+
+  // Memoize server IDs to prevent unnecessary rerenders
+  const selectedServerIds = useMemo(
+    () =>
+      selectedServers
+        .map((s) => s.serverId)
+        .sort()
+        .join(","),
+    [selectedServers]
+  );
 
   // Auto-analyze compatibility when servers change
   useEffect(() => {
-    if (ui.uiState.selectedServers.length > 1) {
-      const serverIds = ui.uiState.selectedServers.map((s) => s.serverId);
-      compatibility.analyzeCompatibility(serverIds);
+    if (selectedServers.length > 1) {
+      const serverIds = selectedServers.map((s) => s.serverId);
+      analyzeCompatibility(serverIds);
     } else {
-      compatibility.clearAnalysis();
+      clearAnalysis();
     }
-  }, [ui.uiState.selectedServers, compatibility]);
+    // Only rerun when the actual server IDs change (not the array reference)
+  }, [selectedServerIds]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const handleTemplateSelect = (template: WorkflowTemplate) => {
     ui.applyTemplate(template);
@@ -63,20 +543,43 @@ export default function SmartCompositionPage() {
     setShowPreview(true);
   };
 
-  const handleServerAdd = (server: MCPServer) => {
+  const handleServerAdd = (server: MCPServer, selectedTools?: string[]) => {
     const compositionServer: CompositionServer = {
       serverId: server.id,
       serverName: server.name,
       required: true,
       position: { x: 100, y: 100 },
-      selectedTools: server.tools.slice(0, 5).map((t) => t.name), // Select first 5 tools by default
+      // Use provided tools or default to first 3 tools (reduced from 5 for minimal selection)
+      selectedTools:
+        selectedTools || server.tools.slice(0, 3).map((t) => t.name),
       alias: server.name,
     };
     ui.addServer(compositionServer);
+    toast.success(
+      `Added ${server.name} with ${compositionServer.selectedTools.length} tools`
+    );
   };
 
   const handleServerRemove = (serverId: string) => {
     ui.removeServer(serverId);
+  };
+
+  const handleToolsUpdate = (serverId: string, selectedTools: string[]) => {
+    const serverIndex = selectedServers.findIndex(
+      (s) => s.serverId === serverId
+    );
+    if (serverIndex !== -1) {
+      const updatedServers = [...selectedServers];
+      updatedServers[serverIndex] = {
+        ...updatedServers[serverIndex],
+        selectedTools,
+      };
+      // Update UI state with new server list
+      ui.uiState.selectedServers = updatedServers;
+      toast.success(
+        `Updated tools for ${updatedServers[serverIndex].serverName}`
+      );
+    }
   };
 
   const handleFavoriteToggle = (templateId: string) => {
@@ -93,47 +596,28 @@ export default function SmartCompositionPage() {
 
   const handleSaveProfile = async () => {
     if (ui.uiState.selectedServers.length === 0) return;
+    setShowSaveProfileDialog(true);
+  };
 
+  const handleSaveProfileConfirm = async (
+    name: string,
+    description: string
+  ) => {
+    setIsSavingProfile(true);
     try {
       await profiles.createProfile(
-        selectedTemplate?.name || "Custom Workflow",
-        selectedTemplate?.description || "Custom server composition",
+        name,
+        description,
         "custom",
         ui.uiState.selectedServers
       );
-      // Show success message
+      toast.success("Profile saved successfully!");
     } catch (error) {
       console.error("Failed to save profile:", error);
-      // Show error message
+      toast.error("Failed to save profile");
+    } finally {
+      setIsSavingProfile(false);
     }
-  };
-
-  const handleDownloadConfig = () => {
-    const config = {
-      mcpServers: ui.uiState.selectedServers.reduce((acc, server) => {
-        acc[server.alias || server.serverName] = {
-          command: "node",
-          args: [`${server.serverId}-bridge.js`],
-          env: {
-            SERVER_ID: server.serverId,
-            SELECTED_TOOLS: server.selectedTools.join(","),
-          },
-        };
-        return acc;
-      }, {} as Record<string, unknown>),
-    };
-
-    const blob = new Blob([JSON.stringify(config, null, 2)], {
-      type: "application/json",
-    });
-    const url = URL.createObjectURL(blob);
-    const a = document.createElement("a");
-    a.href = url;
-    a.download = "mcp-config.json";
-    document.body.appendChild(a);
-    a.click();
-    document.body.removeChild(a);
-    URL.revokeObjectURL(url);
   };
 
   const filteredTemplates = templates.templates.filter((template) => {
@@ -263,7 +747,14 @@ export default function SmartCompositionPage() {
               onValueChange={setActiveTab}
               className="space-y-6"
             >
-              <TabsList className="grid w-full grid-cols-3 bg-slate-800/50 border border-slate-700">
+              <TabsList className="grid w-full grid-cols-5 bg-slate-800/50 border border-slate-700">
+                <TabsTrigger
+                  value="intent"
+                  className="data-[state=active]:bg-blue-600"
+                >
+                  <Wand2 className="w-4 h-4 mr-2" />
+                  AI Assistant
+                </TabsTrigger>
                 <TabsTrigger
                   value="browse"
                   className="data-[state=active]:bg-blue-600"
@@ -285,7 +776,89 @@ export default function SmartCompositionPage() {
                   <Users className="w-4 h-4 mr-2" />
                   Project Profiles
                 </TabsTrigger>
+                <TabsTrigger
+                  value="success"
+                  className="data-[state=active]:bg-blue-600"
+                  disabled={!generatedServerData}
+                >
+                  <Download className="w-4 h-4 mr-2" />
+                  Generated Server
+                </TabsTrigger>
               </TabsList>
+
+              {/* AI Assistant Tab - Intent Capture */}
+              <TabsContent value="intent" className="space-y-6">
+                <Card className="bg-slate-800/30 border-slate-700">
+                  <CardHeader>
+                    <CardTitle className="text-white flex items-center">
+                      <Wand2 className="w-5 h-5 mr-2 text-blue-400" />
+                      Describe Your Workflow
+                    </CardTitle>
+                    <CardDescription className="text-slate-400">
+                      Tell us what you want to automate, and we&apos;ll
+                      recommend the best servers and generate a custom workflow
+                      for you.
+                    </CardDescription>
+                  </CardHeader>
+                  <CardContent>
+                    <IntentCapture
+                      onAnalyze={handleAnalyzeIntent}
+                      isAnalyzing={isAnalyzingIntent}
+                    />
+                  </CardContent>
+                </Card>
+              </TabsContent>
+
+              {/* Workflow Builder Tab - Analysis Results */}
+              <TabsContent value="workflow-builder" className="space-y-6">
+                {workflowIntent &&
+                  workflowRecommendations.length > 0 &&
+                  generatedWorkflow && (
+                    <WorkflowAnalysisResults
+                      intent={workflowIntent}
+                      recommendations={workflowRecommendations}
+                      workflow={generatedWorkflow}
+                      validation={{
+                        isValid: true,
+                        errors: [],
+                        warnings: [],
+                      }}
+                      onGenerate={handleGenerateWorkflow}
+                      onEdit={() => setActiveTab("intent")}
+                      isGenerating={isGeneratingServer}
+                    />
+                  )}
+              </TabsContent>
+
+              {/* Generated Server Tab - Success Screen */}
+              <TabsContent value="success" className="space-y-6">
+                {generatedServerData && (
+                  <WorkflowGenerationSuccess
+                    serverId={
+                      generatedServerData.id || generatedServerData._id || ""
+                    }
+                    serverName={
+                      generatedServerData.name || "Custom Workflow Server"
+                    }
+                    downloadUrl={`/api/custom-servers/${
+                      generatedServerData.id || generatedServerData._id
+                    }/download`}
+                    mcpConfig={generatedServerData.mcpConfig || {}}
+                    metadata={{
+                      totalTools: generatedServerData.metadata?.totalTools || 0,
+                      totalServers:
+                        generatedServerData.metadata?.totalServers || 0,
+                      complexity:
+                        generatedServerData.metadata?.complexity || "medium",
+                      estimatedTime:
+                        generatedServerData.metadata?.estimatedTime ||
+                        "5 minutes",
+                    }}
+                    onDownload={handleDownloadServer}
+                    onCreateAnother={handleResetWorkflow}
+                  />
+                )}
+              </TabsContent>
 
               {/* Browse Templates Tab */}
               <TabsContent value="browse" className="space-y-6">
@@ -433,6 +1006,7 @@ export default function SmartCompositionPage() {
                       selectedServers={ui.uiState.selectedServers}
                       onServerAdd={handleServerAdd}
                       onServerRemove={handleServerRemove}
+                      onToolsUpdate={handleToolsUpdate}
                       compatibilityInfo={
                         compatibility.analysis
                           ? {
@@ -466,15 +1040,7 @@ export default function SmartCompositionPage() {
                             }
                           : undefined
                       }
-                      onApply={() => {
-                        // Handle workflow application
-                        console.log("Applying workflow...");
-                      }}
-                      onDownloadConfig={handleDownloadConfig}
-                      onCustomize={() => {
-                        // Handle customization
-                        console.log("Customizing workflow...");
-                      }}
+                      onApply={handleGenerateFromBuilder}
                     />
 
                     {/* Action Buttons */}
@@ -484,7 +1050,12 @@ export default function SmartCompositionPage() {
                           <div className="flex justify-between items-center">
                             <div className="text-sm text-slate-400">
                               {ui.uiState.selectedServers.length} servers
-                              selected
+                              selected •{" "}
+                              {ui.uiState.selectedServers.reduce(
+                                (sum, s) => sum + s.selectedTools.length,
+                                0
+                              )}{" "}
+                              tools configured
                             </div>
                             <div className="flex space-x-2">
                               <Button
@@ -495,13 +1066,6 @@ export default function SmartCompositionPage() {
                               >
                                 <Save className="w-4 h-4 mr-2" />
                                 Save Profile
-                              </Button>
-                              <Button
-                                onClick={handleDownloadConfig}
-                                className="bg-gradient-to-r from-blue-600 to-purple-600 hover:from-blue-500 hover:to-purple-500 text-white"
-                              >
-                                <Download className="w-4 h-4 mr-2" />
-                                Download Config
                               </Button>
                             </div>
                           </div>
@@ -603,10 +1167,6 @@ export default function SmartCompositionPage() {
                           handleTemplateSelect(selectedTemplate);
                           setShowPreview(false);
                         }}
-                        onCustomize={() => {
-                          handleTemplateSelect(selectedTemplate);
-                          setShowPreview(false);
-                        }}
                       />
                     </div>
                   </motion.div>
@@ -618,6 +1178,59 @@ export default function SmartCompositionPage() {
       </div>
 
       <Footer />
+
+      {/* Save Profile Dialog */}
+      <SaveProfileDialog
+        open={showSaveProfileDialog}
+        onOpenChange={setShowSaveProfileDialog}
+        onSave={handleSaveProfileConfirm}
+        selectedServers={ui.uiState.selectedServers}
+        existingProfiles={profiles.profiles}
+        isSaving={isSavingProfile}
+      />
+
+      {/* Save Server Config Dialog */}
+      <SaveServerConfigDialog
+        open={showServerConfigDialog}
+        onOpenChange={setShowServerConfigDialog}
+        onSave={handleGenerateServerConfirm}
+        serverCount={ui.uiState.selectedServers.length}
+        toolCount={ui.uiState.selectedServers.reduce(
+          (sum, s) => sum + s.selectedTools.length,
+          0
+        )}
+        existingServers={existingServers}
+        isSaving={isGeneratingServer}
+        suggestedName={`Custom MCP Server`}
+      />
+
+      {/* Workflow Server Config Dialog (for AI Assistant) */}
+      <SaveServerConfigDialog
+        open={showWorkflowServerConfigDialog}
+        onOpenChange={setShowWorkflowServerConfigDialog}
+        onSave={handleGenerateWorkflowConfirm}
+        serverCount={workflowRecommendations.length}
+        toolCount={workflowRecommendations.reduce(
+          (sum, rec) => sum + rec.tools.length,
+          0
+        )}
+        existingServers={existingServers}
+        isSaving={isGeneratingServer}
+        suggestedName={
+          generatedWorkflow?.name || "AI Generated Workflow Server"
+        }
+      />
+
+      {/* Server Configuration Check Modal */}
+      <ServerConfigurationModal
+        open={showServerConfigModal}
+        onOpenChange={setShowServerConfigModal}
+        serverStatuses={serverConfigStatuses}
+        onRecheck={handleRecheckConfiguration}
+        onProceed={handleConfigurationComplete}
+        configLoaded={mcpConfigLoaded}
+        onUploadConfig={handleMCPConfigUpload}
+      />
     </div>
   );
 }
