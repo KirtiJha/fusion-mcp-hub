@@ -22,5 +22,5 @@ spec:
       value: "dev"
     - name: production
       value: "false"
-  replicas: 2
+  replicas: 1
   quota: q8gb
