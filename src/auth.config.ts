@@ -112,6 +112,7 @@ const providers: Provider[] = [
 
 const authConfig = {
   basePath: "/api/auth",
+  trustHost: true, // Trust the host header in production
   pages: {
     signIn: "/login",
     error: "/auth/error",
