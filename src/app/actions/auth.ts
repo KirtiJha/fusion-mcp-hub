@@ -11,5 +11,5 @@ export const signInIBMW3id = async () => {
 };
 
 export const signOutFormAction = async () => {
-  await signOut();
+  await signOut({ redirectTo: "/login" });
 };

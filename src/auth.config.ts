@@ -115,6 +115,7 @@ const authConfig = {
   trustHost: true, // Trust the host header in production
   pages: {
     signIn: "/login",
+    signOut: "/login",
     error: "/auth/error",
   },
   providers: providers,
