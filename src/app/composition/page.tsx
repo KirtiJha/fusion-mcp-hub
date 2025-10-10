@@ -378,6 +378,22 @@ export default function SmartCompositionPage() {
     setActiveTab("intent");
   };
 
+  // Handle loading a saved profile
+  const handleLoadProfile = (profileId: string) => {
+    profiles.selectProfile(profileId);
+    const profile = profiles.profiles.find((p) => p.id === profileId);
+
+    if (profile) {
+      // Load the profile's servers into the UI state
+      ui.setSelectedServers(profile.servers);
+
+      // Switch to the builder tab to show the loaded servers
+      setActiveTab("builder");
+
+      toast.success(`Loaded profile: ${profile.name}`);
+    }
+  };
+
   // Handle manual builder server generation
   const handleGenerateFromBuilder = async () => {
     if (ui.uiState.selectedServers.length === 0) {
@@ -1112,37 +1128,111 @@ export default function SmartCompositionPage() {
                       </div>
                     ) : (
                       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-                        {profiles.profiles.map((profile) => (
-                          <Card
-                            key={profile.id}
-                            className="bg-slate-700/50 border-slate-600"
-                          >
-                            <CardHeader>
-                              <CardTitle className="text-white text-lg">
-                                {profile.name}
-                              </CardTitle>
-                            </CardHeader>
-                            <CardContent>
-                              <p className="text-slate-300 text-sm mb-4">
-                                {profile.description}
-                              </p>
-                              <div className="flex items-center justify-between">
-                                <Badge className="bg-blue-500/20 text-blue-300">
-                                  {profile.servers.length} servers
-                                </Badge>
-                                <Button
-                                  size="sm"
-                                  onClick={() =>
-                                    profiles.selectProfile(profile.id)
-                                  }
-                                  className="bg-blue-600 hover:bg-blue-500 text-white"
-                                >
-                                  Load
-                                </Button>
-                              </div>
-                            </CardContent>
-                          </Card>
-                        ))}
+                        {profiles.profiles.map((profile) => {
+                          const totalTools = profile.servers.reduce(
+                            (sum, server) =>
+                              sum + (server.selectedTools?.length || 0),
+                            0
+                          );
+                          const formattedDate = new Date(
+                            profile.updatedAt
+                          ).toLocaleDateString("en-US", {
+                            month: "short",
+                            day: "numeric",
+                            year: "numeric",
+                          });
+
+                          return (
+                            <Card
+                              key={profile.id}
+                              className="bg-slate-700/50 border-slate-600 hover:border-slate-500 transition-all"
+                            >
+                              <CardHeader className="pb-3">
+                                <div className="flex items-start justify-between">
+                                  <CardTitle className="text-white text-lg">
+                                    {profile.name}
+                                  </CardTitle>
+                                  <Button
+                                    size="sm"
+                                    variant="ghost"
+                                    onClick={async (e) => {
+                                      e.stopPropagation();
+                                      if (
+                                        confirm(
+                                          `Are you sure you want to delete "${profile.name}"?`
+                                        )
+                                      ) {
+                                        try {
+                                          await profiles.deleteProfile(
+                                            profile.id
+                                          );
+                                        } catch {
+                                          alert("Failed to delete profile");
+                                        }
+                                      }
+                                    }}
+                                    className="text-slate-400 hover:text-red-400 hover:bg-red-500/10 h-8 w-8 p-0"
+                                  >
+                                    🗑️
+                                  </Button>
+                                </div>
+                              </CardHeader>
+                              <CardContent className="space-y-4">
+                                <p className="text-slate-300 text-sm line-clamp-2">
+                                  {profile.description}
+                                </p>
+
+                                <div className="grid grid-cols-2 gap-2">
+                                  <div className="bg-slate-800/50 rounded-lg p-2">
+                                    <div className="text-xs text-slate-400">
+                                      Servers
+                                    </div>
+                                    <div className="text-lg font-semibold text-blue-400">
+                                      {profile.servers.length}
+                                    </div>
+                                  </div>
+                                  <div className="bg-slate-800/50 rounded-lg p-2">
+                                    <div className="text-xs text-slate-400">
+                                      Tools
+                                    </div>
+                                    <div className="text-lg font-semibold text-purple-400">
+                                      {totalTools}
+                                    </div>
+                                  </div>
+                                </div>
+
+                                <div className="flex items-center justify-between pt-2 border-t border-slate-600">
+                                  <div className="flex items-center gap-2">
+                                    <Badge
+                                      variant="secondary"
+                                      className={`text-xs ${
+                                        profile.environment === "production"
+                                          ? "bg-green-500/20 text-green-300"
+                                          : profile.environment === "staging"
+                                          ? "bg-yellow-500/20 text-yellow-300"
+                                          : "bg-blue-500/20 text-blue-300"
+                                      }`}
+                                    >
+                                      {profile.environment}
+                                    </Badge>
+                                    <span className="text-xs text-slate-500">
+                                      {formattedDate}
+                                    </span>
+                                  </div>
+                                  <Button
+                                    size="sm"
+                                    onClick={() =>
+                                      handleLoadProfile(profile.id)
+                                    }
+                                    className="bg-blue-600 hover:bg-blue-500 text-white"
+                                  >
+                                    Load
+                                  </Button>
+                                </div>
+                              </CardContent>
+                            </Card>
+                          );
+                        })}
                       </div>
                     )}
                   </CardContent>

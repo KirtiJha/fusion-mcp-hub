@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { getDatabase } from "@/lib/db/mongodb";
 import JSZip from "jszip";
 import { SelectedServer, SelectedTool } from "@/types/custom-server";
+import { auth } from "@/auth";
 
 interface CustomServerConfig {
   name: string;
@@ -611,17 +612,34 @@ export async function GET(
   { params }: { params: Promise<{ id: string }> }
 ) {
   try {
+    // Get the current user session
+    const session = await auth();
+
+    if (!session?.user?.id) {
+      return NextResponse.json(
+        { error: "Unauthorized. Please log in to download servers." },
+        { status: 401 }
+      );
+    }
+
     const { id } = await params;
 
-    console.log(`Generating download for server ID: ${id}`);
+    console.log(
+      `Generating download for server ID: ${id} by user: ${session.user.id}`
+    );
 
     const db = await getDatabase();
-    const customServer = await db.collection("custom_servers").findOne({ id });
+
+    // Find server and verify ownership
+    const customServer = await db.collection("custom_servers").findOne({
+      id,
+      userId: session.user.id, // Ensure user can only download their own servers
+    });
 
     if (!customServer) {
-      console.log(`Custom server not found: ${id}`);
+      console.log(`Custom server not found or unauthorized access: ${id}`);
       return NextResponse.json(
-        { error: "Custom server not found" },
+        { error: "Custom server not found or you don't have access to it" },
         { status: 404 }
       );
     }

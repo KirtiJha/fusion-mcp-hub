@@ -21,22 +21,39 @@ export function Footer() {
 
   const footerLinks = {
     product: [
-      { name: "MCP Servers", href: "#servers" },
-      { name: "Documentation", href: "#docs" },
-      { name: "API Reference", href: "#api" },
-      { name: "Getting Started", href: "#start" },
+      { name: "MCP Servers", href: "/servers" },
+      { name: "Documentation", href: "/docs" },
+      { name: "Custom Server Builder", href: "/custom-server" },
+      { name: "Server Composition", href: "/composition" },
     ],
     resources: [
-      { name: "GitHub", href: "#github", icon: Github },
-      { name: "Examples", href: "#examples", icon: Code },
-      { name: "Blog", href: "#blog", icon: Globe },
-      { name: "Support", href: "#support", icon: Mail },
+      {
+        name: "GitHub",
+        href: "https://github.com/ibm/fusion-mcp-hub",
+        icon: Github,
+        external: true,
+      },
+      { name: "About Us", href: "/about", icon: Globe },
+      { name: "Support", href: "/support", icon: Mail },
+      { name: "Documentation", href: "/docs", icon: Code },
     ],
     technologies: [
-      { name: "Salesforce", href: "#salesforce" },
-      { name: "Carbon Design", href: "#carbon" },
-      { name: "Vector Database", href: "#vector" },
-      { name: "Claude AI", href: "#claude" },
+      {
+        name: "Salesforce",
+        href: "https://www.salesforce.com",
+        external: true,
+      },
+      {
+        name: "Model Context Protocol",
+        href: "https://modelcontextprotocol.io",
+        external: true,
+      },
+      {
+        name: "IBM Carbon Design",
+        href: "https://carbondesignsystem.com",
+        external: true,
+      },
+      { name: "Milvus Vector DB", href: "https://milvus.io", external: true },
     ],
   };
 
@@ -109,7 +126,6 @@ export function Footer() {
                         className="text-sm text-gray-400 hover:text-white transition-colors duration-200 flex items-center group"
                       >
                         {link.name}
-                        <ExternalLink className="w-3 h-3 ml-1 opacity-0 group-hover:opacity-100 transition-opacity" />
                       </a>
                     </li>
                   ))}
@@ -131,10 +147,15 @@ export function Footer() {
                     <li key={index}>
                       <a
                         href={link.href}
+                        target={link.external ? "_blank" : undefined}
+                        rel={link.external ? "noopener noreferrer" : undefined}
                         className="text-sm text-gray-400 hover:text-white transition-colors duration-200 flex items-center group"
                       >
                         {link.icon && <link.icon className="w-3 h-3 mr-2" />}
                         {link.name}
+                        {link.external && (
+                          <ExternalLink className="w-3 h-3 ml-1 opacity-0 group-hover:opacity-100 transition-opacity" />
+                        )}
                       </a>
                     </li>
                   ))}
@@ -156,10 +177,14 @@ export function Footer() {
                     <li key={index}>
                       <a
                         href={link.href}
+                        target={link.external ? "_blank" : undefined}
+                        rel={link.external ? "noopener noreferrer" : undefined}
                         className="text-sm text-gray-400 hover:text-white transition-colors duration-200 flex items-center group"
                       >
                         {link.name}
-                        <ExternalLink className="w-3 h-3 ml-1 opacity-0 group-hover:opacity-100 transition-opacity" />
+                        {link.external && (
+                          <ExternalLink className="w-3 h-3 ml-1 opacity-0 group-hover:opacity-100 transition-opacity" />
+                        )}
                       </a>
                     </li>
                   ))}
@@ -179,10 +204,10 @@ export function Footer() {
                 viewport={{ once: true }}
                 className="flex items-center space-x-2 text-sm text-gray-500"
               >
-                <span>© 2025 IBM Sales Cloud.</span>
+                <span>© 2025 Fusion MCP Hub.</span>
                 <span className="flex items-center">
                   Built with <Heart className="w-3 h-3 mx-1 text-red-400" /> for
-                  Salesforce developers.
+                  developers.
                 </span>
               </motion.div>
 

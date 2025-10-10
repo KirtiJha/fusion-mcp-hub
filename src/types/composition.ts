@@ -129,13 +129,16 @@ export interface ProjectProfile {
   description: string;
   type: ProjectType;
   servers: CompositionServer[];
-  workflows: string[]; // WorkflowTemplate IDs
+  workflows: string[];
   environment: "development" | "staging" | "production";
   team: string[];
   createdAt: Date;
   updatedAt: Date;
   isActive: boolean;
-  configFile?: string; // Generated .mcprc content
+  configFile?: string;
+  userId: string; // User who created this profile
+  userName?: string; // User's display name
+  userEmail?: string; // User's email
 }
 
 export type ProjectType =

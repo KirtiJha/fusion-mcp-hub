@@ -17,6 +17,7 @@ export interface SelectedServer {
 
 export interface CustomServerConfig {
   id: string;
+  userId: string; // User who created this server
   name: string;
   description: string;
   version: string;

@@ -982,7 +982,10 @@ class CompositionService {
     name: string,
     description: string,
     type: ProjectType,
-    servers: CompositionServer[]
+    servers: CompositionServer[],
+    userId: string,
+    userName?: string,
+    userEmail?: string
   ): Promise<ProjectProfile> {
     const profile: ProjectProfile = {
       id: `profile_${Date.now()}_${Math.random().toString(36).substr(2, 9)}`,
@@ -997,6 +1000,9 @@ class CompositionService {
       updatedAt: new Date(),
       isActive: true,
       configFile: this.generateMCPConfig(servers),
+      userId,
+      userName,
+      userEmail,
     };
 
     return profile;

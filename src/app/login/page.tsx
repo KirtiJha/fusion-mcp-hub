@@ -3,17 +3,18 @@
 import React, { useState, useEffect } from "react";
 import { motion } from "framer-motion";
 import {
-  Sparkles,
   Github,
   Shield,
-  Zap,
   Lock,
   ArrowRight,
   Bot,
   Settings,
-  Users,
+  Code,
+  Workflow,
+  Sparkles,
 } from "lucide-react";
 import { signIn } from "next-auth/react";
+import { Logo } from "@/components/Logo";
 
 interface TypewriterTextProps {
   phrases: string[];
@@ -136,15 +137,21 @@ export default function LoginPage() {
     },
     {
       icon: <Settings className="w-6 h-6 text-purple-400" />,
-      title: "Custom Server Management",
+      title: "Custom Server Builder",
       description:
-        "Create, configure, and manage your own MCP servers with ease",
+        "Create, configure, and manage your own MCP servers with intuitive tools",
     },
     {
-      icon: <Users className="w-6 h-6 text-green-400" />,
-      title: "Community Servers",
+      icon: <Code className="w-6 h-6 text-green-400" />,
+      title: "Enterprise Integration",
       description:
-        "Discover and contribute to a growing library of community-built servers",
+        "Seamlessly integrate with GitHub, Salesforce, Milvus, and more enterprise tools",
+    },
+    {
+      icon: <Workflow className="w-6 h-6 text-cyan-400" />,
+      title: "Server Composition",
+      description:
+        "Combine multiple MCP servers into powerful workflow compositions",
     },
   ];
 
@@ -187,30 +194,42 @@ export default function LoginPage() {
                 animate={{ opacity: 1, scale: 1 }}
                 transition={{ duration: 0.5 }}
               >
-                <Sparkles className="w-10 h-10 text-blue-400" />
+                <Logo size="lg" animated={true} />
                 <h1 className="text-4xl lg:text-5xl font-extrabold bg-clip-text text-transparent bg-gradient-to-r from-blue-400 to-purple-500">
                   Fusion MCP Hub
                 </h1>
               </motion.div>
 
               <motion.p
-                className="text-lg text-gray-300 mb-8 max-w-lg mx-auto lg:mx-0"
+                className="text-lg text-gray-300 mb-8 max-w-lg mx-auto lg:mx-0 leading-relaxed"
                 initial={{ opacity: 0, y: 10 }}
                 animate={{ opacity: 1, y: 0 }}
                 transition={{ duration: 0.7 }}
               >
-                Your gateway to AI-powered MCP servers. Streamline development
-                workflows with intelligent automation tools and enterprise-grade
-                security.
+                Your gateway to{" "}
+                <span className="text-blue-400 font-semibold">
+                  AI-powered MCP servers
+                </span>
+                . Streamline development workflows with intelligent automation
+                tools and{" "}
+                <span className="text-purple-400 font-semibold">
+                  enterprise-grade security
+                </span>
+                .
               </motion.p>
 
               {/* Typewriter Animation */}
-              <div className="relative mb-8 w-full max-w-md mx-auto lg:mx-0">
-                <div className="absolute inset-0 bg-gradient-to-r from-blue-500/10 via-purple-500/10 to-violet-500/10 blur-xl rounded-3xl" />
-                <div className="backdrop-blur-md bg-black/30 rounded-xl border border-gray-800/50 shadow-2xl">
+              <motion.div
+                className="relative mb-8 w-full max-w-md mx-auto lg:mx-0"
+                initial={{ opacity: 0, scale: 0.9 }}
+                animate={{ opacity: 1, scale: 1 }}
+                transition={{ delay: 0.3, type: "spring", stiffness: 100 }}
+              >
+                <div className="absolute inset-0 bg-gradient-to-r from-blue-500/10 via-purple-500/10 to-violet-500/10 blur-xl rounded-3xl animate-pulse-slow" />
+                <div className="backdrop-blur-md bg-black/40 rounded-xl border border-gray-800/50 shadow-2xl hover:shadow-blue-500/10 transition-shadow duration-500">
                   <TypewriterText phrases={phrases} />
                 </div>
-              </div>
+              </motion.div>
             </div>
 
             {/* Features */}
@@ -218,19 +237,31 @@ export default function LoginPage() {
               {features.map((feature, index) => (
                 <motion.div
                   key={index}
-                  initial={{ opacity: 0, y: 20 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  transition={{ delay: 0.3 + index * 0.1 }}
-                  className="flex items-start space-x-4 p-4 rounded-lg bg-gray-900/30 border border-gray-800/50 backdrop-blur-sm"
+                  initial={{ opacity: 0, x: -20 }}
+                  animate={{ opacity: 1, x: 0 }}
+                  transition={{
+                    delay: 0.3 + index * 0.15,
+                    type: "spring",
+                    stiffness: 100,
+                  }}
+                  whileHover={{ x: 5, scale: 1.02 }}
+                  className="group flex items-start space-x-4 p-5 rounded-xl bg-gradient-to-br from-gray-900/50 to-gray-900/30 border border-gray-800/50 backdrop-blur-sm hover:border-gray-700 transition-all duration-300 cursor-pointer relative overflow-hidden"
                 >
-                  <div className="flex-shrink-0 p-2 bg-gray-800/50 rounded-lg">
+                  {/* Hover gradient effect */}
+                  <div className="absolute inset-0 bg-gradient-to-r from-blue-500/0 via-purple-500/0 to-pink-500/0 group-hover:from-blue-500/5 group-hover:via-purple-500/5 group-hover:to-pink-500/5 transition-all duration-500"></div>
+
+                  <motion.div
+                    className="flex-shrink-0 p-3 bg-gray-800/70 rounded-xl group-hover:bg-gray-800/90 transition-colors relative z-10"
+                    whileHover={{ rotate: [0, -10, 10, 0], scale: 1.1 }}
+                    transition={{ duration: 0.5 }}
+                  >
                     {feature.icon}
-                  </div>
-                  <div>
-                    <h3 className="font-semibold text-white mb-1">
+                  </motion.div>
+                  <div className="relative z-10">
+                    <h3 className="font-semibold text-white mb-1 group-hover:text-blue-300 transition-colors">
                       {feature.title}
                     </h3>
-                    <p className="text-sm text-gray-400">
+                    <p className="text-sm text-gray-400 group-hover:text-gray-300 transition-colors">
                       {feature.description}
                     </p>
                   </div>
@@ -246,51 +277,91 @@ export default function LoginPage() {
             transition={{ duration: 0.8, delay: 0.2 }}
             className="max-w-md mx-auto w-full"
           >
-            <div className="bg-gray-900/50 backdrop-blur-xl rounded-2xl border border-gray-800/50 p-8 shadow-2xl">
+            <div className="bg-gray-900/50 backdrop-blur-xl rounded-2xl border border-gray-800/50 p-8 shadow-2xl relative overflow-hidden">
+              {/* Animated background gradient */}
+              <div className="absolute inset-0 bg-gradient-to-br from-blue-500/5 via-purple-500/5 to-pink-500/5 animate-gradient"></div>
+
               {/* Login Header */}
-              <div className="text-center mb-8">
-                <div className="flex items-center justify-center space-x-2 mb-4">
-                  <Shield className="w-8 h-8 text-green-400" />
-                  <Lock className="w-6 h-6 text-blue-400" />
-                </div>
-                <h2 className="text-2xl font-bold text-white mb-2">
-                  Secure Login
-                </h2>
-                <p className="text-gray-400">
-                  Access your MCP Hub dashboard with enterprise authentication
-                </p>
+              <div className="text-center mb-8 relative z-10">
+                <motion.div
+                  className="flex items-center justify-center space-x-2 mb-4"
+                  initial={{ scale: 0 }}
+                  animate={{ scale: 1 }}
+                  transition={{ type: "spring", stiffness: 200, delay: 0.3 }}
+                >
+                  <div className="p-3 bg-gradient-to-br from-green-500/20 to-emerald-500/20 rounded-xl">
+                    <Shield className="w-8 h-8 text-green-400" />
+                  </div>
+                  <div className="p-3 bg-gradient-to-br from-blue-500/20 to-cyan-500/20 rounded-xl">
+                    <Lock className="w-6 h-6 text-blue-400" />
+                  </div>
+                </motion.div>
+                <motion.h2
+                  className="text-3xl font-bold text-white mb-3"
+                  initial={{ opacity: 0, y: 20 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  transition={{ delay: 0.4 }}
+                >
+                  Welcome Back
+                </motion.h2>
+                <motion.p
+                  className="text-gray-400 text-sm"
+                  initial={{ opacity: 0 }}
+                  animate={{ opacity: 1 }}
+                  transition={{ delay: 0.5 }}
+                >
+                  Sign in to access your MCP Hub dashboard and start building
+                </motion.p>
               </div>
 
               {/* Login Buttons */}
-              <div className="space-y-4">
-                <SignInButton
-                  provider="github"
-                  icon={<Github className="w-6 h-6" />}
-                  label="Continue with IBM GitHub"
-                  description="Enterprise GitHub authentication"
-                />
-
-                <SignInButton
-                  provider="ibmw3id"
-                  icon={<Zap className="w-6 h-6" />}
-                  label="Continue with IBM W3ID"
-                  description="IBM W3 Single Sign-On"
-                />
+              <div className="space-y-4 relative z-10">
+                <motion.div
+                  initial={{ opacity: 0, y: 20 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  transition={{ delay: 0.6 }}
+                >
+                  <SignInButton
+                    provider="github"
+                    icon={<Github className="w-6 h-6" />}
+                    label="Continue with IBM GitHub"
+                    description="Enterprise GitHub authentication"
+                  />
+                </motion.div>
               </div>
 
               {/* Security Notice */}
               <motion.div
                 initial={{ opacity: 0 }}
                 animate={{ opacity: 1 }}
-                transition={{ delay: 1 }}
-                className="mt-6 p-4 bg-gray-800/30 rounded-lg border border-gray-700/50"
+                transition={{ delay: 0.8 }}
+                className="mt-6 p-4 bg-gray-800/30 rounded-lg border border-gray-700/50 relative z-10"
               >
-                <div className="flex items-center space-x-2 text-sm text-gray-300">
-                  <Shield className="w-4 h-4 text-green-400 flex-shrink-0" />
-                  <span>
-                    Your authentication is secured with enterprise-grade
-                    encryption and IBM identity verification.
-                  </span>
+                <div className="flex items-start space-x-3 text-sm text-gray-300">
+                  <Shield className="w-5 h-5 text-green-400 flex-shrink-0 mt-0.5" />
+                  <div>
+                    <p className="font-semibold text-white mb-1">
+                      Enterprise Security
+                    </p>
+                    <p className="text-xs text-gray-400">
+                      Your authentication is secured with enterprise-grade
+                      encryption and IBM identity verification.
+                    </p>
+                  </div>
+                </div>
+              </motion.div>
+
+              {/* Additional Info */}
+              <motion.div
+                initial={{ opacity: 0 }}
+                animate={{ opacity: 1 }}
+                transition={{ delay: 1 }}
+                className="mt-6 text-center relative z-10"
+              >
+                <div className="flex items-center justify-center space-x-2 text-xs text-gray-500">
+                  <Sparkles className="w-3 h-3" />
+                  <span>Powered by Model Context Protocol</span>
+                  <Sparkles className="w-3 h-3" />
                 </div>
               </motion.div>
             </div>

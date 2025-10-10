@@ -201,6 +201,29 @@ export function useProjectProfiles() {
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
+  // Fetch profiles on mount
+  useEffect(() => {
+    const fetchProfiles = async () => {
+      try {
+        setIsLoading(true);
+        const response = await fetch("/api/composition/profiles");
+        const result = await response.json();
+
+        if (result.success) {
+          setProfiles(result.data || []);
+        } else {
+          console.error("Failed to fetch profiles:", result.error);
+        }
+      } catch (error) {
+        console.error("Error fetching profiles:", error);
+      } finally {
+        setIsLoading(false);
+      }
+    };
+
+    fetchProfiles();
+  }, []);
+
   const createProfile = useCallback(
     async (
       name: string,
@@ -254,10 +277,29 @@ export function useProjectProfiles() {
   );
 
   const deleteProfile = useCallback(
-    (profileId: string) => {
-      setProfiles((prev) => prev.filter((p) => p.id !== profileId));
-      if (currentProfile?.id === profileId) {
-        setCurrentProfile(null);
+    async (profileId: string) => {
+      try {
+        setIsLoading(true);
+        const response = await fetch(`/api/composition/profiles/${profileId}`, {
+          method: "DELETE",
+        });
+
+        const result = await response.json();
+
+        if (result.success) {
+          setProfiles((prev) => prev.filter((p) => p.id !== profileId));
+          if (currentProfile?.id === profileId) {
+            setCurrentProfile(null);
+          }
+          return true;
+        } else {
+          throw new Error(result.error || "Failed to delete profile");
+        }
+      } catch (error) {
+        setError("Failed to delete project profile");
+        throw error;
+      } finally {
+        setIsLoading(false);
       }
     },
     [currentProfile]
@@ -369,6 +411,10 @@ export function useCompositionUI() {
     setUIState((prev) => ({ ...prev, viewMode: mode }));
   }, []);
 
+  const setSelectedServers = useCallback((servers: CompositionServer[]) => {
+    setUIState((prev) => ({ ...prev, selectedServers: servers }));
+  }, []);
+
   return {
     uiState,
     updateUIState,
@@ -380,6 +426,7 @@ export function useCompositionUI() {
     updateFilters,
     setSearchQuery,
     setViewMode,
+    setSelectedServers,
   };
 }
 

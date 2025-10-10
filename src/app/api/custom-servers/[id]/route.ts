@@ -1,19 +1,38 @@
 import { NextRequest, NextResponse } from "next/server";
 import { getDatabase } from "@/lib/db/mongodb";
+import { auth } from "@/auth";
 
 export async function GET(
   request: NextRequest,
   { params }: { params: Promise<{ id: string }> }
 ) {
   try {
+    // Get the current user session
+    const session = await auth();
+
+    if (!session?.user?.id) {
+      return NextResponse.json(
+        { success: false, error: "Unauthorized" },
+        { status: 401 }
+      );
+    }
+
     const { id } = await params;
-    
+
     const db = await getDatabase();
-    const customServer = await db.collection("custom_servers").findOne({ id });
-    
+
+    // Find server and verify ownership
+    const customServer = await db.collection("custom_servers").findOne({
+      id,
+      userId: session.user.id, // Ensure user can only access their own servers
+    });
+
     if (!customServer) {
       return NextResponse.json(
-        { success: false, error: "Custom server not found" },
+        {
+          success: false,
+          error: "Custom server not found or you don't have access to it",
+        },
         { status: 404 }
       );
     }
@@ -36,20 +55,37 @@ export async function DELETE(
   { params }: { params: Promise<{ id: string }> }
 ) {
   try {
+    // Get the current user session
+    const session = await auth();
+
+    if (!session?.user?.id) {
+      return NextResponse.json(
+        { success: false, error: "Unauthorized" },
+        { status: 401 }
+      );
+    }
+
     const { id } = await params;
-    
+
     const db = await getDatabase();
-    
-    // Remove from custom_servers collection
-    const deleteResult = await db.collection("custom_servers").deleteOne({ id });
-    
+
+    // Remove from custom_servers collection, but only if user owns it
+    const deleteResult = await db.collection("custom_servers").deleteOne({
+      id,
+      userId: session.user.id, // Ensure user can only delete their own servers
+    });
+
     if (deleteResult.deletedCount === 0) {
       return NextResponse.json(
-        { success: false, error: "Custom server not found" },
+        {
+          success: false,
+          error:
+            "Custom server not found or you don't have permission to delete it",
+        },
         { status: 404 }
       );
     }
-    
+
     // Also remove from main servers collection
     await db.collection("mcp_servers").deleteOne({ customServerId: id });
 

@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { getDatabase } from "@/lib/db/mongodb";
 import { ObjectId } from "mongodb";
 import { SelectedServer, SelectedTool } from "@/types/custom-server";
+import { auth } from "@/auth";
 
 interface CustomServerRequest {
   name: string;
@@ -21,13 +22,27 @@ interface CustomServerRequest {
 
 export async function GET() {
   try {
+    // Get the current user session
+    const session = await auth();
+
+    if (!session?.user?.id) {
+      return NextResponse.json(
+        { success: false, error: "Unauthorized" },
+        { status: 401 }
+      );
+    }
+
     const db = await getDatabase();
+
+    // Filter custom servers by userId
     const customServers = await db
       .collection("custom_servers")
-      .find({})
+      .find({ userId: session.user.id })
       .toArray();
 
-    console.log(`Found ${customServers.length} custom servers in database`);
+    console.log(
+      `Found ${customServers.length} custom servers for user ${session.user.id}`
+    );
 
     return NextResponse.json({
       success: true,
@@ -45,6 +60,19 @@ export async function GET() {
 
 export async function POST(request: NextRequest) {
   try {
+    // Get the current user session
+    const session = await auth();
+
+    if (!session?.user?.id) {
+      return NextResponse.json(
+        {
+          success: false,
+          error: "Unauthorized. Please log in to create custom servers.",
+        },
+        { status: 401 }
+      );
+    }
+
     const body: CustomServerRequest = await request.json();
     const {
       name,
@@ -57,6 +85,8 @@ export async function POST(request: NextRequest) {
     } = body;
 
     console.log("Custom server request received:", {
+      userId: session.user.id,
+      userName: session.user.name,
       name,
       selectedServersCount: selectedServers?.length,
       totalTools: selectedServers?.reduce((sum, s) => sum + s.tools.length, 0),
@@ -120,6 +150,9 @@ export async function POST(request: NextRequest) {
     // Create custom server document
     const customServer = {
       id: new ObjectId().toString(),
+      userId: session.user.id, // Add user ID for filtering
+      userName: session.user.name || "Unknown User", // Store user name for reference
+      userEmail: session.user.email || "", // Store user email for reference
       name,
       description,
       category,

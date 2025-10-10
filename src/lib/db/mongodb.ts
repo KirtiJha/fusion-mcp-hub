@@ -81,5 +81,10 @@ export async function getCategoriesCollection() {
   return db.collection("server_categories");
 }
 
+export async function getProjectProfilesCollection() {
+  const db = await getDatabase();
+  return db.collection("project_profiles");
+}
+
 // Only export client in server-side context
 export { client };
