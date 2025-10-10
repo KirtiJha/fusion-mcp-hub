@@ -140,27 +140,28 @@ export function MCPServerSetupRequirements({
   const generateMcpJsonConfig = () => {
     const servers: Record<
       string,
-      { command: string; args: string[]; env: Record<string, string> }
+      {
+        command: string;
+        args: string[];
+        env: Record<string, string>;
+        type: string;
+      }
     > = {};
 
     selectedServers.forEach((server) => {
       const config = getServerConfig(server.serverId, server.serverName);
-      // Use server ID directly as the key in mcp.json
+      // Use server ID directly as the key - tool-agnostic format
       servers[server.serverId] = {
         command: config.config.command,
         args: config.config.args,
         env: config.config.env,
+        type: "stdio",
       };
     });
 
-    return {
-      mcpVersion: "2024-11-05",
-      clients: {
-        claude: {
-          mcpServers: servers,
-        },
-      },
-    };
+    // Return just the server configurations without tool-specific wrappers
+    // Users can add these to their AI tool's config file structure
+    return servers;
   };
 
   const mcpConfigJson = JSON.stringify(generateMcpJsonConfig(), null, 2);
@@ -179,14 +180,14 @@ export function MCPServerSetupRequirements({
         <div className="text-slate-300 space-y-2">
           <p>
             ⚠️ <strong>Important:</strong> For your custom server to work
-            properly, the parent MCP servers need to be configured in your local{" "}
-            <code className="bg-slate-700 px-2 py-1 rounded">mcp.json</code>{" "}
-            file first.
+            properly, the parent MCP servers need to be configured in your AI
+            tool&apos;s MCP configuration first.
           </p>
           <p className="text-sm text-slate-400">
             Since this application runs on a server, we cannot directly modify
             your local configuration. Please follow the setup instructions below
-            for each selected server.
+            for each selected server, then add the configurations to your AI
+            tool&apos;s config file.
           </p>
         </div>
       </CardHeader>
@@ -273,7 +274,7 @@ export function MCPServerSetupRequirements({
                       <div>
                         <h5 className="font-semibold text-white mb-2 flex items-center gap-2">
                           <Code className="w-4 h-4 text-blue-400" />
-                          mcp.json Configuration
+                          Server Configuration
                         </h5>
                         <div className="bg-slate-800 rounded-lg p-3 relative">
                           <Button
@@ -348,34 +349,34 @@ export function MCPServerSetupRequirements({
           })}
         </div>
 
-        {/* Complete mcp.json configuration */}
+        {/* Server Configuration Summary */}
         <div className="space-y-3">
           <h4 className="text-lg font-semibold text-white flex items-center gap-2">
             <Settings className="w-4 h-4 text-green-400" />
-            Complete mcp.json Configuration
+            Required Server Configurations
           </h4>
           <p className="text-sm text-slate-400">
-            Add this configuration to your{" "}
-            <code className="bg-slate-700 px-2 py-1 rounded">mcp.json</code>{" "}
-            file located at:
+            Add these server configurations to your AI tool&apos;s MCP
+            configuration file. Each AI tool uses a different structure - wrap
+            these configurations appropriately:
           </p>
           <ul className="text-sm text-slate-400 ml-4 space-y-1">
             <li>
-              • macOS:{" "}
-              <code className="bg-slate-700 px-2 py-1 rounded">
-                ~/Library/Application Support/Code/User/mcp.json
+              • VS Code:{" "}
+              <code className="bg-slate-700 px-1 py-0.5 rounded text-xs">
+                {'{ "servers": { ... } }'}
               </code>
             </li>
             <li>
-              • Windows:{" "}
-              <code className="bg-slate-700 px-2 py-1 rounded">
-                %APPDATA%\Code\User\mcp.json
+              • Claude Desktop:{" "}
+              <code className="bg-slate-700 px-1 py-0.5 rounded text-xs">
+                {'{ "mcpServers": { ... } }'}
               </code>
             </li>
             <li>
-              • Linux:{" "}
-              <code className="bg-slate-700 px-2 py-1 rounded">
-                ~/.config/Code/User/mcp.json
+              • Cline:{" "}
+              <code className="bg-slate-700 px-1 py-0.5 rounded text-xs">
+                Check Cline&apos;s documentation
               </code>
             </li>
           </ul>
@@ -384,7 +385,7 @@ export function MCPServerSetupRequirements({
             <CardContent className="p-4">
               <div className="flex justify-between items-center mb-3">
                 <span className="text-sm font-medium text-slate-300">
-                  mcp.json
+                  Server Configurations
                 </span>
                 <Button
                   size="sm"
@@ -393,7 +394,7 @@ export function MCPServerSetupRequirements({
                   onClick={() => copyToClipboard(mcpConfigJson)}
                 >
                   <Copy className="w-4 h-4" />
-                  Copy Configuration
+                  Copy Configurations
                 </Button>
               </div>
               <pre className="text-xs text-slate-300 overflow-x-auto bg-slate-900 p-3 rounded">
@@ -418,7 +419,7 @@ export function MCPServerSetupRequirements({
               • Test each server individually before using the custom server
             </li>
             <li>
-              • Restart your MCP client (Claude Desktop, etc.) after
+              • Restart your AI tool (VS Code, Claude Desktop, etc.) after
               configuration changes
             </li>
           </ul>

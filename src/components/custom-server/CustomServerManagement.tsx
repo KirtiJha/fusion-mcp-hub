@@ -19,14 +19,10 @@ import {
   Copy,
   Check,
   Server,
-  FileText,
   Eye,
   Settings,
   Layers,
-  Wrench,
-  Activity,
   Zap,
-  ChevronRight,
 } from "lucide-react";
 
 interface SelectedServer {
@@ -81,8 +77,6 @@ export function CustomServerManagement() {
     null
   );
   const [showDetailsModal, setShowDetailsModal] = useState(false);
-  const [showHealthModal, setShowHealthModal] = useState(false);
-  const [showToolsModal, setShowToolsModal] = useState(false);
 
   useEffect(() => {
     fetchCustomServers();
@@ -139,18 +133,6 @@ export function CustomServerManagement() {
     setSelectedServer(server);
     setShowDetailsModal(true);
   };
-
-  const openHealthModal = (server: CustomServer) => {
-    setSelectedServer(server);
-    setShowHealthModal(true);
-  };
-
-  const openToolsModal = (server: CustomServer) => {
-    setSelectedServer(server);
-    setShowToolsModal(true);
-  };
-
-  // Remove old alert-based functions - we'll use modals instead
 
   if (loading) {
     return (
@@ -244,13 +226,9 @@ export function CustomServerManagement() {
                     </div>
                     <Badge
                       variant="secondary"
-                      className={`text-xs px-2 py-1 ${
-                        server.deploymentStatus === "running"
-                          ? "bg-green-500/20 text-green-300 border-green-400/50"
-                          : "bg-blue-500/20 text-blue-300 border-blue-400/50"
-                      }`}
+                      className="text-xs px-2 py-1 bg-green-500/20 text-green-300 border-green-400/50"
                     >
-                      {server.deploymentStatus === "running" ? "🟢" : "📦"}
+                      📦
                     </Badge>
                   </div>
                 </div>
@@ -262,7 +240,7 @@ export function CustomServerManagement() {
                   </p>
 
                   {/* Quick Stats */}
-                  <div className="grid grid-cols-3 gap-2 p-3 bg-slate-700/20 rounded-lg">
+                  <div className="grid grid-cols-2 gap-2 p-3 bg-slate-700/20 rounded-lg">
                     <div className="text-center">
                       <div className="text-lg font-bold text-blue-400">
                         {server.selectedServers.length}
@@ -274,12 +252,6 @@ export function CustomServerManagement() {
                         {totalTools}
                       </div>
                       <div className="text-xs text-slate-400">Tools</div>
-                    </div>
-                    <div className="text-center">
-                      <div className="text-lg font-bold text-green-400">
-                        {server.deploymentConfig.port}
-                      </div>
-                      <div className="text-xs text-slate-400">Port</div>
                     </div>
                   </div>
 
@@ -331,37 +303,25 @@ export function CustomServerManagement() {
                       </Button>
                     </div>
 
-                    {/* Secondary Actions */}
-                    <div className="grid grid-cols-3 gap-1">
-                      <Button
-                        size="sm"
-                        variant="outline"
-                        onClick={() => copyMcpConfig(server)}
-                        className="text-xs"
-                      >
-                        {copiedConfig === server.id ? (
-                          <Check className="w-3 h-3" />
-                        ) : (
-                          <Copy className="w-3 h-3" />
-                        )}
-                      </Button>
-                      <Button
-                        size="sm"
-                        variant="outline"
-                        onClick={() => openHealthModal(server)}
-                        className="text-xs"
-                      >
-                        <Activity className="w-3 h-3" />
-                      </Button>
-                      <Button
-                        size="sm"
-                        variant="outline"
-                        onClick={() => openToolsModal(server)}
-                        className="text-xs"
-                      >
-                        <Wrench className="w-3 h-3" />
-                      </Button>
-                    </div>
+                    {/* Secondary Actions - Only Copy Config */}
+                    <Button
+                      size="sm"
+                      variant="outline"
+                      onClick={() => copyMcpConfig(server)}
+                      className="text-xs w-full"
+                    >
+                      {copiedConfig === server.id ? (
+                        <>
+                          <Check className="w-3 h-3 mr-2" />
+                          Copied!
+                        </>
+                      ) : (
+                        <>
+                          <Copy className="w-3 h-3 mr-2" />
+                          Copy Config
+                        </>
+                      )}
+                    </Button>
 
                     {/* Management Actions */}
                     <div className="grid grid-cols-2 gap-1">
@@ -521,7 +481,6 @@ export function CustomServerManagement() {
                           </Badge>
                         </div>
                         <div className="text-xs text-slate-400 space-y-1">
-                          <div>Endpoint: {sourceServer.endpoint}</div>
                           <div>
                             Type: {sourceServer.isLocal ? "Local" : "Remote"}
                           </div>
@@ -618,217 +577,6 @@ export function CustomServerManagement() {
                 </TabsContent>
               </div>
             </Tabs>
-          )}
-        </DialogContent>
-      </Dialog>
-
-      {/* Health Instructions Modal */}
-      <Dialog open={showHealthModal} onOpenChange={setShowHealthModal}>
-        <DialogContent className="max-w-2xl">
-          <DialogHeader>
-            <DialogTitle className="flex items-center gap-2">
-              <Activity className="w-5 h-5 text-green-400" />
-              Health Endpoint Instructions
-            </DialogTitle>
-          </DialogHeader>
-
-          {selectedServer && (
-            <div className="space-y-4">
-              <Alert className="border-green-500 bg-green-500/10">
-                <Activity className="h-4 w-4" />
-                <AlertDescription className="text-green-300">
-                  Follow these steps to test the health endpoint for{" "}
-                  <strong>{selectedServer.name}</strong>
-                </AlertDescription>
-              </Alert>
-
-              <div className="space-y-4">
-                <div className="bg-slate-700/20 p-4 rounded-lg">
-                  <h4 className="font-semibold text-white mb-2 flex items-center gap-2">
-                    <span className="bg-blue-500 text-white rounded-full w-6 h-6 flex items-center justify-center text-sm">
-                      1
-                    </span>
-                    Deploy the Server
-                  </h4>
-                  <div className="space-y-2 text-sm text-slate-300">
-                    <p>
-                      1. Click &quot;Download&quot; to get the server package
-                    </p>
-                    <p>2. Extract the ZIP file</p>
-                    <p>
-                      3. Run:{" "}
-                      <code className="bg-slate-800 px-2 py-1 rounded">
-                        npm install
-                      </code>
-                    </p>
-                    <p>
-                      4. Run:{" "}
-                      <code className="bg-slate-800 px-2 py-1 rounded">
-                        npm start
-                      </code>
-                    </p>
-                  </div>
-                </div>
-
-                <div className="bg-slate-700/20 p-4 rounded-lg">
-                  <h4 className="font-semibold text-white mb-2 flex items-center gap-2">
-                    <span className="bg-blue-500 text-white rounded-full w-6 h-6 flex items-center justify-center text-sm">
-                      2
-                    </span>
-                    Test Health Endpoint
-                  </h4>
-                  <div className="space-y-2 text-sm text-slate-300">
-                    <p>
-                      <strong>URL:</strong>{" "}
-                      <code className="bg-slate-800 px-2 py-1 rounded">
-                        {selectedServer.healthEndpoint}
-                      </code>
-                    </p>
-                    <p>
-                      <strong>Method:</strong> GET
-                    </p>
-                    <p>
-                      <strong>Expected:</strong> Server status and metadata
-                    </p>
-                  </div>
-                </div>
-
-                <div className="bg-slate-700/20 p-4 rounded-lg">
-                  <h4 className="font-semibold text-white mb-2 flex items-center gap-2">
-                    <span className="bg-blue-500 text-white rounded-full w-6 h-6 flex items-center justify-center text-sm">
-                      3
-                    </span>
-                    Verify Response
-                  </h4>
-                  <div className="space-y-1 text-sm text-slate-300">
-                    <p>The health endpoint should return:</p>
-                    <ul className="list-disc list-inside ml-4 space-y-1">
-                      <li>Server status and name</li>
-                      <li>Available tools count</li>
-                      <li>Timestamp and version info</li>
-                    </ul>
-                  </div>
-                </div>
-
-                <Alert className="border-blue-500 bg-blue-500/10">
-                  <FileText className="h-4 w-4" />
-                  <AlertDescription className="text-blue-300">
-                    <strong>TIP:</strong> Server runs on port{" "}
-                    {selectedServer.deploymentConfig.port}
-                  </AlertDescription>
-                </Alert>
-              </div>
-            </div>
-          )}
-        </DialogContent>
-      </Dialog>
-
-      {/* Tools Instructions Modal */}
-      <Dialog open={showToolsModal} onOpenChange={setShowToolsModal}>
-        <DialogContent className="max-w-3xl">
-          <DialogHeader>
-            <DialogTitle className="flex items-center gap-2">
-              <Wrench className="w-5 h-5 text-purple-400" />
-              Tools Endpoint Instructions
-            </DialogTitle>
-          </DialogHeader>
-
-          {selectedServer && (
-            <div className="space-y-4">
-              <Alert className="border-purple-500 bg-purple-500/10">
-                <Wrench className="h-4 w-4" />
-                <AlertDescription className="text-purple-300">
-                  Test the tools endpoint for{" "}
-                  <strong>{selectedServer.name}</strong> with{" "}
-                  {selectedServer.selectedServers.reduce(
-                    (total, s) => total + s.tools.length,
-                    0
-                  )}{" "}
-                  available tools
-                </AlertDescription>
-              </Alert>
-
-              <div className="space-y-4">
-                <div className="bg-slate-700/20 p-4 rounded-lg">
-                  <h4 className="font-semibold text-white mb-2 flex items-center gap-2">
-                    <span className="bg-purple-500 text-white rounded-full w-6 h-6 flex items-center justify-center text-sm">
-                      1
-                    </span>
-                    Deploy the Server First
-                  </h4>
-                  <div className="space-y-2 text-sm text-slate-300">
-                    <p>1. Download and extract the server package</p>
-                    <p>
-                      2. Run:{" "}
-                      <code className="bg-slate-800 px-2 py-1 rounded">
-                        npm install && npm start
-                      </code>
-                    </p>
-                  </div>
-                </div>
-
-                <div className="bg-slate-700/20 p-4 rounded-lg">
-                  <h4 className="font-semibold text-white mb-2 flex items-center gap-2">
-                    <span className="bg-purple-500 text-white rounded-full w-6 h-6 flex items-center justify-center text-sm">
-                      2
-                    </span>
-                    Test Tools Endpoint
-                  </h4>
-                  <div className="space-y-2 text-sm text-slate-300">
-                    <p>
-                      <strong>URL:</strong>{" "}
-                      <code className="bg-slate-800 px-2 py-1 rounded">
-                        {selectedServer.toolsEndpoint}
-                      </code>
-                    </p>
-                    <p>
-                      <strong>Method:</strong> GET
-                    </p>
-                    <p>
-                      <strong>Returns:</strong> List of{" "}
-                      {selectedServer.selectedServers.reduce(
-                        (total, s) => total + s.tools.length,
-                        0
-                      )}{" "}
-                      available tools
-                    </p>
-                  </div>
-                </div>
-
-                <div className="bg-slate-700/20 p-4 rounded-lg">
-                  <h4 className="font-semibold text-white mb-2 flex items-center gap-2">
-                    <span className="bg-purple-500 text-white rounded-full w-6 h-6 flex items-center justify-center text-sm">
-                      3
-                    </span>
-                    Available Tools
-                  </h4>
-                  <div className="space-y-2 text-sm text-slate-300">
-                    <p>Your server combines tools from:</p>
-                    <div className="space-y-1 ml-4">
-                      {selectedServer.selectedServers.map((s, idx) => (
-                        <div key={idx} className="flex items-center gap-2">
-                          <ChevronRight className="w-3 h-3" />
-                          <span>
-                            {s.serverName} ({s.tools.length} tools)
-                          </span>
-                        </div>
-                      ))}
-                    </div>
-                  </div>
-                </div>
-
-                <Alert className="border-yellow-500 bg-yellow-500/10">
-                  <Zap className="h-4 w-4" />
-                  <AlertDescription className="text-yellow-300">
-                    <strong>TIP:</strong> Use POST{" "}
-                    <code className="bg-slate-800 px-1 rounded">
-                      {selectedServer.serverUrl}/execute/&#123;toolName&#125;
-                    </code>{" "}
-                    to run tools
-                  </AlertDescription>
-                </Alert>
-              </div>
-            </div>
           )}
         </DialogContent>
       </Dialog>

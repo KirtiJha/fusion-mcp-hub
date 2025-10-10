@@ -767,25 +767,16 @@ function generatePackageJson(config: CustomServerRequest): string {
 function generateMcpConfig(
   config: CustomServerRequest
 ): Record<string, unknown> {
-  const { name, deploymentConfig } = config;
+  const { name } = config;
   const serverKey = name.toLowerCase().replace(/\s+/g, "-");
 
+  // Return just the server-specific config without the "servers" wrapper
+  // This makes it tool-agnostic and easy to add to any MCP config file
   return {
-    servers: {
-      // STDIO configuration
-      [serverKey]: {
-        command: "node",
-        args: ["server.js", "stdio"],
-        type: "stdio",
-      },
-      // HTTP configuration
-      [`${serverKey}-http`]: {
-        url: `http://localhost:${deploymentConfig.port}/mcp`,
-        headers: {
-          Authorization: "Bearer custom-server-key",
-        },
-        type: "http",
-      },
+    [serverKey]: {
+      command: "node",
+      args: ["server.js", "stdio"],
+      type: "stdio",
     },
   };
 }

@@ -309,7 +309,7 @@ export function ServerConfigurationModal({
                       <Textarea
                         value={pastedJson}
                         onChange={(e) => setPastedJson(e.target.value)}
-                        placeholder='{"servers": {"example-server": {"command": "node", "args": ["server.js"]}}}'
+                        placeholder='{"example-server": {"command": "node", "args": ["server.js"], "type": "stdio"}}'
                         className="min-h-[200px] font-mono text-sm bg-slate-900 border-slate-700"
                       />
                       <div className="flex justify-center">

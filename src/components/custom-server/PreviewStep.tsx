@@ -318,7 +318,7 @@ app.listen(PORT, () => {
               Back
             </Button>
             <Button onClick={onNext} className="flex items-center gap-2">
-              Deploy Server
+              Create Server
               <ArrowRight className="w-4 h-4" />
             </Button>
           </div>

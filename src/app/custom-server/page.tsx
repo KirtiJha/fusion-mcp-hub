@@ -55,9 +55,9 @@ const STEPS = [
   },
   {
     id: 5,
-    name: "Deploy",
+    name: "Create",
     icon: Rocket,
-    description: "Deploy your custom server",
+    description: "Create your custom server",
   },
 ];
 
@@ -295,7 +295,7 @@ function CustomServerPage() {
             </h1>
             <p className="text-xl text-slate-300 max-w-2xl mx-auto">
               Create your own custom MCP server by selecting specific tools from
-              multiple servers and deploying them as a unified solution.
+              multiple servers and packaging them as a unified solution.
             </p>
           </div>
 

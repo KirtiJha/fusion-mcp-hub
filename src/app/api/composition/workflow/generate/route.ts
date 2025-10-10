@@ -128,15 +128,16 @@ function generateMcpConfig(config: {
   const { name, deploymentConfig } = config;
   const serverNameKebab = name.toLowerCase().replace(/\s+/g, "-");
 
+  // Return just the server-specific config without the "mcpServers" wrapper
+  // This makes it tool-agnostic and easy to add to any MCP config file
   return {
-    mcpServers: {
-      [serverNameKebab]: {
-        command: "node",
-        args: ["/path/to/your/server/index.js"],
-        env: {
-          BRIDGE_PORT: deploymentConfig.port.toString(),
-        },
+    [serverNameKebab]: {
+      command: "node",
+      args: ["/path/to/your/server/index.js"],
+      env: {
+        BRIDGE_PORT: deploymentConfig.port.toString(),
       },
+      type: "stdio",
     },
   };
 }

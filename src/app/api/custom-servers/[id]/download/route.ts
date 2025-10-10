@@ -568,37 +568,22 @@ curl http://localhost:${deploymentConfig.port}${deploymentConfig.healthEndpoint}
 curl http://localhost:${deploymentConfig.port}${deploymentConfig.toolsEndpoint}
 \`\`\`
 
-## 🔧 VS Code Integration
+## 🔧 MCP Configuration
 
-Add to your \`mcp.json\`:
+Add this configuration to your AI tool's MCP config file:
 
-### STDIO Configuration
 \`\`\`json
-{
-  "servers": {
-    "${name.toLowerCase().replace(/\s+/g, "-")}": {
-      "command": "node",
-      "args": ["server.js", "stdio"],
-      "type": "stdio"
-    }
-  }
+"${name.toLowerCase().replace(/\s+/g, "-")}": {
+  "command": "node",
+  "args": ["server.js", "stdio"],
+  "type": "stdio"
 }
 \`\`\`
 
-### HTTP Configuration
-\`\`\`json
-{
-  "servers": {
-    "${name.toLowerCase().replace(/\s+/g, "-")}-http": {
-      "url": "http://localhost:${deploymentConfig.port}/mcp",
-      "headers": {
-        "Authorization": "Bearer custom-server-key"
-      },
-      "type": "http"
-    }
-  }
-}
-\`\`\`
+**Config File Locations:**
+- VS Code: \`~/Library/Application Support/Code/User/mcp.json\` (macOS)
+- Claude Desktop: \`~/Library/Application Support/Claude/claude_desktop_config.json\` (macOS)
+- Cline: \`~/.cline/mcp_settings.json\`
 
 ## 📡 API Endpoints
 
@@ -664,25 +649,14 @@ export async function GET(
     );
     zip.file("README.md", readme);
 
-    // Generate MCP configuration for both modes
+    // Generate MCP configuration - just the server entry without "servers" wrapper
+    // This makes it easy to add to any AI tool's mcp.json
+    const serverKey = customServer.name.toLowerCase().replace(/\s+/g, "-");
     const mcpConfig = {
-      servers: {
-        // STDIO configuration
-        [customServer.name.toLowerCase().replace(/\s+/g, "-")]: {
-          command: "node",
-          args: ["server.js", "stdio"],
-          type: "stdio",
-        },
-        // HTTP configuration
-        [`${customServer.name.toLowerCase().replace(/\s+/g, "-")}-http`]: {
-          url: `http://localhost:${
-            customServer.deploymentConfig?.port || 4000
-          }/mcp`,
-          headers: {
-            Authorization: "Bearer custom-server-key",
-          },
-          type: "http",
-        },
+      [serverKey]: {
+        command: "node",
+        args: ["server.js", "stdio"],
+        type: "stdio",
       },
     };
 
