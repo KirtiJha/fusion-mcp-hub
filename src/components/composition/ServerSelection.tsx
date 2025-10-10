@@ -313,10 +313,13 @@ export function ServerSelection({
                       </div>
                       <div>
                         <h4 className="font-medium text-white">
-                          {selectedServer.alias || server.name}
+                          {server.name}
                         </h4>
                         <p className="text-xs text-slate-400">
-                          {selectedServer.selectedTools.length} tools selected
+                          {selectedServer.alias &&
+                          selectedServer.alias !== server.name
+                            ? `${selectedServer.alias} • ${selectedServer.selectedTools.length} tools`
+                            : `${selectedServer.selectedTools.length} tools selected`}
                         </p>
                       </div>
                     </div>

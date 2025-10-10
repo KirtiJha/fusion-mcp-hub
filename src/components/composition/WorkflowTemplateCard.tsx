@@ -7,15 +7,15 @@ import { Button } from "@/components/ui/button";
 import {
   Clock,
   Users,
-  Star,
   Zap,
-  CheckCircle,
   ArrowRight,
   Play,
-  Copy,
   Heart,
+  Edit,
+  Trash2,
 } from "lucide-react";
 import { WorkflowTemplate } from "@/types/composition";
+import { Session } from "next-auth";
 
 interface WorkflowTemplateCardProps {
   template: WorkflowTemplate;
@@ -24,6 +24,9 @@ interface WorkflowTemplateCardProps {
   onPreview: (template: WorkflowTemplate) => void;
   onFavorite?: (templateId: string) => void;
   isFavorited?: boolean;
+  session?: Session | null;
+  onEdit?: (template: WorkflowTemplate) => void;
+  onDelete?: (template: WorkflowTemplate) => void;
 }
 
 export function WorkflowTemplateCard({
@@ -33,12 +36,22 @@ export function WorkflowTemplateCard({
   onPreview,
   onFavorite,
   isFavorited = false,
+  session,
+  onEdit,
+  onDelete,
 }: WorkflowTemplateCardProps) {
   const complexityColor = {
     beginner: "bg-green-500/20 text-green-300 border-green-500/30",
     intermediate: "bg-yellow-500/20 text-yellow-300 border-yellow-500/30",
     advanced: "bg-red-500/20 text-red-300 border-red-500/30",
   };
+
+  // Check if current user is the creator - compare by email or id
+  const isCreator =
+    session?.user &&
+    (template.createdBy === session.user.id ||
+      template.createdBy === session.user.email ||
+      template.createdByEmail === session.user.email);
 
   const handleSelect = (e: React.MouseEvent) => {
     e.stopPropagation();
@@ -48,6 +61,16 @@ export function WorkflowTemplateCard({
   const handlePreview = (e: React.MouseEvent) => {
     e.stopPropagation();
     onPreview(template);
+  };
+
+  const handleEdit = (e: React.MouseEvent) => {
+    e.stopPropagation();
+    if (onEdit) onEdit(template);
+  };
+
+  const handleDelete = (e: React.MouseEvent) => {
+    e.stopPropagation();
+    if (onDelete) onDelete(template);
   };
 
   const handleFavorite = (e: React.MouseEvent) => {
@@ -113,17 +136,20 @@ export function WorkflowTemplateCard({
             >
               {template.complexity}
             </Badge>
-            {template.isOfficial && (
-              <Badge className="text-xs bg-blue-500/20 text-blue-300 border-blue-500/30">
-                <CheckCircle className="w-3 h-3 mr-1" />
-                Official
-              </Badge>
-            )}
-            <div className="flex items-center text-xs text-slate-400">
-              <Star className="w-3 h-3 mr-1 fill-current text-yellow-400" />
-              {template.popularity}
-            </div>
           </div>
+
+          {/* Creator info */}
+          {template.createdByName && (
+            <div className="flex items-center space-x-2 mb-3 text-xs text-slate-400">
+              <Users className="w-3 h-3" />
+              <span>
+                Created by{" "}
+                <span className="text-slate-300 font-medium">
+                  {template.createdByName}
+                </span>
+              </span>
+            </div>
+          )}
 
           {/* Description */}
           <p className="text-sm text-slate-300 line-clamp-2 leading-relaxed">
@@ -184,6 +210,28 @@ export function WorkflowTemplateCard({
 
           {/* Action buttons */}
           <div className="flex space-x-2">
+            {isCreator && onEdit && (
+              <Button
+                onClick={handleEdit}
+                variant="outline"
+                size="sm"
+                className="text-slate-300 border-slate-600 hover:bg-slate-700 hover:border-slate-500"
+                title="Edit template"
+              >
+                <Edit className="w-3 h-3" />
+              </Button>
+            )}
+            {isCreator && onDelete && (
+              <Button
+                onClick={handleDelete}
+                variant="outline"
+                size="sm"
+                className="text-red-400 border-slate-600 hover:bg-red-900/20 hover:border-red-500"
+                title="Delete template"
+              >
+                <Trash2 className="w-3 h-3" />
+              </Button>
+            )}
             <Button
               onClick={handlePreview}
               variant="outline"
@@ -206,23 +254,14 @@ export function WorkflowTemplateCard({
 
           {/* Server preview */}
           <div className="mt-4 pt-4 border-t border-slate-700">
-            <div className="flex items-center justify-between">
-              <p className="text-xs text-slate-500">Includes servers:</p>
-              <button
-                title="Copy configuration"
-                className="text-xs text-blue-400 hover:text-blue-300 transition-colors"
-              >
-                <Copy className="w-3 h-3 inline mr-1" />
-                Copy config
-              </button>
-            </div>
+            <p className="text-xs text-slate-500 mb-2">Includes servers:</p>
             <div className="flex flex-wrap gap-1 mt-2">
               {template.servers.slice(0, 2).map((server) => (
                 <Badge
                   key={server.serverId}
                   className="text-xs bg-slate-700/80 text-slate-300 border-slate-600"
                 >
-                  {server.alias || server.serverName}
+                  {server.serverName}
                 </Badge>
               ))}
               {template.servers.length > 2 && (

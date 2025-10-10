@@ -86,5 +86,10 @@ export async function getProjectProfilesCollection() {
   return db.collection("project_profiles");
 }
 
+export async function getWorkflowTemplatesCollection() {
+  const db = await getDatabase();
+  return db.collection("workflow_templates");
+}
+
 // Only export client in server-side context
 export { client };

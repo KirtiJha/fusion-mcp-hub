@@ -13,10 +13,12 @@ export interface WorkflowTemplate {
   estimatedTime: string;
   complexity: "beginner" | "intermediate" | "advanced";
   useCases: string[];
-  popularity: number;
+  popularity?: number; // Optional - not used in UI
   createdAt: Date;
   updatedAt: Date;
   createdBy: string;
+  createdByName?: string;
+  createdByEmail?: string;
   isOfficial: boolean;
 }
 

@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, useEffect, useMemo } from "react";
+import { useSession } from "next-auth/react";
 import { motion, AnimatePresence } from "framer-motion";
 import {
   Card,
@@ -22,7 +23,6 @@ import {
   Settings,
   Save,
   Download,
-  TrendingUp,
   Zap,
   Users,
   Wand2,
@@ -30,6 +30,8 @@ import {
 import { Navigation } from "@/components/navigation";
 import { Footer } from "@/components/Footer";
 import { WorkflowTemplateCard } from "@/components/composition/WorkflowTemplateCard";
+import { TemplateFormModal } from "@/components/composition/TemplateFormModal";
+import { FilterPanel } from "@/components/composition/FilterPanel";
 import { ServerSelection } from "@/components/composition/ServerSelection";
 import { WorkflowPreview } from "@/components/composition/WorkflowPreview";
 import { IntentCapture } from "@/components/composition/IntentCapture";
@@ -57,6 +59,7 @@ import {
 import { toast } from "sonner";
 
 export default function SmartCompositionPage() {
+  const { data: session } = useSession();
   const { templates, compatibility, profiles, ui } = useCompositionEngine();
   const { analyzeCompatibility, clearAnalysis } = compatibility;
   const { servers } = useServers();
@@ -75,6 +78,10 @@ export default function SmartCompositionPage() {
   const [showWorkflowServerConfigDialog, setShowWorkflowServerConfigDialog] =
     useState(false);
   const [showServerConfigModal, setShowServerConfigModal] = useState(false);
+  const [showTemplateFormModal, setShowTemplateFormModal] = useState(false);
+  const [showFilterPanel, setShowFilterPanel] = useState(false);
+  const [editingTemplate, setEditingTemplate] =
+    useState<WorkflowTemplate | null>(null);
   const [serverConfigStatuses, setServerConfigStatuses] = useState<
     ServerConfigStatus[]
   >([]);
@@ -551,15 +558,128 @@ export default function SmartCompositionPage() {
   }, [selectedServerIds]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const handleTemplateSelect = (template: WorkflowTemplate) => {
-    ui.applyTemplate(template);
-    setSelectedTemplate(template);
+    // Normalize server IDs to match actual available servers
+    const normalizeKey = (value?: string | null) =>
+      value?.toLowerCase().replace(/[^a-z0-9]/g, "") ?? "";
+
+    const normalizedServers = (template.servers || []).map((server, index) => {
+      const templateIdKey = normalizeKey(server.serverId);
+      const templateNameKey = normalizeKey(server.serverName);
+
+      const matchedServer = servers.find((available) => {
+        const availableIdKey = normalizeKey(available.id);
+        const availableNameKey = normalizeKey(available.name);
+
+        return (
+          availableIdKey === templateIdKey ||
+          availableIdKey === templateNameKey ||
+          availableNameKey === templateIdKey ||
+          availableNameKey === templateNameKey ||
+          (templateIdKey &&
+            (availableIdKey.includes(templateIdKey) ||
+              availableNameKey.includes(templateIdKey))) ||
+          (templateNameKey &&
+            (availableIdKey.includes(templateNameKey) ||
+              availableNameKey.includes(templateNameKey)))
+        );
+      });
+
+      const resolvedId = matchedServer?.id ?? server.serverId;
+      const resolvedName = matchedServer?.name ?? server.serverName;
+
+      return {
+        ...server,
+        serverId: resolvedId,
+        serverName: resolvedName,
+        // Preserve alias from template, or use serverName if no alias
+        alias: server.alias || resolvedName,
+        position: server.position ?? {
+          x: 100 + index * 150,
+          y: 100,
+        },
+        selectedTools: server.selectedTools || [],
+      };
+    });
+
+    const normalizedTemplate = {
+      ...template,
+      servers: normalizedServers,
+    };
+
+    ui.applyTemplate(normalizedTemplate);
+    setSelectedTemplate(normalizedTemplate);
     setActiveTab("builder");
-    setShowPreview(true);
+    // Don't show preview modal - load directly into builder
   };
 
   const handleTemplatePreview = (template: WorkflowTemplate) => {
     setSelectedTemplate(template);
     setShowPreview(true);
+  };
+
+  const handleEditTemplate = async (template: WorkflowTemplate) => {
+    setEditingTemplate(template);
+    setShowTemplateFormModal(true);
+  };
+
+  const handleDeleteTemplate = async (template: WorkflowTemplate) => {
+    if (!confirm(`Are you sure you want to delete "${template.name}"?`)) {
+      return;
+    }
+
+    try {
+      const response = await fetch(
+        `/api/composition/templates/${template.id}`,
+        {
+          method: "DELETE",
+        }
+      );
+
+      const result = await response.json();
+
+      if (result.success) {
+        toast.success("Template deleted successfully");
+        // Refresh templates
+        templates.fetchTemplates();
+      } else {
+        toast.error(result.error || "Failed to delete template");
+      }
+    } catch (error) {
+      console.error("Error deleting template:", error);
+      toast.error("Failed to delete template");
+    }
+  };
+
+  const handleCategoryToggle = (category: string) => {
+    const current = ui.uiState.filters.categories;
+    const updated = current.includes(category)
+      ? current.filter((c) => c !== category)
+      : [...current, category];
+    ui.updateUIState({
+      filters: { ...ui.uiState.filters, categories: updated },
+    });
+  };
+
+  const handleComplexityToggle = (complexity: string) => {
+    const current = ui.uiState.filters.complexity;
+    const updated = current.includes(complexity)
+      ? current.filter((c) => c !== complexity)
+      : [...current, complexity];
+    ui.updateUIState({
+      filters: { ...ui.uiState.filters, complexity: updated },
+    });
+  };
+
+  const handleClearFilters = () => {
+    ui.updateUIState({
+      filters: {
+        categories: [],
+        complexity: [],
+        tags: [],
+        official: false,
+        popularity: { min: 0, max: 1000 },
+      },
+    });
   };
 
   const handleServerAdd = (server: MCPServer, selectedTools?: string[]) => {
@@ -660,27 +780,16 @@ export default function SmartCompositionPage() {
       ui.uiState.filters.complexity.length === 0 ||
       ui.uiState.filters.complexity.includes(template.complexity);
 
-    const matchesPopularity =
-      template.popularity >= ui.uiState.filters.popularity.min &&
-      template.popularity <= ui.uiState.filters.popularity.max;
-
     const matchesOfficial = !ui.uiState.filters.official || template.isOfficial;
 
     return (
-      matchesSearch &&
-      matchesCategory &&
-      matchesComplexity &&
-      matchesPopularity &&
-      matchesOfficial
+      matchesSearch && matchesCategory && matchesComplexity && matchesOfficial
     );
   });
 
   const categories = Array.from(
     new Set(templates.templates.map((t) => t.category))
   );
-  const popularTemplates = templates.templates
-    .filter((t) => t.popularity > 80)
-    .slice(0, 3);
 
   return (
     <div className="min-h-screen">
@@ -893,6 +1002,20 @@ export default function SmartCompositionPage() {
                         Discover Workflow Templates
                       </CardTitle>
                       <div className="flex items-center space-x-2">
+                        {session && (
+                          <Button
+                            variant="default"
+                            size="sm"
+                            onClick={() => {
+                              setEditingTemplate(null);
+                              setShowTemplateFormModal(true);
+                            }}
+                            className="bg-gradient-to-r from-blue-600 to-purple-600 hover:from-blue-500 hover:to-purple-500 text-white"
+                          >
+                            <Sparkles className="w-4 h-4 mr-2" />
+                            Create Template
+                          </Button>
+                        )}
                         <Button
                           variant="outline"
                           size="sm"
@@ -902,6 +1025,11 @@ export default function SmartCompositionPage() {
                             )
                           }
                           className="text-slate-300 border-slate-600"
+                          title={
+                            ui.uiState.viewMode === "grid"
+                              ? "Switch to list view"
+                              : "Switch to grid view"
+                          }
                         >
                           {ui.uiState.viewMode === "grid" ? (
                             <List className="w-4 h-4" />
@@ -912,10 +1040,19 @@ export default function SmartCompositionPage() {
                         <Button
                           variant="outline"
                           size="sm"
+                          onClick={() => setShowFilterPanel(true)}
                           className="text-slate-300 border-slate-600"
                         >
                           <Filter className="w-4 h-4 mr-2" />
                           Filters
+                          {ui.uiState.filters.categories.length +
+                            ui.uiState.filters.complexity.length >
+                            0 && (
+                            <Badge className="ml-2 bg-blue-500 text-white">
+                              {ui.uiState.filters.categories.length +
+                                ui.uiState.filters.complexity.length}
+                            </Badge>
+                          )}
                         </Button>
                       </div>
                     </div>
@@ -935,34 +1072,6 @@ export default function SmartCompositionPage() {
                   </CardContent>
                 </Card>
 
-                {/* Popular Templates */}
-                {popularTemplates.length > 0 && !ui.uiState.searchQuery && (
-                  <div className="space-y-4">
-                    <div className="flex items-center space-x-2">
-                      <TrendingUp className="w-5 h-5 text-yellow-400" />
-                      <h3 className="text-lg font-semibold text-white">
-                        Popular Templates
-                      </h3>
-                      <Badge className="bg-yellow-500/20 text-yellow-300">
-                        Trending
-                      </Badge>
-                    </div>
-                    <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-                      {popularTemplates.map((template, index) => (
-                        <WorkflowTemplateCard
-                          key={template.id}
-                          template={template}
-                          index={index}
-                          onSelect={handleTemplateSelect}
-                          onPreview={handleTemplatePreview}
-                          onFavorite={handleFavoriteToggle}
-                          isFavorited={favoriteTemplates.has(template.id)}
-                        />
-                      ))}
-                    </div>
-                  </div>
-                )}
-
                 {/* All Templates */}
                 <div className="space-y-4">
                   <div className="flex items-center justify-between">
@@ -977,7 +1086,13 @@ export default function SmartCompositionPage() {
                   </div>
 
                   {templates.isLoading ? (
-                    <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                    <div
+                      className={
+                        ui.uiState.viewMode === "grid"
+                          ? "grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6"
+                          : "flex flex-col gap-4"
+                      }
+                    >
                       {[1, 2, 3, 4, 5, 6].map((i) => (
                         <Card
                           key={i}
@@ -990,7 +1105,13 @@ export default function SmartCompositionPage() {
                       ))}
                     </div>
                   ) : filteredTemplates.length > 0 ? (
-                    <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                    <div
+                      className={
+                        ui.uiState.viewMode === "grid"
+                          ? "grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6"
+                          : "flex flex-col gap-4"
+                      }
+                    >
                       {filteredTemplates.map((template, index) => (
                         <WorkflowTemplateCard
                           key={template.id}
@@ -1000,6 +1121,9 @@ export default function SmartCompositionPage() {
                           onPreview={handleTemplatePreview}
                           onFavorite={handleFavoriteToggle}
                           isFavorited={favoriteTemplates.has(template.id)}
+                          session={session}
+                          onEdit={handleEditTemplate}
+                          onDelete={handleDeleteTemplate}
                         />
                       ))}
                     </div>
@@ -1327,6 +1451,31 @@ export default function SmartCompositionPage() {
         onProceed={handleConfigurationComplete}
         configLoaded={mcpConfigLoaded}
         onUploadConfig={handleMCPConfigUpload}
+      />
+
+      {/* Template Form Modal */}
+      <TemplateFormModal
+        isOpen={showTemplateFormModal}
+        onClose={() => {
+          setShowTemplateFormModal(false);
+          setEditingTemplate(null);
+        }}
+        onSuccess={() => {
+          templates.fetchTemplates();
+        }}
+        template={editingTemplate}
+      />
+
+      {/* Filter Panel */}
+      <FilterPanel
+        isOpen={showFilterPanel}
+        onClose={() => setShowFilterPanel(false)}
+        categories={categories}
+        selectedCategories={ui.uiState.filters.categories}
+        selectedComplexities={ui.uiState.filters.complexity}
+        onCategoryToggle={handleCategoryToggle}
+        onComplexityToggle={handleComplexityToggle}
+        onClearFilters={handleClearFilters}
       />
     </div>
   );

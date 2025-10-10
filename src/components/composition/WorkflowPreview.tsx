@@ -12,8 +12,6 @@ import {
   AlertTriangle,
   Settings,
   Download,
-  Copy,
-  ExternalLink,
   ChevronDown,
   ChevronRight,
 } from "lucide-react";
@@ -62,32 +60,6 @@ export function WorkflowPreview({
     setExpandedServer(expandedServer === serverId ? null : serverId);
   };
 
-  const copyToClipboard = async (text: string) => {
-    try {
-      await navigator.clipboard.writeText(text);
-      // Show success feedback (you might want to add toast notification)
-    } catch (error) {
-      console.error("Failed to copy to clipboard:", error);
-    }
-  };
-
-  const generateMCPConfig = () => {
-    const config = {
-      mcpServers: servers.reduce((acc, server) => {
-        acc[server.alias || server.serverName] = {
-          command: "node",
-          args: [`${server.serverId}-bridge.js`],
-          env: {
-            SERVER_ID: server.serverId,
-            SELECTED_TOOLS: server.selectedTools.join(","),
-          },
-        };
-        return acc;
-      }, {} as Record<string, unknown>),
-    };
-    return JSON.stringify(config, null, 2);
-  };
-
   return (
     <div className="space-y-6">
       {/* Header */}
@@ -129,18 +101,6 @@ export function WorkflowPreview({
                   ? template.description
                   : `Custom workflow with ${servers.length} servers`}
               </p>
-            </div>
-
-            <div className="flex space-x-2">
-              <Button
-                variant="outline"
-                size="sm"
-                onClick={() => copyToClipboard(generateMCPConfig())}
-                className="text-slate-300 border-slate-600 hover:bg-slate-700"
-              >
-                <Copy className="w-4 h-4 mr-2" />
-                Copy Config
-              </Button>
             </div>
           </div>
         </CardHeader>
@@ -244,8 +204,13 @@ export function WorkflowPreview({
                         </div>
                         <div>
                           <h4 className="font-medium text-white">
-                            {server.alias || server.serverName}
+                            {server.serverName}
                           </h4>
+                          {server.alias && (
+                            <p className="text-xs text-slate-400 mt-0.5">
+                              Alias: {server.alias}
+                            </p>
+                          )}
                           <div className="flex items-center space-x-3 mt-1">
                             <Badge
                               className={`text-xs ${
@@ -344,22 +309,6 @@ export function WorkflowPreview({
 
       {/* Action buttons */}
       <div className="flex justify-end space-x-3">
-        {isTemplate && (
-          <Button
-            variant="outline"
-            onClick={() =>
-              window.open(
-                "https://github.com/fusion-mcp-hub/templates",
-                "_blank"
-              )
-            }
-            className="text-slate-300 border-slate-600 hover:bg-slate-700"
-          >
-            <ExternalLink className="w-4 h-4 mr-2" />
-            View Source
-          </Button>
-        )}
-
         {onApply && (
           <Button
             onClick={onApply}
