@@ -18,7 +18,7 @@ import {
   Search,
   Play,
 } from "lucide-react";
-import type { MCPServer } from "../data/mcpServers";
+import type { MCPServer, SetupStep } from "@/types/community";
 import ConnectionModeSelector from "./ConnectionModeSelector";
 
 interface ServerDetailModalProps {
@@ -310,7 +310,7 @@ export default function ServerDetailModal({
                       Key Features
                     </h2>
                     <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                      {server.features.map((feature, i) => (
+                      {server.features.map((feature: string, i: number) => (
                         <motion.div
                           key={i}
                           initial={{ opacity: 0, x: -20 }}
@@ -331,7 +331,7 @@ export default function ServerDetailModal({
                       Use Cases
                     </h2>
                     <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                      {server.useCases.map((useCase, i) => (
+                      {server.useCases.map((useCase: string, i: number) => (
                         <motion.div
                           key={i}
                           initial={{ opacity: 0, x: -20 }}
@@ -448,49 +448,53 @@ export default function ServerDetailModal({
                   )}
 
                   <div className="space-y-6">
-                    {server.setupInstructions.map((step, i) => (
-                      <motion.div
-                        key={i}
-                        initial={{ opacity: 0, x: -20 }}
-                        animate={{ opacity: 1, x: 0 }}
-                        transition={{ delay: i * 0.1 }}
-                        className="relative"
-                      >
-                        <div className="flex items-start gap-6">
-                          <div className="flex-shrink-0 w-10 h-10 bg-blue-500 rounded-full flex items-center justify-center text-white font-bold">
-                            {step.step}
+                    {server.setupInstructions.map(
+                      (step: SetupStep, i: number) => (
+                        <motion.div
+                          key={i}
+                          initial={{ opacity: 0, x: -20 }}
+                          animate={{ opacity: 1, x: 0 }}
+                          transition={{ delay: i * 0.1 }}
+                          className="relative"
+                        >
+                          <div className="flex items-start gap-6">
+                            <div className="flex-shrink-0 w-10 h-10 bg-blue-500 rounded-full flex items-center justify-center text-white font-bold">
+                              {step.step}
+                            </div>
+                            <div className="flex-1">
+                              <h3 className="font-bold text-white text-lg mb-2">
+                                {step.title}
+                              </h3>
+                              <p className="text-slate-300 mb-4 leading-relaxed">
+                                {step.description}
+                              </p>
+                              {step.code && (
+                                <div className="relative bg-slate-900/80 rounded-xl p-4 border border-slate-700/50">
+                                  <button
+                                    onClick={() =>
+                                      copyToClipboard(step.code!, i)
+                                    }
+                                    className="absolute top-4 right-4 p-2 hover:bg-slate-700 rounded-lg transition-colors"
+                                  >
+                                    {copiedStep === i ? (
+                                      <Check className="w-5 h-5 text-green-400" />
+                                    ) : (
+                                      <Copy className="w-5 h-5 text-slate-400" />
+                                    )}
+                                  </button>
+                                  <pre className="text-green-400 overflow-x-auto pr-12 font-mono">
+                                    <code>{step.code}</code>
+                                  </pre>
+                                </div>
+                              )}
+                            </div>
                           </div>
-                          <div className="flex-1">
-                            <h3 className="font-bold text-white text-lg mb-2">
-                              {step.title}
-                            </h3>
-                            <p className="text-slate-300 mb-4 leading-relaxed">
-                              {step.description}
-                            </p>
-                            {step.code && (
-                              <div className="relative bg-slate-900/80 rounded-xl p-4 border border-slate-700/50">
-                                <button
-                                  onClick={() => copyToClipboard(step.code!, i)}
-                                  className="absolute top-4 right-4 p-2 hover:bg-slate-700 rounded-lg transition-colors"
-                                >
-                                  {copiedStep === i ? (
-                                    <Check className="w-5 h-5 text-green-400" />
-                                  ) : (
-                                    <Copy className="w-5 h-5 text-slate-400" />
-                                  )}
-                                </button>
-                                <pre className="text-green-400 overflow-x-auto pr-12 font-mono">
-                                  <code>{step.code}</code>
-                                </pre>
-                              </div>
-                            )}
-                          </div>
-                        </div>
-                        {i < server.setupInstructions.length - 1 && (
-                          <div className="absolute left-5 top-10 w-px h-12 bg-slate-700"></div>
-                        )}
-                      </motion.div>
-                    ))}
+                          {i < server.setupInstructions.length - 1 && (
+                            <div className="absolute left-5 top-10 w-px h-12 bg-slate-700"></div>
+                          )}
+                        </motion.div>
+                      )
+                    )}
                   </div>
 
                   {/* GitHub Link */}

@@ -3,8 +3,7 @@
 import { motion } from "framer-motion";
 import { useState } from "react";
 import { Globe, Zap, Monitor } from "lucide-react";
-import type { MCPServer } from "../data/mcpServers";
-import type { MCPServerDocument } from "@/types/community";
+import type { MCPServer, MCPServerDocument } from "@/types/community";
 import { getTechIcon } from "@/utils/iconMapping";
 
 interface MCPServerCardProps {

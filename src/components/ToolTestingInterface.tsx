@@ -18,7 +18,7 @@ import {
   Plug,
   Loader2,
 } from "lucide-react";
-import type { MCPServer, Tool } from "@/data/mcpServers";
+import type { MCPServer, Tool } from "@/types/community";
 import { useMCPConnection } from "@/hooks/useMCPConnection";
 import { MCPToolExecution, MCPToolResponse, MCPToolSchema } from "@/types/mcp";
 

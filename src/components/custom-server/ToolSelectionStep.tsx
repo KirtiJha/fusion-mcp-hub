@@ -6,10 +6,28 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Input } from "@/components/ui/input";
 import { Checkbox } from "@/components/ui/checkbox";
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/components/ui/accordion";
-import { ArrowLeft, ArrowRight, Search, Zap, CheckCircle2, Circle } from "lucide-react";
-import { MCPServer, Tool } from "@/data/mcpServers";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
+import {
+  Accordion,
+  AccordionContent,
+  AccordionItem,
+  AccordionTrigger,
+} from "@/components/ui/accordion";
+import {
+  ArrowLeft,
+  ArrowRight,
+  Search,
+  Zap,
+  CheckCircle2,
+  Circle,
+} from "lucide-react";
+import { MCPServer, Tool } from "@/types/community";
 import { SelectedServer, SelectedTool } from "@/types/custom-server";
 
 interface ToolSelectionStepProps {
@@ -30,12 +48,16 @@ export function ToolSelectionStep({
   const [searchTerm, setSearchTerm] = useState("");
   const [categoryFilter, setCategoryFilter] = useState("all");
 
-  const availableServers = servers.filter(server =>
-    selectedServers.some(s => s.serverId === server.id)
+  const availableServers = servers.filter((server) =>
+    selectedServers.some((s) => s.serverId === server.id)
   );
 
-  const handleToolSelect = (serverId: string, tool: Tool, selected: boolean) => {
-    const updatedServers = selectedServers.map(server => {
+  const handleToolSelect = (
+    serverId: string,
+    tool: Tool,
+    selected: boolean
+  ) => {
+    const updatedServers = selectedServers.map((server) => {
       if (server.serverId === serverId) {
         const selectedTool: SelectedTool = {
           name: tool.name,
@@ -48,9 +70,9 @@ export function ToolSelectionStep({
 
         return {
           ...server,
-          tools: selected 
+          tools: selected
             ? [...server.tools, selectedTool]
-            : server.tools.filter(t => t.name !== tool.name)
+            : server.tools.filter((t) => t.name !== tool.name),
         };
       }
       return server;
@@ -59,33 +81,44 @@ export function ToolSelectionStep({
     onSelectionChange(updatedServers);
   };
 
-  const handleSelectAllForServer = (serverId: string, server: MCPServer, selected: boolean) => {
-    server.tools.forEach(tool => {
+  const handleSelectAllForServer = (
+    serverId: string,
+    server: MCPServer,
+    selected: boolean
+  ) => {
+    server.tools.forEach((tool: Tool) => {
       handleToolSelect(serverId, tool, selected);
     });
   };
 
   const isToolSelected = (serverId: string, toolName: string): boolean => {
-    const server = selectedServers.find(s => s.serverId === serverId);
-    return server?.tools.some(t => t.name === toolName) || false;
+    const server = selectedServers.find((s) => s.serverId === serverId);
+    return server?.tools.some((t) => t.name === toolName) || false;
   };
 
-  const filteredServers = availableServers.filter(server => {
-    const matchesSearch = server.name.toLowerCase().includes(searchTerm.toLowerCase()) ||
-                         server.tools.some(tool => tool.name.toLowerCase().includes(searchTerm.toLowerCase()));
-    const matchesCategory = categoryFilter === "all" || server.category === categoryFilter;
+  const filteredServers = availableServers.filter((server: MCPServer) => {
+    const matchesSearch =
+      server.name.toLowerCase().includes(searchTerm.toLowerCase()) ||
+      server.tools.some((tool: Tool) =>
+        tool.name.toLowerCase().includes(searchTerm.toLowerCase())
+      );
+    const matchesCategory =
+      categoryFilter === "all" || server.category === categoryFilter;
     return matchesSearch && matchesCategory;
   });
 
-  const totalSelectedTools = selectedServers.reduce((total, server) => total + server.tools.length, 0);
+  const totalSelectedTools = selectedServers.reduce(
+    (total, server) => total + server.tools.length,
+    0
+  );
   const canProceed = totalSelectedTools > 0;
 
   const getSelectedToolsForServer = (serverId: string): number => {
-    const server = selectedServers.find(s => s.serverId === serverId);
+    const server = selectedServers.find((s) => s.serverId === serverId);
     return server?.tools.length || 0;
   };
 
-  const categories = [...new Set(servers.map(server => server.category))];
+  const categories = [...new Set(servers.map((server) => server.category))];
 
   return (
     <div className="space-y-6">
@@ -96,7 +129,8 @@ export function ToolSelectionStep({
             Select Tools from Servers
           </CardTitle>
           <p className="text-slate-400">
-            Choose specific tools from your selected servers. You can select individual tools or all tools from a server.
+            Choose specific tools from your selected servers. You can select
+            individual tools or all tools from a server.
           </p>
         </CardHeader>
         <CardContent className="space-y-6">
@@ -117,8 +151,10 @@ export function ToolSelectionStep({
               </SelectTrigger>
               <SelectContent className="bg-slate-800 border-slate-600">
                 <SelectItem value="all">All Categories</SelectItem>
-                {categories.map(category => (
-                  <SelectItem key={category} value={category}>{category}</SelectItem>
+                {categories.map((category) => (
+                  <SelectItem key={category} value={category}>
+                    {category}
+                  </SelectItem>
                 ))}
               </SelectContent>
             </Select>
@@ -128,16 +164,23 @@ export function ToolSelectionStep({
           <div className="flex items-center justify-between p-4 bg-slate-700/30 rounded-lg">
             <div className="flex items-center gap-4">
               <div className="text-center">
-                <p className="text-2xl font-bold text-purple-400">{availableServers.length}</p>
+                <p className="text-2xl font-bold text-purple-400">
+                  {availableServers.length}
+                </p>
                 <p className="text-slate-400 text-sm">Available Servers</p>
               </div>
               <div className="text-center">
-                <p className="text-2xl font-bold text-purple-400">{totalSelectedTools}</p>
+                <p className="text-2xl font-bold text-purple-400">
+                  {totalSelectedTools}
+                </p>
                 <p className="text-slate-400 text-sm">Selected Tools</p>
               </div>
             </div>
             {totalSelectedTools > 0 && (
-              <Badge variant="secondary" className="text-green-400 border-green-400">
+              <Badge
+                variant="secondary"
+                className="text-green-400 border-green-400"
+              >
                 <CheckCircle2 className="w-4 h-4 mr-1" />
                 Ready to configure
               </Badge>
@@ -148,18 +191,23 @@ export function ToolSelectionStep({
           {filteredServers.length === 0 ? (
             <div className="text-center py-12">
               <Circle className="w-12 h-12 text-slate-500 mx-auto mb-4" />
-              <h3 className="text-lg font-semibold text-slate-400 mb-2">No servers match your search</h3>
-              <p className="text-slate-500">Try adjusting your search terms or filters.</p>
+              <h3 className="text-lg font-semibold text-slate-400 mb-2">
+                No servers match your search
+              </h3>
+              <p className="text-slate-500">
+                Try adjusting your search terms or filters.
+              </p>
             </div>
           ) : (
             <Accordion type="multiple" className="space-y-4">
               {filteredServers.map((server) => {
                 const selectedToolsCount = getSelectedToolsForServer(server.id);
-                const allToolsSelected = selectedToolsCount === server.tools.length;
+                const allToolsSelected =
+                  selectedToolsCount === server.tools.length;
 
                 return (
-                  <AccordionItem 
-                    key={server.id} 
+                  <AccordionItem
+                    key={server.id}
                     value={server.id}
                     className="bg-slate-700/30 border border-slate-600 rounded-lg overflow-hidden"
                   >
@@ -168,8 +216,12 @@ export function ToolSelectionStep({
                         <div className="flex items-center gap-3">
                           <span className="text-2xl">{server.icon}</span>
                           <div className="text-left">
-                            <h3 className="font-semibold text-white">{server.name}</h3>
-                            <p className="text-slate-400 text-sm">{server.category}</p>
+                            <h3 className="font-semibold text-white">
+                              {server.name}
+                            </h3>
+                            <p className="text-slate-400 text-sm">
+                              {server.category}
+                            </p>
                           </div>
                         </div>
                         <div className="flex items-center gap-3">
@@ -179,12 +231,18 @@ export function ToolSelectionStep({
                           <div className="flex items-center gap-2">
                             <Checkbox
                               checked={allToolsSelected}
-                              onCheckedChange={(checked) => 
-                                handleSelectAllForServer(server.id, server, !!checked)
+                              onCheckedChange={(checked) =>
+                                handleSelectAllForServer(
+                                  server.id,
+                                  server,
+                                  !!checked
+                                )
                               }
                               onClick={(e) => e.stopPropagation()}
                             />
-                            <span className="text-sm text-slate-400">Select All</span>
+                            <span className="text-sm text-slate-400">
+                              Select All
+                            </span>
                           </div>
                         </div>
                       </div>
@@ -192,13 +250,21 @@ export function ToolSelectionStep({
                     <AccordionContent className="px-6 pb-4">
                       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3">
                         {server.tools
-                          .filter(tool => 
-                            tool.name.toLowerCase().includes(searchTerm.toLowerCase()) ||
-                            tool.description.toLowerCase().includes(searchTerm.toLowerCase())
+                          .filter(
+                            (tool: Tool) =>
+                              tool.name
+                                .toLowerCase()
+                                .includes(searchTerm.toLowerCase()) ||
+                              tool.description
+                                .toLowerCase()
+                                .includes(searchTerm.toLowerCase())
                           )
-                          .map((tool) => {
-                            const isSelected = isToolSelected(server.id, tool.name);
-                            
+                          .map((tool: Tool) => {
+                            const isSelected = isToolSelected(
+                              server.id,
+                              tool.name
+                            );
+
                             return (
                               <div
                                 key={tool.name}
@@ -207,7 +273,9 @@ export function ToolSelectionStep({
                                     ? "bg-purple-500/20 border-purple-500"
                                     : "bg-slate-800/50 border-slate-600 hover:border-slate-500"
                                 }`}
-                                onClick={() => handleToolSelect(server.id, tool, !isSelected)}
+                                onClick={() =>
+                                  handleToolSelect(server.id, tool, !isSelected)
+                                }
                               >
                                 <div className="flex items-start gap-2">
                                   <Checkbox
@@ -237,12 +305,16 @@ export function ToolSelectionStep({
 
           {/* Navigation */}
           <div className="flex justify-between">
-            <Button variant="outline" onClick={onBack} className="flex items-center gap-2">
+            <Button
+              variant="outline"
+              onClick={onBack}
+              className="flex items-center gap-2"
+            >
               <ArrowLeft className="w-4 h-4" />
               Back
             </Button>
-            <Button 
-              onClick={onNext} 
+            <Button
+              onClick={onNext}
               disabled={!canProceed}
               className="flex items-center gap-2"
             >

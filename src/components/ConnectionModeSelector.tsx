@@ -12,7 +12,7 @@ import {
   Play,
   Settings,
 } from "lucide-react";
-import type { MCPServer } from "../data/mcpServers";
+import type { MCPServer } from "@/types/community";
 
 interface ConnectionModeSelectorProps {
   server: MCPServer;
