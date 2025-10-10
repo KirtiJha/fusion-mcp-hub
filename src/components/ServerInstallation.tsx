@@ -3,7 +3,7 @@
 import { motion } from "framer-motion";
 import { Copy, Check, Package } from "lucide-react";
 import { useState } from "react";
-import type { MCPServer } from "@/data/mcpServers";
+import type { MCPServer } from "@/types/community";
 
 interface ServerInstallationProps {
   server: MCPServer;

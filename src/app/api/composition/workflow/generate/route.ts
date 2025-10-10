@@ -2,7 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { getDatabase } from "@/lib/db/mongodb";
 import { ObjectId } from "mongodb";
 import { workflowAnalysisService } from "@/services/workflowAnalysisService";
-import { mcpServers } from "@/data/mcpServers";
+import { serverService } from "@/services/server-service";
 import type { SelectedServer, SelectedTool } from "@/types/custom-server";
 
 // Import server generation functions from custom-servers route
@@ -169,13 +169,18 @@ export async function POST(request: NextRequest) {
       );
     }
 
+    // Fetch all servers from MongoDB
+    const { servers: allServers } = await serverService.getAllServers({
+      limit: 100,
+    });
+
     // Re-analyze to get fresh recommendations using AI
     const intent = await workflowAnalysisService.analyzeIntentWithAI(
       description
     );
     let recommendations = await workflowAnalysisService.recommendTools(
       intent,
-      mcpServers
+      allServers
     );
 
     // Filter to only selected recommendations if provided
@@ -220,7 +225,7 @@ export async function POST(request: NextRequest) {
 
     // Convert workflow recommendations to custom server format
     const selectedServers: SelectedServer[] = recommendations.map((rec) => {
-      const server = mcpServers.find((s) => s.id === rec.serverId);
+      const server = allServers.find((s) => s.id === rec.serverId);
       if (!server) {
         throw new Error(`Server ${rec.serverId} not found`);
       }

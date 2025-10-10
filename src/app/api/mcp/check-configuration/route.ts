@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
-import { mcpServers } from "@/data/mcpServers";
+import { serverService } from "@/services/server-service";
 
 // This endpoint checks if MCP servers are configured in the user's local setup
 // It uses the MCP tools to test connectivity
@@ -17,7 +17,7 @@ export async function POST(request: NextRequest) {
 
     const serverStatuses = await Promise.all(
       serverIds.map(async (serverId) => {
-        const server = mcpServers.find((s) => s.id === serverId);
+        const server = await serverService.getServerById(serverId);
 
         if (!server) {
           return {

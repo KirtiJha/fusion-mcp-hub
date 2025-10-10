@@ -14,7 +14,7 @@ import { Label } from "@/components/ui/label";
 import { Badge } from "@/components/ui/badge";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Settings, Wrench, CheckCircle } from "lucide-react";
-import { MCPServer } from "@/data/mcpServers";
+import { MCPServer } from "@/types/community";
 import { CompositionServer } from "@/types/composition";
 
 interface CustomizeServerDialogProps {

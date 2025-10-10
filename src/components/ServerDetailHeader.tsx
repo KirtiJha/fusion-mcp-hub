@@ -3,7 +3,7 @@
 import { ArrowLeft, Github, Star, Download } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { motion } from "framer-motion";
-import type { MCPServer } from "@/data/mcpServers";
+import type { MCPServer } from "@/types/community";
 import { useGitHubStats, formatNumber } from "@/hooks/useGitHubStats";
 
 interface ServerDetailHeaderProps {

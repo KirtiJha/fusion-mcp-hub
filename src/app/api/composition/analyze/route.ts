@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { compositionService } from "@/services/compositionService";
-import { mcpServers } from "@/data/mcpServers";
+import { serverService } from "@/services/server-service";
 
 export async function POST(request: NextRequest) {
   try {
@@ -17,9 +17,12 @@ export async function POST(request: NextRequest) {
       );
     }
 
+    // Fetch all servers from MongoDB
+    const { servers } = await serverService.getAllServers({ limit: 100 });
+
     const analysis = await compositionService.analyzeCompatibility(
       serverIds,
-      mcpServers
+      servers
     );
 
     return NextResponse.json({

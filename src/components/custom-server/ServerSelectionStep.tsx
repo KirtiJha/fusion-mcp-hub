@@ -14,7 +14,7 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { ArrowRight, Search, Server } from "lucide-react";
-import { MCPServer } from "@/data/mcpServers";
+import { MCPServer } from "@/types/community";
 import { SelectedServer } from "@/types/custom-server";
 import { getTechIcon } from "@/utils/iconMapping";
 import type { MCPServerDocument } from "@/types/community";
@@ -160,9 +160,10 @@ export function ServerSelectionStep({
                     </Badge>
                   </div>
 
-                  <div className="text-xs text-slate-500">
+                  {/* Port information hidden - remote server feature not released */}
+                  {/* <div className="text-xs text-slate-500">
                     Port: {server.defaultEndpoint?.split(":").pop() || "N/A"}
-                  </div>
+                  </div> */}
                 </div>
               );
             })}

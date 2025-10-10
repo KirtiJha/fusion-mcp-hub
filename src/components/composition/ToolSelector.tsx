@@ -14,7 +14,7 @@ import { Input } from "@/components/ui/input";
 import { Badge } from "@/components/ui/badge";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Search, X, CheckCircle, Wrench } from "lucide-react";
-import { MCPServer } from "@/data/mcpServers";
+import { MCPServer } from "@/types/community";
 
 interface ToolSelectorProps {
   server: MCPServer;

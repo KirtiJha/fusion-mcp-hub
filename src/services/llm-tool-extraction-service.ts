@@ -1,4 +1,4 @@
-import { Tool } from "@/data/mcpServers";
+import { Tool } from "@/types/community";
 import { ChatWatsonx } from "@langchain/community/chat_models/ibm";
 import { z } from "zod";
 

@@ -22,7 +22,7 @@ export async function POST(request: NextRequest) {
         {
           success: false,
           error:
-            "Invalid GitHub URL format. Please use: https://github.com/owner/repo",
+            "Invalid GitHub URL format. Please use:\n- https://github.com/owner/repo\n- https://github.com/owner/repo/tree/main/path/to/package (for monorepos)",
         },
         { status: 400 }
       );

@@ -1,4 +1,4 @@
-import { MCPServer } from "@/data/mcpServers";
+import { MCPServer } from "@/types/community";
 import { ChatWatsonx } from "@langchain/community/chat_models/ibm";
 import { z } from "zod";
 

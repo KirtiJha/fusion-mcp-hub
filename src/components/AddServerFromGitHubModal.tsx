@@ -134,7 +134,13 @@ export function AddServerFromGitHubModal() {
   };
 
   const isValidGitHubUrl = (url: string) => {
-    return url.match(/^https:\/\/github\.com\/[^\/]+\/[^\/]+\/?$/);
+    // Support both regular repos and monorepo subdirectories
+    // Regular: https://github.com/owner/repo
+    // Monorepo: https://github.com/owner/repo/tree/branch/path/to/package
+    return (
+      url.match(/^https:\/\/github\.com\/[^\/]+\/[^\/]+\/?$/) || // Regular format
+      url.match(/^https:\/\/github\.com\/[^\/]+\/[^\/]+\/tree\/[^\/]+\/.+/) // Monorepo format
+    );
   };
 
   return (
@@ -162,14 +168,14 @@ export function AddServerFromGitHubModal() {
             <Label htmlFor="github-url">GitHub Repository URL</Label>
             <Input
               id="github-url"
-              placeholder="https://github.com/username/repository"
+              placeholder="https://github.com/username/repository or https://github.com/owner/repo/tree/main/src/package"
               value={githubUrl}
               onChange={(e) => setGithubUrl(e.target.value)}
               disabled={isValidating || isAdding}
             />
             <p className="text-sm text-muted-foreground">
-              Enter the URL of a public GitHub repository containing an MCP
-              server
+              Enter the URL of a public GitHub repository or monorepo
+              subdirectory containing an MCP server
             </p>
           </div>
 
@@ -202,8 +208,10 @@ export function AddServerFromGitHubModal() {
             <Alert>
               <AlertCircle className="h-4 w-4" />
               <AlertDescription>
-                Please enter a valid GitHub repository URL (e.g.,
-                https://github.com/username/repo)
+                Please enter a valid GitHub URL. Examples:
+                <br />
+                • https://github.com/username/repo
+                <br />• https://github.com/owner/repo/tree/main/src/package
               </AlertDescription>
             </Alert>
           )}

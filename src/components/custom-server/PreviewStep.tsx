@@ -4,19 +4,19 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Separator } from "@/components/ui/separator";
-import { 
-  ArrowLeft, 
-  ArrowRight, 
-  Eye, 
-  Server, 
-  Settings, 
-  Code, 
+import {
+  ArrowLeft,
+  ArrowRight,
+  Eye,
+  Server,
+  Settings,
+  Code,
   ExternalLink,
   Copy,
-  Check
+  Check,
 } from "lucide-react";
 import { CustomServerConfig } from "@/types/custom-server";
-import { MCPServer } from "@/data/mcpServers";
+import { MCPServer } from "@/types/community";
 import { useState } from "react";
 
 interface PreviewStepProps {
@@ -34,12 +34,13 @@ export function PreviewStep({
 }: PreviewStepProps) {
   const [copiedCode, setCopiedCode] = useState(false);
 
-  const selectedServers = servers.filter(server => 
-    config.selectedServers.some(selected => selected.serverId === server.id)
+  const selectedServers = servers.filter((server) =>
+    config.selectedServers.some((selected) => selected.serverId === server.id)
   );
 
-  const totalTools = config.selectedServers.reduce((total, server) => 
-    total + server.tools.length, 0
+  const totalTools = config.selectedServers.reduce(
+    (total, server) => total + server.tools.length,
+    0
   );
 
   const generateServerCode = () => {
@@ -121,8 +122,10 @@ app.listen(PORT, () => {
                 <Server className="w-5 h-5" />
                 Server Details
               </h3>
-              
-              <div className={`p-4 rounded-lg bg-gradient-to-r ${config.color}`}>
+
+              <div
+                className={`p-4 rounded-lg bg-gradient-to-r ${config.color}`}
+              >
                 <div className="flex items-center gap-3 text-white">
                   <span className="text-2xl">{config.icon}</span>
                   <div>
@@ -140,90 +143,124 @@ app.listen(PORT, () => {
 
               <div className="grid grid-cols-2 gap-4">
                 <div className="bg-slate-700/30 p-3 rounded-lg text-center">
-                  <p className="text-2xl font-bold text-purple-400">{selectedServers.length}</p>
+                  <p className="text-2xl font-bold text-purple-400">
+                    {selectedServers.length}
+                  </p>
                   <p className="text-slate-400 text-sm">Source Servers</p>
                 </div>
                 <div className="bg-slate-700/30 p-3 rounded-lg text-center">
-                  <p className="text-2xl font-bold text-purple-400">{totalTools}</p>
+                  <p className="text-2xl font-bold text-purple-400">
+                    {totalTools}
+                  </p>
                   <p className="text-slate-400 text-sm">Selected Tools</p>
                 </div>
               </div>
             </div>
 
-            <div className="space-y-4">
-              <h3 className="text-lg font-semibold text-white flex items-center gap-2">
-                <Settings className="w-5 h-5" />
-                Configuration
-              </h3>
-              
-              <div className="space-y-3">
-                <div className="flex justify-between items-center py-2 px-3 bg-slate-700/30 rounded">
-                  <span className="text-slate-300">Deployment Type</span>
-                  <Badge variant="secondary" className="capitalize">
-                    {config.deploymentConfig.type}
-                  </Badge>
-                </div>
-                
-                <div className="flex justify-between items-center py-2 px-3 bg-slate-700/30 rounded">
-                  <span className="text-slate-300">Server Port</span>
-                  <Badge variant="outline">{config.deploymentConfig.port}</Badge>
-                </div>
-                
-                <div className="flex justify-between items-center py-2 px-3 bg-slate-700/30 rounded">
-                  <span className="text-slate-300">Bridge Port</span>
-                  <Badge variant="outline">{config.deploymentConfig.bridgePort}</Badge>
-                </div>
-                
-                <div className="flex justify-between items-center py-2 px-3 bg-slate-700/30 rounded">
-                  <span className="text-slate-300">Health Endpoint</span>
-                  <Badge variant="outline">{config.deploymentConfig.healthEndpoint}</Badge>
-                </div>
-                
-                <div className="flex justify-between items-center py-2 px-3 bg-slate-700/30 rounded">
-                  <span className="text-slate-300">Tools Endpoint</span>
-                  <Badge variant="outline">{config.deploymentConfig.toolsEndpoint}</Badge>
+            {/* Configuration section - Hidden (remote server feature not released) */}
+            {false && (
+              <div className="space-y-4">
+                <h3 className="text-lg font-semibold text-white flex items-center gap-2">
+                  <Settings className="w-5 h-5" />
+                  Configuration
+                </h3>
+
+                <div className="space-y-3">
+                  <div className="flex justify-between items-center py-2 px-3 bg-slate-700/30 rounded">
+                    <span className="text-slate-300">Deployment Type</span>
+                    <Badge variant="secondary" className="capitalize">
+                      {config.deploymentConfig.type}
+                    </Badge>
+                  </div>
+
+                  <div className="flex justify-between items-center py-2 px-3 bg-slate-700/30 rounded">
+                    <span className="text-slate-300">Server Port</span>
+                    <Badge variant="outline">
+                      {config.deploymentConfig.port}
+                    </Badge>
+                  </div>
+
+                  <div className="flex justify-between items-center py-2 px-3 bg-slate-700/30 rounded">
+                    <span className="text-slate-300">Bridge Port</span>
+                    <Badge variant="outline">
+                      {config.deploymentConfig.bridgePort}
+                    </Badge>
+                  </div>
+
+                  <div className="flex justify-between items-center py-2 px-3 bg-slate-700/30 rounded">
+                    <span className="text-slate-300">Health Endpoint</span>
+                    <Badge variant="outline">
+                      {config.deploymentConfig.healthEndpoint}
+                    </Badge>
+                  </div>
+
+                  <div className="flex justify-between items-center py-2 px-3 bg-slate-700/30 rounded">
+                    <span className="text-slate-300">Tools Endpoint</span>
+                    <Badge variant="outline">
+                      {config.deploymentConfig.toolsEndpoint}
+                    </Badge>
+                  </div>
                 </div>
               </div>
-            </div>
+            )}
           </div>
 
           <Separator className="bg-slate-600" />
 
           {/* Selected Servers and Tools */}
           <div className="space-y-4">
-            <h3 className="text-lg font-semibold text-white">Selected Servers & Tools</h3>
-            
+            <h3 className="text-lg font-semibold text-white">
+              Selected Servers & Tools
+            </h3>
+
             <div className="space-y-3">
               {config.selectedServers.map((serverConfig) => {
-                const server = servers.find(s => s.id === serverConfig.serverId);
+                const server = servers.find(
+                  (s) => s.id === serverConfig.serverId
+                );
                 if (!server) return null;
 
                 return (
-                  <div key={server.id} className="bg-slate-700/30 p-4 rounded-lg">
+                  <div
+                    key={server.id}
+                    className="bg-slate-700/30 p-4 rounded-lg"
+                  >
                     <div className="flex items-center justify-between mb-3">
                       <div className="flex items-center gap-3">
                         <span className="text-xl">{server.icon}</span>
                         <div>
-                          <h4 className="font-semibold text-white">{server.name}</h4>
-                          <p className="text-slate-400 text-sm">{server.category}</p>
+                          <h4 className="font-semibold text-white">
+                            {server.name}
+                          </h4>
+                          <p className="text-slate-400 text-sm">
+                            {server.category}
+                          </p>
                         </div>
                       </div>
                       <div className="flex items-center gap-2">
                         <Badge variant="secondary">
                           {serverConfig.tools.length} tools selected
                         </Badge>
-                        {(server.hostingType === "remote" || server.hostingType === "both") && (
-                          <Badge variant="outline" className="text-green-400 border-green-400">
+                        {(server.hostingType === "remote" ||
+                          server.hostingType === "both") && (
+                          <Badge
+                            variant="outline"
+                            className="text-green-400 border-green-400"
+                          >
                             <ExternalLink className="w-3 h-3 mr-1" />
                             Remote
                           </Badge>
                         )}
                       </div>
                     </div>
-                    
+
                     <div className="flex flex-wrap gap-1">
-                      {serverConfig.tools.map(tool => (
-                        <Badge key={tool.name} variant="outline" className="text-xs">
+                      {serverConfig.tools.map((tool) => (
+                        <Badge
+                          key={tool.name}
+                          variant="outline"
+                          className="text-xs"
+                        >
                           {tool.name}
                         </Badge>
                       ))}
@@ -262,7 +299,7 @@ app.listen(PORT, () => {
                 )}
               </Button>
             </div>
-            
+
             <div className="bg-slate-900 border border-slate-700 rounded-lg p-4 max-h-64 overflow-y-auto">
               <pre className="text-slate-300 text-sm">
                 <code>{generateServerCode()}</code>
@@ -272,7 +309,11 @@ app.listen(PORT, () => {
 
           {/* Navigation */}
           <div className="flex justify-between">
-            <Button variant="outline" onClick={onBack} className="flex items-center gap-2">
+            <Button
+              variant="outline"
+              onClick={onBack}
+              className="flex items-center gap-2"
+            >
               <ArrowLeft className="w-4 h-4" />
               Back
             </Button>

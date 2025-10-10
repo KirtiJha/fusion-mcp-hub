@@ -441,12 +441,13 @@ export function CustomServerManagement() {
                             {selectedServer.category}
                           </span>
                         </div>
-                        <div className="flex justify-between">
+                        {/* Port information hidden - remote server feature not released */}
+                        {/* <div className="flex justify-between">
                           <span className="text-slate-400">Port:</span>
                           <span className="text-white">
                             {selectedServer.deploymentConfig.port}
                           </span>
-                        </div>
+                        </div> */}
                         <div className="flex justify-between">
                           <span className="text-slate-400">Type:</span>
                           <span className="text-white">

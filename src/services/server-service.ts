@@ -15,7 +15,9 @@ import {
 } from "@/types/community";
 
 export class ServerService {
-  async getAllServers(filters: ServerFilters = {}) {
+  async getAllServers(
+    filters: ServerFilters = {}
+  ): Promise<{ servers: MCPServer[]; pagination: PaginationInfo }> {
     const collection = await getServersCollection();
 
     const query: Record<string, unknown> = {};
@@ -65,10 +67,17 @@ export class ServerService {
     const limit = Math.min(filters.limit || 50, 100); // Max 100 items per request
     const skip = filters.skip || 0;
 
-    const [servers, total] = await Promise.all([
+    const [serversData, total] = await Promise.all([
       collection.find(query).sort(sort).limit(limit).skip(skip).toArray(),
       collection.countDocuments(query),
     ]);
+
+    // Convert MongoDB documents to MCPServer type (remove _id)
+    const servers: MCPServer[] = serversData.map((doc) => {
+      // eslint-disable-next-line @typescript-eslint/no-unused-vars
+      const { _id, ...server } = doc as unknown as MCPServerDocument;
+      return server;
+    });
 
     const pagination: PaginationInfo = {
       page: Math.floor(skip / limit) + 1,

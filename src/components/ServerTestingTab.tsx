@@ -3,7 +3,7 @@
 import { useState } from "react";
 import { motion } from "framer-motion";
 import { Wifi, WifiOff } from "lucide-react";
-import type { MCPServer } from "@/data/mcpServers";
+import type { MCPServer } from "@/types/community";
 import ToolTestingInterface from "./ToolTestingInterface";
 import { useMCPConnection } from "@/hooks/useMCPConnection";
 

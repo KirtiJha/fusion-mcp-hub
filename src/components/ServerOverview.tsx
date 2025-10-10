@@ -2,7 +2,7 @@
 
 import { motion } from "framer-motion";
 import { Zap } from "lucide-react";
-import type { MCPServer } from "@/data/mcpServers";
+import type { MCPServer } from "@/types/community";
 
 interface ServerOverviewProps {
   server: MCPServer;

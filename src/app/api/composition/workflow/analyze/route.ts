@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { workflowAnalysisService } from "@/services/workflowAnalysisService";
-import { mcpServers } from "@/data/mcpServers";
+import { serverService } from "@/services/server-service";
 
 export async function POST(request: NextRequest) {
   try {
@@ -27,6 +27,9 @@ export async function POST(request: NextRequest) {
       );
     }
 
+    // Fetch all servers from MongoDB
+    const { servers } = await serverService.getAllServers({ limit: 100 });
+
     // Analyze the intent using AI (falls back to pattern matching if WatsonX not configured)
     const intent = await workflowAnalysisService.analyzeIntentWithAI(
       description
@@ -35,7 +38,7 @@ export async function POST(request: NextRequest) {
     // Get tool recommendations
     const recommendations = await workflowAnalysisService.recommendTools(
       intent,
-      mcpServers
+      servers
     );
 
     // Generate complete workflow
@@ -58,7 +61,7 @@ export async function POST(request: NextRequest) {
           analyzedAt: new Date().toISOString(),
           confidence:
             recommendations.length > 0 ? recommendations[0].confidence : 0,
-          serversScanned: mcpServers.length,
+          serversScanned: servers.length,
           matchedServers: recommendations.length,
         },
       },

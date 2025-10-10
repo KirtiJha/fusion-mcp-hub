@@ -19,7 +19,7 @@ import {
   X,
   Settings,
 } from "lucide-react";
-import { MCPServer } from "@/data/mcpServers";
+import { MCPServer } from "@/types/community";
 import { CompositionServer } from "@/types/composition";
 import { ToolSelector } from "./ToolSelector";
 import { CustomizeServerDialog } from "./CustomizeServerDialog";

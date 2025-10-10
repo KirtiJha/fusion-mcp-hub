@@ -62,9 +62,13 @@ export interface MCPServerDocument {
   githubUrl?: string;
   npmPackage?: string;
   defaultEndpoint?: string;
+  httpEndpoint?: string;
+  websocketEndpoint?: string;
+  supportsHttp?: boolean;
+  supportsWebSocket?: boolean;
 
   // Hosting configuration
-  hostingType: HostingType;
+  hostingType?: HostingType;
   remoteConfig?: RemoteServerConfig;
   isHosted?: boolean; // Whether the server is currently deployed and accessible
 
@@ -80,7 +84,10 @@ export interface MCPServerDocument {
     http?: {
       enabled: boolean;
       port: number;
-      endpoint: string;
+      endpoint?: string;
+      baseUrl?: string;
+      healthEndpoint?: string;
+      toolsEndpoint?: string;
       description: string;
     };
   };

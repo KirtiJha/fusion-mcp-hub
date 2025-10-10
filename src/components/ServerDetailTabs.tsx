@@ -1,18 +1,23 @@
 "use client";
 
-import { motion } from 'framer-motion';
+import { motion } from "framer-motion";
 
 interface ServerDetailTabsProps {
-  activeTab: 'overview' | 'tools' | 'installation' | 'testing';
-  setActiveTab: (tab: 'overview' | 'tools' | 'installation' | 'testing') => void;
+  activeTab: "overview" | "tools" | "installation" | "testing";
+  setActiveTab: (
+    tab: "overview" | "tools" | "installation" | "testing"
+  ) => void;
 }
 
-export default function ServerDetailTabs({ activeTab, setActiveTab }: ServerDetailTabsProps) {
+export default function ServerDetailTabs({
+  activeTab,
+  setActiveTab,
+}: ServerDetailTabsProps) {
   const tabs = [
-    { id: 'overview', label: 'Overview' },
-    { id: 'tools', label: 'Tools' },
-    { id: 'installation', label: 'Installation' },
-    { id: 'testing', label: 'Test Tools' }
+    { id: "overview", label: "Overview" },
+    { id: "tools", label: "Tools" },
+    { id: "installation", label: "Installation" },
+    // { id: 'testing', label: 'Test Tools' } // Hidden
   ] as const;
 
   return (
@@ -25,8 +30,8 @@ export default function ServerDetailTabs({ activeTab, setActiveTab }: ServerDeta
               onClick={() => setActiveTab(tab.id)}
               className={`relative py-6 px-2 text-sm font-semibold transition-all duration-200 ${
                 activeTab === tab.id
-                  ? 'text-white'
-                  : 'text-white/60 hover:text-white/80'
+                  ? "text-white"
+                  : "text-white/60 hover:text-white/80"
               }`}
             >
               {tab.label}

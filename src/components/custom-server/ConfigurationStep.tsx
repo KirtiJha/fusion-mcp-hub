@@ -325,159 +325,181 @@ export function ConfigurationStep({
         selectedServers={config.selectedServers || []}
       />
 
-      <Card className="bg-slate-800/50 border-slate-700">
-        <CardHeader>
-          <CardTitle className="text-white flex items-center gap-2">
-            <Settings className="w-5 h-5 text-purple-400" />
-            Deployment Configuration
-          </CardTitle>
-        </CardHeader>
-        <CardContent className="space-y-6">
-          {/* Deployment Configuration */}
-          <div className="space-y-4">
-            <h3 className="text-lg font-semibold text-white">
+      {/* Deployment Configuration section - Hidden (remote server feature not released) */}
+      {false && (
+        <Card className="bg-slate-800/50 border-slate-700">
+          <CardHeader>
+            <CardTitle className="text-white flex items-center gap-2">
+              <Settings className="w-5 h-5 text-purple-400" />
               Deployment Configuration
-            </h3>
+            </CardTitle>
+          </CardHeader>
+          <CardContent className="space-y-6">
+            {/* Deployment Configuration */}
+            <div className="space-y-4">
+              <h3 className="text-lg font-semibold text-white">
+                Deployment Configuration
+              </h3>
 
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-              <div className="space-y-2">
-                <Label htmlFor="deployment-type" className="text-slate-300">
-                  Deployment Type
-                </Label>
-                <Select
-                  value={config.deploymentConfig?.type || "local"}
-                  onValueChange={(value) =>
-                    handleDeploymentConfigChange("type", value)
-                  }
-                >
-                  <SelectTrigger className="bg-slate-700 border-slate-600 text-white">
-                    <SelectValue placeholder="Select type" />
-                  </SelectTrigger>
-                  <SelectContent className="bg-slate-800 border-slate-600">
-                    <SelectItem value="local">
-                      <div className="flex items-center gap-2">
-                        <Server className="w-4 h-4" />
-                        Local
-                      </div>
-                    </SelectItem>
-                    <SelectItem value="remote">
-                      <div className="flex items-center gap-2">
-                        <Globe className="w-4 h-4" />
-                        Remote
-                      </div>
-                    </SelectItem>
-                  </SelectContent>
-                </Select>
+              <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+                <div className="space-y-2">
+                  <Label htmlFor="deployment-type" className="text-slate-300">
+                    Deployment Type
+                  </Label>
+                  <Select
+                    value={config.deploymentConfig?.type || "local"}
+                    onValueChange={(value) =>
+                      handleDeploymentConfigChange("type", value)
+                    }
+                  >
+                    <SelectTrigger className="bg-slate-700 border-slate-600 text-white">
+                      <SelectValue placeholder="Select type" />
+                    </SelectTrigger>
+                    <SelectContent className="bg-slate-800 border-slate-600">
+                      <SelectItem value="local">
+                        <div className="flex items-center gap-2">
+                          <Server className="w-4 h-4" />
+                          Local
+                        </div>
+                      </SelectItem>
+                      <SelectItem value="remote">
+                        <div className="flex items-center gap-2">
+                          <Globe className="w-4 h-4" />
+                          Remote
+                        </div>
+                      </SelectItem>
+                    </SelectContent>
+                  </Select>
+                </div>
+
+                <div className="space-y-2">
+                  <Label htmlFor="port" className="text-slate-300">
+                    Server Port *
+                  </Label>
+                  <Input
+                    id="port"
+                    type="number"
+                    placeholder="4000"
+                    value={config.deploymentConfig?.port || ""}
+                    onChange={(e) =>
+                      handleDeploymentConfigChange(
+                        "port",
+                        parseInt(e.target.value)
+                      )
+                    }
+                    className={`bg-slate-700 border-slate-600 text-white ${
+                      errors.port ? "border-red-500" : ""
+                    }`}
+                  />
+                  {errors.port && (
+                    <p className="text-sm text-red-400">{errors.port}</p>
+                  )}
+                </div>
+
+                <div className="space-y-2">
+                  <Label htmlFor="bridge-port" className="text-slate-300">
+                    Bridge Port *
+                  </Label>
+                  <Input
+                    id="bridge-port"
+                    type="number"
+                    placeholder="4001"
+                    value={config.deploymentConfig?.bridgePort || ""}
+                    onChange={(e) =>
+                      handleDeploymentConfigChange(
+                        "bridgePort",
+                        parseInt(e.target.value)
+                      )
+                    }
+                    className={`bg-slate-700 border-slate-600 text-white ${
+                      errors.bridgePort ? "border-red-500" : ""
+                    }`}
+                  />
+                  {errors.bridgePort && (
+                    <p className="text-sm text-red-400">{errors.bridgePort}</p>
+                  )}
+                </div>
               </div>
 
-              <div className="space-y-2">
-                <Label htmlFor="port" className="text-slate-300">
-                  Server Port *
-                </Label>
-                <Input
-                  id="port"
-                  type="number"
-                  placeholder="4000"
-                  value={config.deploymentConfig?.port || ""}
-                  onChange={(e) =>
-                    handleDeploymentConfigChange(
-                      "port",
-                      parseInt(e.target.value)
-                    )
-                  }
-                  className={`bg-slate-700 border-slate-600 text-white ${
-                    errors.port ? "border-red-500" : ""
-                  }`}
-                />
-                {errors.port && (
-                  <p className="text-sm text-red-400">{errors.port}</p>
-                )}
-              </div>
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <div className="space-y-2">
+                  <Label htmlFor="health-endpoint" className="text-slate-300">
+                    Health Endpoint
+                  </Label>
+                  <Input
+                    id="health-endpoint"
+                    placeholder="/health"
+                    value={config.deploymentConfig?.healthEndpoint || "/health"}
+                    onChange={(e) =>
+                      handleDeploymentConfigChange(
+                        "healthEndpoint",
+                        e.target.value
+                      )
+                    }
+                    className="bg-slate-700 border-slate-600 text-white"
+                  />
+                </div>
 
-              <div className="space-y-2">
-                <Label htmlFor="bridge-port" className="text-slate-300">
-                  Bridge Port *
-                </Label>
-                <Input
-                  id="bridge-port"
-                  type="number"
-                  placeholder="4001"
-                  value={config.deploymentConfig?.bridgePort || ""}
-                  onChange={(e) =>
-                    handleDeploymentConfigChange(
-                      "bridgePort",
-                      parseInt(e.target.value)
-                    )
-                  }
-                  className={`bg-slate-700 border-slate-600 text-white ${
-                    errors.bridgePort ? "border-red-500" : ""
-                  }`}
-                />
-                {errors.bridgePort && (
-                  <p className="text-sm text-red-400">{errors.bridgePort}</p>
-                )}
+                <div className="space-y-2">
+                  <Label htmlFor="tools-endpoint" className="text-slate-300">
+                    Tools Endpoint
+                  </Label>
+                  <Input
+                    id="tools-endpoint"
+                    placeholder="/tools"
+                    value={config.deploymentConfig?.toolsEndpoint || "/tools"}
+                    onChange={(e) =>
+                      handleDeploymentConfigChange(
+                        "toolsEndpoint",
+                        e.target.value
+                      )
+                    }
+                    className="bg-slate-700 border-slate-600 text-white"
+                  />
+                </div>
               </div>
             </div>
 
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-              <div className="space-y-2">
-                <Label htmlFor="health-endpoint" className="text-slate-300">
-                  Health Endpoint
-                </Label>
-                <Input
-                  id="health-endpoint"
-                  placeholder="/health"
-                  value={config.deploymentConfig?.healthEndpoint || "/health"}
-                  onChange={(e) =>
-                    handleDeploymentConfigChange(
-                      "healthEndpoint",
-                      e.target.value
-                    )
-                  }
-                  className="bg-slate-700 border-slate-600 text-white"
-                />
-              </div>
-
-              <div className="space-y-2">
-                <Label htmlFor="tools-endpoint" className="text-slate-300">
-                  Tools Endpoint
-                </Label>
-                <Input
-                  id="tools-endpoint"
-                  placeholder="/tools"
-                  value={config.deploymentConfig?.toolsEndpoint || "/tools"}
-                  onChange={(e) =>
-                    handleDeploymentConfigChange(
-                      "toolsEndpoint",
-                      e.target.value
-                    )
-                  }
-                  className="bg-slate-700 border-slate-600 text-white"
-                />
-              </div>
+            {/* Navigation */}
+            <div className="flex justify-between">
+              <Button
+                variant="outline"
+                onClick={onBack}
+                className="flex items-center gap-2"
+              >
+                <ArrowLeft className="w-4 h-4" />
+                Back
+              </Button>
+              <Button
+                onClick={validateAndProceed}
+                className="flex items-center gap-2"
+              >
+                Next: Preview
+                <ArrowRight className="w-4 h-4" />
+              </Button>
             </div>
-          </div>
+          </CardContent>
+        </Card>
+      )}
 
-          {/* Navigation */}
-          <div className="flex justify-between">
-            <Button
-              variant="outline"
-              onClick={onBack}
-              className="flex items-center gap-2"
-            >
-              <ArrowLeft className="w-4 h-4" />
-              Back
-            </Button>
-            <Button
-              onClick={validateAndProceed}
-              className="flex items-center gap-2"
-            >
-              Next: Preview
-              <ArrowRight className="w-4 h-4" />
-            </Button>
-          </div>
-        </CardContent>
-      </Card>
+      {/* Navigation buttons (always visible) */}
+      <div className="flex justify-between">
+        <Button
+          variant="outline"
+          onClick={onBack}
+          className="flex items-center gap-2"
+        >
+          <ArrowLeft className="w-4 h-4" />
+          Back
+        </Button>
+        <Button
+          onClick={validateAndProceed}
+          className="flex items-center gap-2"
+        >
+          Next: Preview
+          <ArrowRight className="w-4 h-4" />
+        </Button>
+      </div>
     </div>
   );
 }

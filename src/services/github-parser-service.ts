@@ -1,4 +1,4 @@
-import { MCPServer, Tool, SetupStep } from "@/data/mcpServers";
+import { MCPServer, Tool, SetupStep } from "@/types/community";
 import { LLMToolExtractionService } from "./llm-tool-extraction-service";
 
 export interface GitHubRepoInfo {
@@ -6,6 +6,8 @@ export interface GitHubRepoInfo {
   repo: string;
   fullName: string;
   apiUrl: string;
+  subPath?: string; // For monorepo subdirectories (e.g., "src/sequentialthinking")
+  branch?: string; // For monorepo branch specification (defaults to "main")
 }
 
 export interface ParsedServerData {
@@ -47,10 +49,35 @@ export class GitHubParserService {
 
   /**
    * Parse GitHub URL and extract repository information
+   * Supports both regular repos and monorepo subdirectories:
+   * - https://github.com/owner/repo
+   * - https://github.com/owner/repo/tree/main/src/package-name
+   * - https://github.com/owner/repo/tree/master/packages/something
    */
   static parseGitHubUrl(url: string): GitHubRepoInfo | null {
     try {
       const cleanUrl = url.trim().replace(/\/+$/, "");
+
+      // Match monorepo format: /owner/repo/tree/branch/path/to/package
+      const monorepoMatch = cleanUrl.match(
+        /github\.com\/([^\/]+)\/([^\/]+)\/tree\/([^\/]+)\/(.+)/
+      );
+
+      if (monorepoMatch) {
+        const [, owner, repo, branch, subPath] = monorepoMatch;
+        const repoName = repo.replace(/\.git$/, "");
+
+        return {
+          owner,
+          repo: repoName,
+          fullName: `${owner}/${repoName}`,
+          apiUrl: `${this.GITHUB_API_BASE}/repos/${owner}/${repoName}`,
+          subPath: subPath,
+          branch: branch,
+        };
+      }
+
+      // Match regular format: /owner/repo
       const match = cleanUrl.match(/github\.com\/([^\/]+)\/([^\/]+)/);
 
       if (!match) {
@@ -256,14 +283,23 @@ export class GitHubParserService {
     const packageJson = await this.getPackageJson(repoInfo);
     const readme = await this.getReadme(repoInfo);
 
+    // For monorepos, use the last part of subPath as the package name
+    const packageName = repoInfo.subPath
+      ? repoInfo.subPath.split("/").pop() || repoInfo.repo
+      : repoInfo.repo;
+
     // Use enhanced LLM tool extraction if README is available
     let extractionResult = null;
     if (readme) {
       try {
         extractionResult = await LLMToolExtractionService.extractToolsEnhanced(
           readme,
-          repoInfo.repo,
-          repoData.html_url
+          packageName,
+          repoInfo.subPath
+            ? `${repoData.html_url}/tree/${repoInfo.branch || "main"}/${
+                repoInfo.subPath
+              }`
+            : repoData.html_url
         );
       } catch (error) {
         console.warn(
@@ -274,10 +310,10 @@ export class GitHubParserService {
     }
 
     const serverData: Partial<MCPServer> = {
-      id: this.generateServerId(repoInfo.repo),
+      id: this.generateServerId(packageName),
       name:
         extractionResult?.overview?.name ||
-        this.extractName(repoData, packageJson),
+        this.extractName(repoData, packageJson, packageName),
       description:
         extractionResult?.overview?.description ||
         this.extractDescription(repoData, packageJson, readme),
@@ -295,9 +331,13 @@ export class GitHubParserService {
         ? this.convertInstallationToSetup(extractionResult.installation)
         : await this.generateSetupInstructions(repoInfo, packageJson),
       useCases: this.extractUseCases(readme),
-      githubUrl: repoData.html_url,
-      icon: this.generateIcon(repoInfo.repo),
-      color: this.generateColor(repoInfo.repo),
+      githubUrl: repoInfo.subPath
+        ? `${repoData.html_url}/tree/${repoInfo.branch || "main"}/${
+            repoInfo.subPath
+          }`
+        : repoData.html_url,
+      icon: this.generateIcon(packageName),
+      color: this.generateColor(packageName),
       hostingType: "local" as const,
       isHosted: false,
       supportsHttp: true,
@@ -328,15 +368,25 @@ export class GitHubParserService {
 
   /**
    * Fetch file content from repository
+   * Handles both regular repos and monorepo subdirectories
    */
   private static async fetchFileContent(
     repoInfo: GitHubRepoInfo,
     path: string
   ): Promise<string | null> {
     try {
-      const response = await fetch(`${repoInfo.apiUrl}/contents/${path}`, {
-        headers: this.getGitHubHeaders(),
-      });
+      // If this is a monorepo, prepend the subPath to the file path
+      const fullPath = repoInfo.subPath ? `${repoInfo.subPath}/${path}` : path;
+
+      // Use the branch if specified (for monorepos), otherwise use default branch
+      const ref = repoInfo.branch ? `?ref=${repoInfo.branch}` : "";
+
+      const response = await fetch(
+        `${repoInfo.apiUrl}/contents/${fullPath}${ref}`,
+        {
+          headers: this.getGitHubHeaders(),
+        }
+      );
       if (!response.ok) return null;
 
       const data = await response.json();
@@ -395,7 +445,8 @@ export class GitHubParserService {
    */
   private static extractName(
     repoData: GitHubRepository,
-    packageJson: PackageJson | null
+    packageJson: PackageJson | null,
+    fallbackName?: string
   ): string {
     if (packageJson?.name) {
       return packageJson.name
@@ -404,7 +455,9 @@ export class GitHubParserService {
         .replace(/\b\w/g, (l: string) => l.toUpperCase());
     }
 
-    return repoData.name
+    // Use fallbackName (for monorepos) if provided, otherwise use repo name
+    const baseName = fallbackName || repoData.name;
+    return baseName
       .replace(/-/g, " ")
       .replace(/\b\w/g, (l: string) => l.toUpperCase());
   }

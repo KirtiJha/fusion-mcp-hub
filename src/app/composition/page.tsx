@@ -40,7 +40,7 @@ import { SaveServerConfigDialog } from "@/components/composition/SaveServerConfi
 import { ServerConfigurationModal } from "@/components/composition/ServerConfigurationModal";
 import { useCompositionEngine } from "@/hooks/useComposition";
 import { useServers } from "@/hooks/useServers";
-import { MCPServer } from "@/data/mcpServers";
+import { MCPServer } from "@/types/community";
 import { CompositionServer, WorkflowTemplate } from "@/types/composition";
 import type {
   WorkflowIntent,
@@ -664,12 +664,12 @@ export default function SmartCompositionPage() {
     .slice(0, 3);
 
   return (
-    <div className="min-h-screen bg-background">
+    <div className="min-h-screen">
       <Navigation />
 
       <div className="relative">
         {/* Hero Section */}
-        <section className="pt-24 pb-12 bg-gradient-to-br from-slate-900 via-blue-900/20 to-purple-900/20">
+        <section className="pt-24 pb-12">
           <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
             <motion.div
               initial={{ opacity: 0, y: 20 }}

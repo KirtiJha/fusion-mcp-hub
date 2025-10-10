@@ -2,8 +2,9 @@
 
 import { Suspense, useState, useEffect } from "react";
 import { useSearchParams } from "next/navigation";
-import { Badge } from "@/components/ui/badge";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+//import { Badge } from "@/components/ui/badge";
+//import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Card, CardContent } from "@/components/ui/card";
 import { Separator } from "@/components/ui/separator";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import {
@@ -16,7 +17,7 @@ import {
   Wrench,
 } from "lucide-react";
 import { CustomServerConfig, SelectedServer } from "@/types/custom-server";
-import { MCPServer } from "@/data/mcpServers";
+import { MCPServer } from "@/types/community";
 import { ServerSelectionStep } from "@/components/custom-server/ServerSelectionStep";
 import { ToolSelectionStep } from "@/components/custom-server/ToolSelectionStep";
 import { ConfigurationStep } from "@/components/custom-server/ConfigurationStep";
@@ -114,33 +115,13 @@ function CustomServerPage() {
     }
   }, [searchParams]);
 
-  // Convert MongoDB servers to MCPServer format for compatibility
-  const servers: MCPServer[] = mongoServers.map((server) => ({
-    id: server.id || server._id?.toString(),
-    name: server.name,
-    description: server.description,
-    version: server.version,
-    language: server.language,
-    category: server.category,
-    features: server.features || [],
-    tools: server.tools || [],
-    setupInstructions: server.setupInstructions || [],
-    useCases: server.useCases || [],
-    githubUrl: server.githubUrl,
-    icon: server.icon || "🔧",
-    color: server.color || "from-blue-500 to-purple-600",
-    defaultEndpoint: server.defaultEndpoint,
-    // Add default values for fields that might not exist in MongoDB
-    httpEndpoint: server.connectionModes?.http?.endpoint,
-    websocketEndpoint: server.connectionModes?.websocket?.endpoint,
-    supportsHttp: server.connectionModes?.http?.enabled ?? true,
-    supportsWebSocket: server.connectionModes?.websocket?.enabled ?? true,
-  }));
+  // MongoDB servers already have the correct MCPServer type
+  const servers = mongoServers;
 
   // Show loading state while fetching servers
   if (serversLoading) {
     return (
-      <div className="min-h-screen bg-gradient-to-br from-slate-900 via-slate-800 to-slate-900">
+      <div className="min-h-screen">
         <Navigation />
         <div className="pt-20 pb-32">
           <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
@@ -159,7 +140,7 @@ function CustomServerPage() {
   // Show error state if loading failed
   if (serversError) {
     return (
-      <div className="min-h-screen bg-gradient-to-br from-slate-900 via-slate-800 to-slate-900">
+      <div className="min-h-screen">
         <Navigation />
         <div className="pt-20 pb-32">
           <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
@@ -305,7 +286,7 @@ function CustomServerPage() {
       <Navigation />
 
       {/* Main Content */}
-      <div className="min-h-screen bg-gradient-to-br from-slate-900 via-purple-900 to-slate-900">
+      <div className="min-h-screen">
         <div className="container mx-auto px-4 py-8">
           {/* Header */}
           <div className="text-center mb-8">
@@ -412,7 +393,7 @@ function CustomServerPage() {
               {/* Step Content */}
               <div className="mb-8">{renderStepContent()}</div>
 
-              {/* Configuration Summary (shown after step 2) */}
+              {/* Configuration Summary - Hidden to avoid duplicate information (already shown in Preview) 
               {currentStep > 2 &&
                 config.selectedServers &&
                 config.selectedServers.length > 0 && (
@@ -464,6 +445,7 @@ function CustomServerPage() {
                     </CardContent>
                   </Card>
                 )}
+              */}
             </TabsContent>
 
             <TabsContent value="manage">

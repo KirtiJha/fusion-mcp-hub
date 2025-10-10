@@ -2,14 +2,14 @@
 
 import { useParams } from "next/navigation";
 import { useState, useEffect } from "react";
-import { MCPServer } from "@/data/mcpServers";
+import { MCPServer } from "@/types/community";
 import { Database, Zap, Search, Settings, FileText, Code } from "lucide-react";
 import ServerDetailHeader from "@/components/ServerDetailHeader";
 import ServerDetailTabs from "@/components/ServerDetailTabs";
 import ServerOverview from "@/components/ServerOverview";
 import ServerTools from "@/components/ServerTools";
 import ServerInstallation from "@/components/ServerInstallation";
-import ServerTestingTab from "@/components/ServerTestingTab";
+// import ServerTestingTab from "@/components/ServerTestingTab"; // Hidden
 
 // Category icons mapping
 const categoryIcons = {
@@ -87,8 +87,9 @@ export default function ServerDetailPage() {
         return <ServerTools server={server} />;
       case "installation":
         return <ServerInstallation server={server} />;
-      case "testing":
-        return <ServerTestingTab server={server} />;
+      // Testing tab is hidden
+      // case "testing":
+      //   return <ServerTestingTab server={server} />;
       default:
         return <ServerOverview server={server} />;
     }
