@@ -6,7 +6,9 @@
     "compile": "tsc",
     "dev": "next dev",
     "dev:turbo": "next dev --turbopack",
+    "prebuild": "rm -rf .next",
     "build": "next build",
+    "build:analyze": "ANALYZE=true next build",
     "start": "npm run build && next start",
     "lint": "next lint",
     "lint:fix": "next lint --fix",
@@ -16,7 +18,8 @@
     "e2e": "echo 'todo e2e test'",
     "prepare": "husky",
     "seed": "npx tsx scripts/seed-database.ts",
-    "validate-auth": "node scripts/validate-auth.js"
+    "validate-auth": "node scripts/validate-auth.js",
+    "postinstall": "node scripts/postinstall.js"
   },
   "dependencies": {
     "@auth/core": "^0.40.0",
@@ -66,10 +69,12 @@
   },
   "devDependencies": {
     "@eslint/eslintrc": "^3",
+    "@next/bundle-analyzer": "^15.5.4",
     "@tailwindcss/postcss": "^4",
     "@types/node": "^20",
     "@types/react": "^19",
     "@types/react-dom": "^19",
+    "@svgr/webpack": "^8.1.0",
     "eslint": "^9",
     "eslint-config-next": "15.3.2",
     "husky": "^9.1.7",

@@ -5,8 +5,9 @@ import { getProjectProfilesCollection } from "@/lib/db/mongodb";
 // GET - Fetch a specific project profile
 export async function GET(
   request: NextRequest,
-  { params }: { params: { id: string } }
+  { params }: { params: Promise<{ id: string }> }
 ) {
+  const { id } = await params;
   try {
     const session = await auth();
 
@@ -19,7 +20,7 @@ export async function GET(
 
     const collection = await getProjectProfilesCollection();
     const profile = await collection.findOne({
-      id: params.id,
+      id: id,
       userId: session.user.id,
     });
 
@@ -52,8 +53,9 @@ export async function GET(
 // DELETE - Delete a project profile
 export async function DELETE(
   request: NextRequest,
-  { params }: { params: { id: string } }
+  { params }: { params: Promise<{ id: string }> }
 ) {
+  const { id } = await params;
   try {
     const session = await auth();
 
@@ -68,7 +70,7 @@ export async function DELETE(
 
     // First verify the profile exists and belongs to the user
     const profile = await collection.findOne({
-      id: params.id,
+      id: id,
       userId: session.user.id,
     });
 
@@ -81,7 +83,7 @@ export async function DELETE(
 
     // Delete the profile
     const result = await collection.deleteOne({
-      id: params.id,
+      id: id,
       userId: session.user.id,
     });
 
@@ -111,8 +113,9 @@ export async function DELETE(
 // PATCH - Update a project profile
 export async function PATCH(
   request: NextRequest,
-  { params }: { params: { id: string } }
+  { params }: { params: Promise<{ id: string }> }
 ) {
+  const { id } = await params;
   try {
     const session = await auth();
 
@@ -128,7 +131,7 @@ export async function PATCH(
 
     // First verify the profile exists and belongs to the user
     const existingProfile = await collection.findOne({
-      id: params.id,
+      id: id,
       userId: session.user.id,
     });
 
@@ -142,7 +145,7 @@ export async function PATCH(
     // Update the profile
     const result = await collection.updateOne(
       {
-        id: params.id,
+        id: id,
         userId: session.user.id,
       },
       {
@@ -162,7 +165,7 @@ export async function PATCH(
 
     // Fetch the updated profile
     const updatedProfile = await collection.findOne({
-      id: params.id,
+      id: id,
       userId: session.user.id,
     });
 

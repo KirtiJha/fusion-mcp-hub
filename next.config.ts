@@ -1,7 +1,158 @@
 import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
-  /* config options here */
+  /* Performance Optimizations */
+
+  // Enable React compiler optimizations
+  reactStrictMode: true,
+
+  compiler: {
+    removeConsole:
+      process.env.NODE_ENV === "production"
+        ? {
+            exclude: ["error", "warn"],
+          }
+        : false,
+  },
+
+  modularizeImports: {
+    "lucide-react": {
+      transform: "lucide-react/dist/esm/icons/{{member}}",
+    },
+  },
+
+  // Reduce build output
+  compress: true,
+
+  // Production source maps (set to false to speed up builds)
+  productionBrowserSourceMaps: false,
+
+  // Optimize images
+  images: {
+    formats: ["image/avif", "image/webp"],
+    deviceSizes: [640, 750, 828, 1080, 1200, 1920, 2048, 3840],
+    imageSizes: [16, 32, 48, 64, 96, 128, 256, 384],
+    minimumCacheTTL: 60,
+  },
+
+  // Configure bundle splitting for better caching
+  experimental: {
+    optimizePackageImports: [
+      "lucide-react",
+      "@radix-ui/react-icons",
+      "framer-motion",
+      "@radix-ui/react-dialog",
+      "@radix-ui/react-dropdown-menu",
+      "@radix-ui/react-accordion",
+      "@radix-ui/react-tabs",
+      "@radix-ui/react-select",
+      "@radix-ui/react-tooltip",
+      "@radix-ui/react-alert-dialog",
+    ],
+  },
+
+  // Webpack optimizations
+  webpack: (config, { isServer, dev }) => {
+    // Production optimizations only
+    if (!dev && !isServer) {
+      config.optimization = {
+        ...config.optimization,
+        moduleIds: "deterministic",
+        runtimeChunk: "single",
+        splitChunks: {
+          chunks: "all",
+          cacheGroups: {
+            default: false,
+            vendors: false,
+            // Vendor chunk for node_modules
+            vendor: {
+              name: "vendor",
+              chunks: "all",
+              test: /node_modules/,
+              priority: 20,
+            },
+            // Common chunk for shared code
+            common: {
+              name: "common",
+              minChunks: 2,
+              chunks: "all",
+              priority: 10,
+              reuseExistingChunk: true,
+              enforce: true,
+            },
+            // Separate chunks for large libraries
+            framer: {
+              test: /[\\/]node_modules[\\/](framer-motion)[\\/]/,
+              name: "framer",
+              chunks: "all",
+              priority: 30,
+            },
+            radix: {
+              test: /[\\/]node_modules[\\/](@radix-ui)[\\/]/,
+              name: "radix",
+              chunks: "all",
+              priority: 30,
+            },
+            langchain: {
+              test: /[\\/]node_modules[\\/](@langchain)[\\/]/,
+              name: "langchain",
+              chunks: "all",
+              priority: 30,
+            },
+          },
+        },
+      };
+    }
+
+    // Ensure SVGs can be imported as React components
+    config.module.rules.push({
+      test: /\.svg$/i,
+      issuer: /\.[jt]sx?$/,
+      use: [
+        {
+          loader: require.resolve("@svgr/webpack"),
+          options: {
+            svgo: true,
+            titleProp: true,
+          },
+        },
+      ],
+    });
+
+    return config;
+  },
+
+  // Headers for caching
+  async headers() {
+    return [
+      {
+        source: "/(.*)",
+        headers: [
+          {
+            key: "X-DNS-Prefetch-Control",
+            value: "on",
+          },
+          {
+            key: "Strict-Transport-Security",
+            value: "max-age=63072000; includeSubDomains; preload",
+          },
+          {
+            key: "X-Content-Type-Options",
+            value: "nosniff",
+          },
+        ],
+      },
+      {
+        source: "/static/(.*)",
+        headers: [
+          {
+            key: "Cache-Control",
+            value: "public, max-age=31536000, immutable",
+          },
+        ],
+      },
+    ];
+  },
 };
 
 export default nextConfig;
