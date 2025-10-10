@@ -151,218 +151,237 @@ export function AddServerFromGitHubModal() {
           <span>Add Server</span>
         </Button>
       </DialogTrigger>
-      <DialogContent className="sm:max-w-md">
-        <DialogHeader>
-          <DialogTitle className="flex items-center space-x-2">
-            <Github className="w-5 h-5" />
-            <span>Add Server from GitHub</span>
-          </DialogTitle>
-          <DialogDescription>
-            Import an MCP server directly from a GitHub repository. We&apos;ll
-            automatically extract the server details.
-          </DialogDescription>
-        </DialogHeader>
+      <DialogContent
+        className="sm:max-w-md"
+        onInteractOutside={(event) => event.preventDefault()}
+      >
+        <div className="relative space-y-4">
+          <DialogHeader>
+            <DialogTitle className="flex items-center space-x-2">
+              <Github className="w-5 h-5" />
+              <span>Add Server from GitHub</span>
+            </DialogTitle>
+            <DialogDescription>
+              Import an MCP server directly from a GitHub repository. We&apos;ll
+              automatically extract the server details.
+            </DialogDescription>
+          </DialogHeader>
 
-        <div className="space-y-4">
-          <div className="space-y-2">
-            <Label htmlFor="github-url">GitHub Repository URL</Label>
-            <Input
-              id="github-url"
-              placeholder="https://github.com/username/repository or https://github.com/owner/repo/tree/main/src/package"
-              value={githubUrl}
-              onChange={(e) => setGithubUrl(e.target.value)}
-              disabled={isValidating || isAdding}
-            />
-            <p className="text-sm text-muted-foreground">
-              Enter the URL of a public GitHub repository or monorepo
-              subdirectory containing an MCP server
-            </p>
-          </div>
+          <div className="space-y-4">
+            <div className="space-y-2">
+              <Label htmlFor="github-url">GitHub Repository URL</Label>
+              <Input
+                id="github-url"
+                placeholder="https://github.com/username/repository or https://github.com/owner/repo/tree/main/src/package"
+                value={githubUrl}
+                onChange={(e) => setGithubUrl(e.target.value)}
+                disabled={isValidating || isAdding}
+              />
+              <p className="text-sm text-muted-foreground">
+                Enter the URL of a public GitHub repository or monorepo
+                subdirectory containing an MCP server
+              </p>
+            </div>
 
-          {/* Validation Button */}
-          {githubUrl.trim() &&
-            isValidGitHubUrl(githubUrl.trim()) &&
-            !validationResult && (
-              <Button
-                onClick={validateRepository}
-                disabled={isValidating}
-                className="w-full"
-                variant="outline"
-              >
-                {isValidating ? (
-                  <>
-                    <Loader2 className="w-4 h-4 mr-2 animate-spin" />
-                    Validating Repository...
-                  </>
-                ) : (
-                  <>
-                    <CheckCircle2 className="w-4 h-4 mr-2" />
-                    Validate Repository
-                  </>
-                )}
-              </Button>
-            )}
-
-          {/* Invalid URL Warning */}
-          {githubUrl.trim() && !isValidGitHubUrl(githubUrl.trim()) && (
-            <Alert>
-              <AlertCircle className="h-4 w-4" />
-              <AlertDescription>
-                Please enter a valid GitHub URL. Examples:
-                <br />
-                • https://github.com/username/repo
-                <br />• https://github.com/owner/repo/tree/main/src/package
-              </AlertDescription>
-            </Alert>
-          )}
-
-          {/* Validation Results */}
-          {validationResult && (
-            <div className="space-y-3">
-              {validationResult.success && validationResult.isValid ? (
-                <div className="space-y-3">
-                  {validationResult.alreadyExists ? (
-                    <Alert>
-                      <AlertCircle className="h-4 w-4" />
-                      <AlertDescription>
-                        This server already exists in our database.
-                        {validationResult.existingServerId && (
-                          <span className="block mt-1">
-                            <Button
-                              variant="link"
-                              className="p-0 h-auto"
-                              onClick={() =>
-                                window.open(
-                                  `/servers/${validationResult.existingServerId}`,
-                                  "_blank"
-                                )
-                              }
-                            >
-                              View existing server →
-                            </Button>
-                          </span>
-                        )}
-                      </AlertDescription>
-                    </Alert>
+            {/* Validation Button */}
+            {githubUrl.trim() &&
+              isValidGitHubUrl(githubUrl.trim()) &&
+              !validationResult && (
+                <Button
+                  onClick={validateRepository}
+                  disabled={isValidating}
+                  className="w-full"
+                  variant="outline"
+                >
+                  {isValidating ? (
+                    <>
+                      <Loader2 className="w-4 h-4 mr-2 animate-spin" />
+                      Validating Repository...
+                    </>
                   ) : (
                     <>
-                      <Alert>
-                        <CheckCircle2 className="h-4 w-4" />
-                        <AlertDescription>
-                          Repository validated successfully! This appears to be
-                          a valid MCP server.
-                        </AlertDescription>
-                      </Alert>
-
-                      {/* Server Preview */}
-                      {validationResult.previewData && (
-                        <div className="bg-muted/50 rounded-lg p-4 space-y-3">
-                          <h4 className="font-medium">Server Preview</h4>
-                          <div className="space-y-2 text-sm">
-                            <div>
-                              <span className="font-medium">Name:</span>{" "}
-                              {validationResult.previewData.name}
-                            </div>
-                            <div>
-                              <span className="font-medium">Description:</span>{" "}
-                              {validationResult.previewData.description}
-                            </div>
-                            <div className="flex flex-wrap gap-2">
-                              {validationResult.previewData.language && (
-                                <Badge variant="secondary">
-                                  {validationResult.previewData.language}
-                                </Badge>
-                              )}
-                              {validationResult.previewData.category && (
-                                <Badge variant="outline">
-                                  {validationResult.previewData.category}
-                                </Badge>
-                              )}
-                            </div>
-                            <div className="text-muted-foreground">
-                              {validationResult.previewData.toolsCount} tools •{" "}
-                              {validationResult.previewData.featuresCount}{" "}
-                              features
-                            </div>
-                          </div>
-                        </div>
-                      )}
-
-                      {/* Add Server Button */}
-                      <Button
-                        onClick={addServer}
-                        disabled={isAdding}
-                        className="w-full"
-                      >
-                        {isAdding ? (
-                          <>
-                            <Loader2 className="w-4 h-4 mr-2 animate-spin" />
-                            Adding Server...
-                          </>
-                        ) : (
-                          <>
-                            <Plus className="w-4 h-4 mr-2" />
-                            Add Server to Hub
-                          </>
-                        )}
-                      </Button>
+                      <CheckCircle2 className="w-4 h-4 mr-2" />
+                      Validate Repository
                     </>
                   )}
-                </div>
-              ) : (
-                <Alert variant="destructive">
-                  <AlertCircle className="h-4 w-4" />
-                  <AlertDescription>
-                    {validationResult.error ||
-                      "This repository doesn't appear to be a valid MCP server."}
-                  </AlertDescription>
-                </Alert>
+                </Button>
               )}
 
-              {/* Warnings */}
-              {validationResult.warnings &&
-                validationResult.warnings.length > 0 && (
-                  <Alert>
+            {/* Invalid URL Warning */}
+            {githubUrl.trim() && !isValidGitHubUrl(githubUrl.trim()) && (
+              <Alert>
+                <AlertCircle className="h-4 w-4" />
+                <AlertDescription>
+                  Please enter a valid GitHub URL. Examples:
+                  <br />
+                  • https://github.com/username/repo
+                  <br />• https://github.com/owner/repo/tree/main/src/package
+                </AlertDescription>
+              </Alert>
+            )}
+
+            {/* Validation Results */}
+            {validationResult && (
+              <div className="space-y-3">
+                {validationResult.success && validationResult.isValid ? (
+                  <div className="space-y-3">
+                    {validationResult.alreadyExists ? (
+                      <Alert>
+                        <AlertCircle className="h-4 w-4" />
+                        <AlertDescription>
+                          This server already exists in our database.
+                          {validationResult.existingServerId && (
+                            <span className="block mt-1">
+                              <Button
+                                variant="link"
+                                className="p-0 h-auto"
+                                onClick={() =>
+                                  window.open(
+                                    `/servers/${validationResult.existingServerId}`,
+                                    "_blank"
+                                  )
+                                }
+                              >
+                                View existing server →
+                              </Button>
+                            </span>
+                          )}
+                        </AlertDescription>
+                      </Alert>
+                    ) : (
+                      <>
+                        <Alert>
+                          <CheckCircle2 className="h-4 w-4" />
+                          <AlertDescription>
+                            Repository validated successfully! This appears to
+                            be a valid MCP server.
+                          </AlertDescription>
+                        </Alert>
+
+                        {/* Server Preview */}
+                        {validationResult.previewData && (
+                          <div className="bg-muted/50 rounded-lg p-4 space-y-3">
+                            <h4 className="font-medium">Server Preview</h4>
+                            <div className="space-y-2 text-sm">
+                              <div>
+                                <span className="font-medium">Name:</span>{" "}
+                                {validationResult.previewData.name}
+                              </div>
+                              <div>
+                                <span className="font-medium">
+                                  Description:
+                                </span>{" "}
+                                {validationResult.previewData.description}
+                              </div>
+                              <div className="flex flex-wrap gap-2">
+                                {validationResult.previewData.language && (
+                                  <Badge variant="secondary">
+                                    {validationResult.previewData.language}
+                                  </Badge>
+                                )}
+                                {validationResult.previewData.category && (
+                                  <Badge variant="outline">
+                                    {validationResult.previewData.category}
+                                  </Badge>
+                                )}
+                              </div>
+                              <div className="text-muted-foreground">
+                                {validationResult.previewData.toolsCount} tools
+                                • {validationResult.previewData.featuresCount}{" "}
+                                features
+                              </div>
+                            </div>
+                          </div>
+                        )}
+
+                        {/* Add Server Button */}
+                        <Button
+                          onClick={addServer}
+                          disabled={isAdding}
+                          className="w-full"
+                        >
+                          {isAdding ? (
+                            <>
+                              <Loader2 className="w-4 h-4 mr-2 animate-spin" />
+                              Adding Server...
+                            </>
+                          ) : (
+                            <>
+                              <Plus className="w-4 h-4 mr-2" />
+                              Add Server to Hub
+                            </>
+                          )}
+                        </Button>
+                      </>
+                    )}
+                  </div>
+                ) : (
+                  <Alert variant="destructive">
                     <AlertCircle className="h-4 w-4" />
                     <AlertDescription>
-                      <div className="space-y-1">
-                        <div className="font-medium">Warnings:</div>
-                        <ul className="list-disc list-inside space-y-1 text-sm">
-                          {validationResult.warnings.map((warning, index) => (
-                            <li key={index}>{warning}</li>
-                          ))}
-                        </ul>
-                      </div>
+                      {validationResult.error ||
+                        "This repository doesn't appear to be a valid MCP server."}
                     </AlertDescription>
                   </Alert>
                 )}
-            </div>
-          )}
 
-          {/* Add Results */}
-          {addResult && (
-            <Alert variant={addResult.success ? "default" : "destructive"}>
-              {addResult.success ? (
-                <CheckCircle2 className="h-4 w-4" />
-              ) : (
-                <AlertCircle className="h-4 w-4" />
-              )}
-              <AlertDescription>
+                {/* Warnings */}
+                {validationResult.warnings &&
+                  validationResult.warnings.length > 0 && (
+                    <Alert>
+                      <AlertCircle className="h-4 w-4" />
+                      <AlertDescription>
+                        <div className="space-y-1">
+                          <div className="font-medium">Warnings:</div>
+                          <ul className="list-disc list-inside space-y-1 text-sm">
+                            {validationResult.warnings.map((warning, index) => (
+                              <li key={index}>{warning}</li>
+                            ))}
+                          </ul>
+                        </div>
+                      </AlertDescription>
+                    </Alert>
+                  )}
+              </div>
+            )}
+
+            {/* Add Results */}
+            {addResult && (
+              <Alert variant={addResult.success ? "default" : "destructive"}>
                 {addResult.success ? (
-                  <div className="space-y-2">
-                    <div className="font-medium">
-                      Server added successfully!
-                    </div>
-                    <div className="text-sm">
-                      {addResult.data?.name} has been added to the Fusion MCP
-                      Hub. The page will refresh to show your new server.
-                    </div>
-                  </div>
+                  <CheckCircle2 className="h-4 w-4" />
                 ) : (
-                  addResult.error || "Failed to add server."
+                  <AlertCircle className="h-4 w-4" />
                 )}
-              </AlertDescription>
-            </Alert>
+                <AlertDescription>
+                  {addResult.success ? (
+                    <div className="space-y-2">
+                      <div className="font-medium">
+                        Server added successfully!
+                      </div>
+                      <div className="text-sm">
+                        {addResult.data?.name} has been added to the Fusion MCP
+                        Hub. The page will refresh to show your new server.
+                      </div>
+                    </div>
+                  ) : (
+                    addResult.error || "Failed to add server."
+                  )}
+                </AlertDescription>
+              </Alert>
+            )}
+          </div>
+
+          {isAdding && (
+            <div className="pointer-events-none absolute inset-0 flex items-center justify-center rounded-lg bg-background/80 backdrop-blur-sm">
+              <div
+                className="flex items-center gap-2 text-muted-foreground"
+                aria-live="polite"
+              >
+                <Loader2 className="h-5 w-5 animate-spin" />
+                <span>Adding server…</span>
+              </div>
+            </div>
           )}
         </div>
       </DialogContent>

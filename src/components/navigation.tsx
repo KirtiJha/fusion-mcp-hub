@@ -9,7 +9,6 @@ import {
   Menu,
   X,
   Home,
-  Settings,
   Wrench,
   Sparkles,
   User,
@@ -144,6 +143,7 @@ export function Navigation() {
               </Button>
             </Link>
 
+            {/* Admin page hidden 
             <Link href="/admin">
               <Button
                 variant={isActive("/admin") ? "default" : "ghost"}
@@ -153,6 +153,7 @@ export function Navigation() {
                 <span>Admin</span>
               </Button>
             </Link>
+            */}
 
             {/* User Menu */}
             <UserMenu />
@@ -244,6 +245,7 @@ export function Navigation() {
                 </div>
               </Link>
 
+              {/* Admin page hidden
               <Link
                 href="/admin"
                 className={`block px-3 py-2 rounded-md text-base font-medium ${
@@ -258,6 +260,7 @@ export function Navigation() {
                   <span>Admin</span>
                 </div>
               </Link>
+              */}
 
               {/* Mobile User Menu */}
               <div className="pt-4 pb-2 border-t border-slate-700">

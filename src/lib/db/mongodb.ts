@@ -2,7 +2,6 @@ import { MongoClient, Db } from "mongodb";
 
 // Declare the global type at the top level
 declare global {
-  // eslint-disable-next-line no-var
   var _mongoClientPromise: Promise<MongoClient> | undefined;
 }
 

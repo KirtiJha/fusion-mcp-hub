@@ -61,6 +61,7 @@ export function ServerConfigurationModal({
   const [isDragging, setIsDragging] = useState(false);
   const [pastedJson, setPastedJson] = useState("");
   const [isProcessingPaste, setIsProcessingPaste] = useState(false);
+  const [showUploadSection, setShowUploadSection] = useState(false);
 
   const missingServers = serverStatuses.filter((s) => !s.isConfigured);
   const availableServers = serverStatuses.filter((s) => s.isConfigured);
@@ -107,7 +108,7 @@ export function ServerConfigurationModal({
       const syntheticEvent = {
         target: { files: [jsonFile] },
       } as unknown as React.ChangeEvent<HTMLInputElement>;
-      onUploadConfig(syntheticEvent);
+      handleUploadConfigWrapper(syntheticEvent);
     } else {
       toast.error("Please drop a valid JSON file");
     }
@@ -136,11 +137,22 @@ export function ServerConfigurationModal({
         } as unknown as React.ChangeEvent<HTMLInputElement>;
         onUploadConfig(syntheticEvent);
         setPastedJson(""); // Clear textarea after successful upload
+        setShowUploadSection(false); // Hide upload section after successful upload
       }
     } catch {
       toast.error("Invalid JSON format. Please check your input.");
     } finally {
       setIsProcessingPaste(false);
+    }
+  };
+
+  // Wrapper for upload config that also hides the upload section
+  const handleUploadConfigWrapper = (
+    event: React.ChangeEvent<HTMLInputElement>
+  ) => {
+    if (onUploadConfig) {
+      onUploadConfig(event);
+      setShowUploadSection(false); // Hide upload section after upload
     }
   };
 
@@ -185,15 +197,17 @@ export function ServerConfigurationModal({
         </DialogHeader>
 
         <div className="space-y-6 py-4">
-          {/* Upload mcp.json if not loaded */}
-          {!configLoaded && onUploadConfig && (
+          {/* Upload mcp.json if not loaded OR user clicked re-upload */}
+          {(!configLoaded || showUploadSection) && onUploadConfig && (
             <Card className="bg-blue-500/10 border-blue-500/30">
               <CardContent className="pt-6">
                 <div className="space-y-4">
                   <div className="text-center space-y-2">
                     <AlertCircle className="w-12 h-12 text-blue-400 mx-auto" />
                     <h3 className="text-lg font-semibold text-white">
-                      Upload your mcp.json configuration
+                      {showUploadSection
+                        ? "Re-upload your mcp.json configuration"
+                        : "Upload your mcp.json configuration"}
                     </h3>
                     <p className="text-sm text-slate-400">
                       Choose your preferred method to upload your configuration
@@ -240,7 +254,7 @@ export function ServerConfigurationModal({
                             type="file"
                             accept=".json"
                             className="hidden"
-                            onChange={onUploadConfig}
+                            onChange={handleUploadConfigWrapper}
                           />
                           <Button
                             type="button"
@@ -516,6 +530,32 @@ export function ServerConfigurationModal({
         </div>
 
         <DialogFooter className="gap-2">
+          {/* Re-upload Configuration Button */}
+          {configLoaded && onUploadConfig && !showUploadSection && (
+            <Button
+              variant="outline"
+              onClick={() => setShowUploadSection(true)}
+              className="text-blue-400 border-blue-500/50 hover:bg-blue-500/10"
+            >
+              <Upload className="w-4 h-4 mr-2" />
+              Re-upload Configuration
+            </Button>
+          )}
+
+          {/* Cancel re-upload button */}
+          {showUploadSection && (
+            <Button
+              variant="outline"
+              onClick={() => {
+                setShowUploadSection(false);
+                setPastedJson("");
+              }}
+              className="text-slate-400 border-slate-600 hover:bg-slate-700"
+            >
+              Cancel Upload
+            </Button>
+          )}
+
           <Button
             variant="outline"
             onClick={handleRecheck}

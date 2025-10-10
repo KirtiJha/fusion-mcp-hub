@@ -331,6 +331,9 @@ export default function SmartCompositionPage() {
       toast.success(
         `mcp.json loaded successfully! Found ${serverCount} servers.`
       );
+
+      // Automatically recheck configuration after upload
+      await handleRecheckConfiguration();
     } catch (error) {
       console.error("Error uploading mcp.json:", error);
       toast.error("Failed to read file");
@@ -825,6 +828,10 @@ export default function SmartCompositionPage() {
                       }}
                       onGenerate={handleGenerateWorkflow}
                       onEdit={() => setActiveTab("intent")}
+                      onUpdateRecommendations={(updatedRecs) =>
+                        setWorkflowRecommendations(updatedRecs)
+                      }
+                      availableServers={servers}
                       isGenerating={isGeneratingServer}
                     />
                   )}

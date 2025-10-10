@@ -17,12 +17,26 @@ import {
   Download,
   Edit,
   Loader2,
+  Plus,
+  X,
 } from "lucide-react";
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+} from "@/components/ui/dialog";
+import { Checkbox } from "@/components/ui/checkbox";
+import { ScrollArea } from "@/components/ui/scroll-area";
 import type {
   WorkflowIntent,
   ToolRecommendation,
   GeneratedWorkflow,
+  RecommendedTool,
 } from "@/services/workflowAnalysisService";
+import type { MCPServer } from "@/types/community";
 
 interface WorkflowAnalysisResultsProps {
   intent: WorkflowIntent;
@@ -35,6 +49,8 @@ interface WorkflowAnalysisResultsProps {
   };
   onGenerate: (selectedServers: string[]) => void;
   onEdit: () => void;
+  onUpdateRecommendations?: (recommendations: ToolRecommendation[]) => void;
+  availableServers?: MCPServer[];
   isGenerating?: boolean;
 }
 
@@ -45,10 +61,24 @@ export function WorkflowAnalysisResults({
   validation,
   onGenerate,
   onEdit,
+  onUpdateRecommendations,
+  availableServers = [],
   isGenerating = false,
 }: WorkflowAnalysisResultsProps) {
   const [selectedServers, setSelectedServers] = useState<Set<string>>(
     new Set(recommendations.slice(0, 5).map((r) => r.serverId))
+  );
+
+  // Dialog states for adding servers and tools
+  const [showAddServerDialog, setShowAddServerDialog] = useState(false);
+  const [showAddToolsDialog, setShowAddToolsDialog] = useState(false);
+  const [selectedServerForTools, setSelectedServerForTools] =
+    useState<ToolRecommendation | null>(null);
+  const [newSelectedServers, setNewSelectedServers] = useState<Set<string>>(
+    new Set()
+  );
+  const [newSelectedTools, setNewSelectedTools] = useState<Set<string>>(
+    new Set()
   );
 
   const toggleServer = (serverId: string) => {
@@ -59,6 +89,111 @@ export function WorkflowAnalysisResults({
       newSelected.add(serverId);
     }
     setSelectedServers(newSelected);
+  };
+
+  // Handler for removing a server from recommendations
+  const handleRemoveServer = (serverId: string) => {
+    if (!onUpdateRecommendations) return;
+
+    const updatedRecommendations = recommendations.filter(
+      (r) => r.serverId !== serverId
+    );
+    onUpdateRecommendations(updatedRecommendations);
+
+    // Also remove from selected
+    const newSelected = new Set(selectedServers);
+    newSelected.delete(serverId);
+    setSelectedServers(newSelected);
+  };
+
+  // Handler for removing a tool from a server
+  const handleRemoveTool = (serverId: string, toolName: string) => {
+    if (!onUpdateRecommendations) return;
+
+    const updatedRecommendations = recommendations.map((rec) => {
+      if (rec.serverId === serverId) {
+        return {
+          ...rec,
+          tools: rec.tools.filter((t) => t.name !== toolName),
+        };
+      }
+      return rec;
+    });
+
+    onUpdateRecommendations(updatedRecommendations);
+  };
+
+  // Handler for adding new servers
+  const handleAddServers = () => {
+    if (!onUpdateRecommendations || newSelectedServers.size === 0) return;
+
+    const serversToAdd = availableServers.filter((s) =>
+      newSelectedServers.has(s.id)
+    );
+
+    const newRecommendations: ToolRecommendation[] = serversToAdd.map(
+      (server) => ({
+        serverId: server.id,
+        serverName: server.name,
+        tools: [], // Start with no tools selected - user can add them explicitly
+        reason: "Manually added to workflow",
+        confidence: 100,
+        category: server.category,
+      })
+    );
+
+    onUpdateRecommendations([...recommendations, ...newRecommendations]);
+
+    // Auto-select the newly added servers
+    const newSelected = new Set(selectedServers);
+    serversToAdd.forEach((server) => newSelected.add(server.id));
+    setSelectedServers(newSelected);
+
+    setShowAddServerDialog(false);
+    setNewSelectedServers(new Set());
+  };
+
+  // Handler for adding tools to a server
+  const handleAddTools = () => {
+    if (!onUpdateRecommendations || !selectedServerForTools) return;
+
+    const server = availableServers.find(
+      (s) => s.id === selectedServerForTools.serverId
+    );
+    if (!server) return;
+
+    const toolsToAdd = (server.tools || [])
+      .filter((t) => newSelectedTools.has(t.name || ""))
+      .filter(
+        (t) =>
+          !selectedServerForTools.tools.some(
+            (existing) => existing.name === t.name
+          )
+      );
+
+    const newTools: RecommendedTool[] = toolsToAdd.map((tool) => ({
+      name: tool.name || "",
+      description: tool.description || "",
+      parameters: [],
+      matchedKeywords: [],
+      usageInWorkflow: "Manually added",
+      required: true, // Mark manually added tools as required (shows in green)
+    }));
+
+    const updatedRecommendations = recommendations.map((rec) => {
+      if (rec.serverId === selectedServerForTools.serverId) {
+        return {
+          ...rec,
+          tools: [...rec.tools, ...newTools],
+        };
+      }
+      return rec;
+    });
+
+    onUpdateRecommendations(updatedRecommendations);
+    setShowAddToolsDialog(false);
+    setSelectedServerForTools(null);
+    setNewSelectedTools(new Set());
   };
 
   const handleGenerate = () => {
@@ -266,13 +401,28 @@ export function WorkflowAnalysisResults({
       {/* Server Recommendations */}
       <Card className="bg-slate-800/30 border-slate-700">
         <CardHeader>
-          <CardTitle className="text-white flex items-center gap-2">
-            <Server className="w-5 h-5 text-purple-400" />
-            Recommended Servers ({recommendations.length})
-          </CardTitle>
-          <p className="text-sm text-slate-400">
-            Select the servers you want to include in your workflow
-          </p>
+          <div className="flex items-start justify-between">
+            <div className="space-y-1">
+              <CardTitle className="text-white flex items-center gap-2">
+                <Server className="w-5 h-5 text-purple-400" />
+                Recommended Servers ({recommendations.length})
+              </CardTitle>
+              <p className="text-sm text-slate-400">
+                Select the servers you want to include in your workflow
+              </p>
+            </div>
+            {onUpdateRecommendations && availableServers.length > 0 && (
+              <Button
+                variant="outline"
+                size="sm"
+                onClick={() => setShowAddServerDialog(true)}
+                className="flex items-center gap-1.5 border-purple-500/50 text-purple-300 hover:bg-purple-500/10 shrink-0"
+              >
+                <Plus className="w-4 h-4" />
+                <span className="hidden sm:inline">Add Server</span>
+              </Button>
+            )}
+          </div>
         </CardHeader>
         <CardContent>
           <div className="space-y-3">
@@ -284,16 +434,18 @@ export function WorkflowAnalysisResults({
                 transition={{ delay: index * 0.1 }}
               >
                 <Card
-                  className={`cursor-pointer transition-all ${
+                  className={`transition-all ${
                     selectedServers.has(rec.serverId)
                       ? "bg-blue-500/10 border-blue-500"
                       : "bg-slate-700/30 border-slate-600 hover:border-slate-500"
                   }`}
-                  onClick={() => toggleServer(rec.serverId)}
                 >
                   <CardContent className="p-4">
                     <div className="flex items-start gap-3">
-                      <div className="flex-shrink-0 mt-1">
+                      <div
+                        className="flex-shrink-0 mt-1 cursor-pointer"
+                        onClick={() => toggleServer(rec.serverId)}
+                      >
                         {selectedServers.has(rec.serverId) ? (
                           <CheckCircle className="w-5 h-5 text-blue-400" />
                         ) : (
@@ -302,7 +454,10 @@ export function WorkflowAnalysisResults({
                       </div>
                       <div className="flex-1 min-w-0 space-y-2">
                         <div className="flex items-start justify-between gap-2">
-                          <div>
+                          <div
+                            className="flex-1 cursor-pointer"
+                            onClick={() => toggleServer(rec.serverId)}
+                          >
                             <h4 className="text-white font-medium">
                               {rec.serverName}
                             </h4>
@@ -310,9 +465,40 @@ export function WorkflowAnalysisResults({
                               {rec.reason}
                             </p>
                           </div>
-                          <Badge className="bg-purple-500/20 text-purple-300 shrink-0">
-                            {rec.confidence}% match
-                          </Badge>
+                          <div className="flex items-center gap-2 shrink-0">
+                            <Badge className="bg-purple-500/20 text-purple-300">
+                              {rec.confidence}% match
+                            </Badge>
+                            {onUpdateRecommendations && (
+                              <Button
+                                variant="ghost"
+                                size="sm"
+                                onClick={(e) => {
+                                  e.stopPropagation();
+                                  setSelectedServerForTools(rec);
+                                  setShowAddToolsDialog(true);
+                                }}
+                                className="h-6 w-6 p-0 text-purple-400 hover:text-purple-300 hover:bg-purple-500/10"
+                                title="Add more tools"
+                              >
+                                <Plus className="w-4 h-4" />
+                              </Button>
+                            )}
+                            {onUpdateRecommendations && (
+                              <Button
+                                variant="ghost"
+                                size="sm"
+                                onClick={(e) => {
+                                  e.stopPropagation();
+                                  handleRemoveServer(rec.serverId);
+                                }}
+                                className="h-6 w-6 p-0 text-red-400 hover:text-red-300 hover:bg-red-500/10"
+                                title="Remove server"
+                              >
+                                <X className="w-4 h-4" />
+                              </Button>
+                            )}
+                          </div>
                         </div>
 
                         {/* Tools */}
@@ -320,30 +506,48 @@ export function WorkflowAnalysisResults({
                           <p className="text-xs text-slate-400 flex items-center gap-1">
                             <Wrench className="w-3 h-3" />
                             {rec.tools.length} tool
-                            {rec.tools.length > 1 ? "s" : ""}:
+                            {rec.tools.length !== 1 ? "s" : ""}
+                            {rec.tools.length === 0 && " selected"}
                           </p>
                           <div className="flex flex-wrap gap-1">
-                            {rec.tools.slice(0, 5).map((tool) => (
-                              <Badge
-                                key={tool.name}
-                                variant="secondary"
-                                className={`text-xs ${
-                                  tool.required
-                                    ? "bg-green-500/20 text-green-300 border border-green-500/30"
-                                    : "bg-slate-700/50 text-slate-400"
-                                }`}
-                              >
-                                {tool.name}
-                                {tool.required && " *"}
-                              </Badge>
-                            ))}
-                            {rec.tools.length > 5 && (
+                            {rec.tools.length === 0 ? (
                               <Badge
                                 variant="secondary"
-                                className="text-xs bg-slate-700/50 text-slate-400"
+                                className="text-xs bg-slate-700/30 text-slate-500 italic"
                               >
-                                +{rec.tools.length - 5} more
+                                Click + to add tools
                               </Badge>
+                            ) : (
+                              rec.tools.map((tool) => (
+                                <Badge
+                                  key={tool.name}
+                                  variant="secondary"
+                                  className={`text-xs ${
+                                    tool.required
+                                      ? "bg-green-500/20 text-green-300 border border-green-500/30"
+                                      : "bg-slate-700/50 text-slate-400"
+                                  }`}
+                                >
+                                  {tool.name}
+                                  {tool.required && " *"}
+                                  {onUpdateRecommendations && (
+                                    <button
+                                      onClick={(e) => {
+                                        e.stopPropagation();
+                                        handleRemoveTool(
+                                          rec.serverId,
+                                          tool.name
+                                        );
+                                      }}
+                                      className="ml-1.5 hover:text-red-400"
+                                      title="Remove tool"
+                                      aria-label="Remove tool"
+                                    >
+                                      <X className="w-2.5 h-2.5 inline" />
+                                    </button>
+                                  )}
+                                </Badge>
+                              ))
                             )}
                           </div>
                         </div>
@@ -372,7 +576,7 @@ export function WorkflowAnalysisResults({
                 <div key={step.id} className="flex gap-3">
                   <div className="flex flex-col items-center">
                     <div className="w-8 h-8 rounded-full bg-blue-500/20 border border-blue-500/50 flex items-center justify-center text-blue-300 text-sm font-medium">
-                      {step.order}
+                      {index + 1}
                     </div>
                     {index < workflow.steps.length - 1 && (
                       <div className="w-0.5 h-full bg-slate-600 my-1" />
@@ -451,6 +655,178 @@ export function WorkflowAnalysisResults({
           </div>
         </CardContent>
       </Card>
+
+      {/* Add Server Dialog */}
+      <Dialog open={showAddServerDialog} onOpenChange={setShowAddServerDialog}>
+        <DialogContent className="bg-slate-800 border-slate-700 max-w-2xl max-h-[80vh]">
+          <DialogHeader>
+            <DialogTitle className="text-white">
+              Add Servers to Workflow
+            </DialogTitle>
+            <DialogDescription className="text-slate-400">
+              Select additional servers to add to your workflow recommendations
+            </DialogDescription>
+          </DialogHeader>
+          <ScrollArea className="max-h-[500px] pr-4">
+            <div className="space-y-2">
+              {availableServers
+                .filter(
+                  (server) =>
+                    !recommendations.some((r) => r.serverId === server.id)
+                )
+                .map((server) => (
+                  <div
+                    key={server.id}
+                    className="flex items-start gap-3 p-3 rounded-lg bg-slate-700/30 border border-slate-600 hover:border-slate-500 transition-colors"
+                  >
+                    <Checkbox
+                      checked={newSelectedServers.has(server.id)}
+                      onCheckedChange={(checked) => {
+                        const updated = new Set(newSelectedServers);
+                        if (checked) {
+                          updated.add(server.id);
+                        } else {
+                          updated.delete(server.id);
+                        }
+                        setNewSelectedServers(updated);
+                      }}
+                    />
+                    <div className="flex-1">
+                      <h4 className="text-white font-medium">{server.name}</h4>
+                      <p className="text-sm text-slate-400 mt-0.5">
+                        {server.description}
+                      </p>
+                      <div className="flex items-center gap-2 mt-2">
+                        <Badge variant="secondary" className="text-xs">
+                          {server.category}
+                        </Badge>
+                        <span className="text-xs text-slate-400">
+                          {server.tools?.length || 0} tools
+                        </span>
+                      </div>
+                    </div>
+                  </div>
+                ))}
+              {availableServers.filter(
+                (server) =>
+                  !recommendations.some((r) => r.serverId === server.id)
+              ).length === 0 && (
+                <p className="text-center text-slate-400 py-8">
+                  All available servers are already in your recommendations
+                </p>
+              )}
+            </div>
+          </ScrollArea>
+          <DialogFooter>
+            <Button
+              variant="outline"
+              onClick={() => {
+                setShowAddServerDialog(false);
+                setNewSelectedServers(new Set());
+              }}
+              className="border-slate-600 text-slate-300"
+            >
+              Cancel
+            </Button>
+            <Button
+              onClick={handleAddServers}
+              disabled={newSelectedServers.size === 0}
+              className="bg-purple-600 hover:bg-purple-500 text-white"
+            >
+              Add{" "}
+              {newSelectedServers.size > 0 && `(${newSelectedServers.size})`}{" "}
+              Server{newSelectedServers.size !== 1 ? "s" : ""}
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
+
+      {/* Add Tools Dialog */}
+      <Dialog open={showAddToolsDialog} onOpenChange={setShowAddToolsDialog}>
+        <DialogContent className="bg-slate-800 border-slate-700 max-w-2xl max-h-[80vh]">
+          <DialogHeader>
+            <DialogTitle className="text-white">
+              Add Tools from {selectedServerForTools?.serverName}
+            </DialogTitle>
+            <DialogDescription className="text-slate-400">
+              Select additional tools to add from this server
+            </DialogDescription>
+          </DialogHeader>
+          <ScrollArea className="max-h-[500px] pr-4">
+            <div className="space-y-2">
+              {selectedServerForTools &&
+                availableServers
+                  .find((s) => s.id === selectedServerForTools.serverId)
+                  ?.tools?.filter(
+                    (tool) =>
+                      !selectedServerForTools.tools.some(
+                        (t) => t.name === tool.name
+                      )
+                  )
+                  .map((tool) => (
+                    <div
+                      key={tool.name}
+                      className="flex items-start gap-3 p-3 rounded-lg bg-slate-700/30 border border-slate-600 hover:border-slate-500 transition-colors"
+                    >
+                      <Checkbox
+                        checked={newSelectedTools.has(tool.name || "")}
+                        onCheckedChange={(checked) => {
+                          const updated = new Set(newSelectedTools);
+                          if (checked && tool.name) {
+                            updated.add(tool.name);
+                          } else if (tool.name) {
+                            updated.delete(tool.name);
+                          }
+                          setNewSelectedTools(updated);
+                        }}
+                      />
+                      <div className="flex-1">
+                        <h4 className="text-white font-medium">{tool.name}</h4>
+                        <p className="text-sm text-slate-400 mt-0.5">
+                          {tool.description}
+                        </p>
+                      </div>
+                    </div>
+                  ))}
+              {selectedServerForTools &&
+                availableServers
+                  .find((s) => s.id === selectedServerForTools.serverId)
+                  ?.tools?.filter(
+                    (tool) =>
+                      !selectedServerForTools.tools.some(
+                        (t) => t.name === tool.name
+                      )
+                  ).length === 0 && (
+                  <p className="text-center text-slate-400 py-8">
+                    All tools from this server are already included
+                  </p>
+                )}
+            </div>
+          </ScrollArea>
+          <DialogFooter>
+            <Button
+              variant="outline"
+              onClick={() => {
+                setShowAddToolsDialog(false);
+                setSelectedServerForTools(null);
+                setNewSelectedTools(new Set());
+              }}
+              className="border-slate-600 text-slate-300"
+            >
+              Cancel
+            </Button>
+            <Button
+              onClick={handleAddTools}
+              disabled={newSelectedTools.size === 0}
+              className="bg-purple-600 hover:bg-purple-500 text-white"
+            >
+              Add {newSelectedTools.size > 0 && `(${newSelectedTools.size})`}{" "}
+              Tool
+              {newSelectedTools.size !== 1 ? "s" : ""}
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
     </div>
   );
 }
