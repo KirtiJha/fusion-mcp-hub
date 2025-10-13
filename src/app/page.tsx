@@ -9,6 +9,12 @@ import { Hero } from "@/components/Hero";
 import { Footer } from "@/components/Footer";
 import { Navigation } from "@/components/navigation";
 import { Button } from "@/components/ui/button";
+import {
+  Accordion,
+  AccordionContent,
+  AccordionItem,
+  AccordionTrigger,
+} from "@/components/ui/accordion";
 import { Plus, Loader2, AlertCircle, Wrench, LogIn } from "lucide-react";
 import { SubmitModalHandler } from "@/components/submit-modal-handler";
 import { AddServerFromGitHubModal } from "@/components/AddServerFromGitHubModal";
@@ -121,6 +127,116 @@ export default function Home() {
 
       {/* Hero Section */}
       <Hero servers={servers} isLoading={isLoading} />
+
+      {/* How to Use Custom Servers - Collapsible Instructions Section */}
+      <section className="py-16 relative">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+          <Accordion type="single" collapsible className="w-full">
+            <AccordionItem 
+              value="custom-server-guide" 
+              className="bg-gradient-to-r from-blue-500/10 to-purple-500/10 border border-blue-500/20 rounded-2xl backdrop-blur-sm overflow-hidden"
+            >
+              <AccordionTrigger className="px-8 py-6 hover:no-underline [&[data-state=open]]:border-b [&[data-state=open]]:border-blue-500/20">
+                <div className="flex items-center gap-4 text-left w-full">
+                  <div className="flex-shrink-0">
+                    <div className="w-12 h-12 bg-gradient-to-r from-blue-500 to-purple-500 rounded-xl flex items-center justify-center">
+                      <Wrench className="w-6 h-6 text-white" />
+                    </div>
+                  </div>
+                  <div className="flex-1">
+                    <h2 className="text-xl font-bold text-white mb-1 flex items-center gap-2">
+                      How to Use Your Custom Servers
+                      <span className="text-xs font-normal text-blue-400 bg-blue-500/20 px-2 py-0.5 rounded-full">
+                        Quick Guide
+                      </span>
+                    </h2>
+                    <p className="text-sm text-slate-400 font-normal">
+                      Click to expand step-by-step instructions for downloading, installing, and using your custom servers
+                    </p>
+                  </div>
+                </div>
+              </AccordionTrigger>
+              
+              <AccordionContent className="px-8 pb-8 pt-6">
+                <div className="space-y-6">
+                  <p className="text-slate-300">
+                    Once you create a custom server, follow these simple steps to download, install, and use it locally:
+                  </p>
+
+                  <div className="grid md:grid-cols-3 gap-6">
+                    {/* Step 1 */}
+                    <div className="bg-slate-900/50 border border-slate-700/50 rounded-xl p-5">
+                      <div className="flex items-center gap-3 mb-3">
+                        <div className="w-8 h-8 bg-blue-500/20 text-blue-400 rounded-lg flex items-center justify-center font-bold">
+                          1
+                        </div>
+                        <h3 className="text-white font-semibold">Download Package</h3>
+                      </div>
+                      <p className="text-sm text-slate-400">
+                        Navigate to your custom server and click the <strong className="text-white">Download</strong> button to get the complete server package as a ZIP file.
+                      </p>
+                    </div>
+
+                    {/* Step 2 */}
+                    <div className="bg-slate-900/50 border border-slate-700/50 rounded-xl p-5">
+                      <div className="flex items-center gap-3 mb-3">
+                        <div className="w-8 h-8 bg-purple-500/20 text-purple-400 rounded-lg flex items-center justify-center font-bold">
+                          2
+                        </div>
+                        <h3 className="text-white font-semibold">Install & Start</h3>
+                      </div>
+                      <p className="text-sm text-slate-400">
+                        Extract the ZIP, run <code className="bg-slate-800 px-2 py-0.5 rounded text-blue-400">npm install</code> to install dependencies, then <code className="bg-slate-800 px-2 py-0.5 rounded text-green-400">npm start</code> to launch the server.
+                      </p>
+                    </div>
+
+                    {/* Step 3 */}
+                    <div className="bg-slate-900/50 border border-slate-700/50 rounded-xl p-5">
+                      <div className="flex items-center gap-3 mb-3">
+                        <div className="w-8 h-8 bg-green-500/20 text-green-400 rounded-lg flex items-center justify-center font-bold">
+                          3
+                        </div>
+                        <h3 className="text-white font-semibold">Configure & Use</h3>
+                      </div>
+                      <p className="text-sm text-slate-400">
+                        Add the server configuration to your <strong className="text-white">Claude Desktop</strong> or other MCP client config file and start using your custom tools!
+                      </p>
+                    </div>
+                  </div>
+
+                  {/* Additional Info */}
+                  <div className="flex items-start gap-3 bg-slate-800/30 border border-slate-700/30 rounded-lg p-4">
+                    <div className="flex-shrink-0 mt-0.5">
+                      <div className="w-5 h-5 bg-cyan-500/20 rounded flex items-center justify-center">
+                        <span className="text-cyan-400 text-xs font-bold">💡</span>
+                      </div>
+                    </div>
+                    <div className="text-sm">
+                      <p className="text-slate-300">
+                        <strong className="text-white">Pro Tip:</strong> Each custom server includes detailed setup instructions in its README file. You can also view configuration examples directly in the server&apos;s detail page.
+                      </p>
+                    </div>
+                  </div>
+
+                  {/* CTA Button */}
+                  <div className="flex items-center gap-4">
+                    <Button
+                      onClick={() => router.push("/custom-server")}
+                      className="bg-gradient-to-r from-blue-600 to-purple-600 hover:from-blue-700 hover:to-purple-700"
+                    >
+                      <Plus className="w-4 h-4 mr-2" />
+                      Create Your Custom Server
+                    </Button>
+                    <span className="text-sm text-slate-400">
+                      or browse your existing servers below
+                    </span>
+                  </div>
+                </div>
+              </AccordionContent>
+            </AccordionItem>
+          </Accordion>
+        </div>
+      </section>
 
       {/* MCP Servers Section */}
       <section className="pb-32 pt-16 relative">
