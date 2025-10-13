@@ -12,6 +12,7 @@ import { Button } from "@/components/ui/button";
 import { Plus, Loader2, AlertCircle, Wrench, LogIn } from "lucide-react";
 import { SubmitModalHandler } from "@/components/submit-modal-handler";
 import { AddServerFromGitHubModal } from "@/components/AddServerFromGitHubModal";
+import { AddServerFromJSONModal } from "@/components/AddServerFromJSONModal";
 import { useServers } from "@/hooks/useServers";
 import { useCustomServers } from "@/hooks/useCustomServers";
 import Link from "next/link";
@@ -142,6 +143,8 @@ export default function Home() {
               {/* Action Buttons */}
               <div className="flex items-center gap-3">
                 <AddServerFromGitHubModal />
+                {/* Admin-only: Add Server With JSON */}
+                {session?.user?.role === "admin" && <AddServerFromJSONModal />}
               </div>
             </div>
             <p className="text-slate-400 text-lg">
