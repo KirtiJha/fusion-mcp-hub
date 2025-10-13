@@ -2,7 +2,12 @@ import { DefaultSession, NextAuthConfig } from "next-auth";
 import type { Provider } from "next-auth/providers";
 import Google from "next-auth/providers/google";
 import Credentials from "next-auth/providers/credentials";
-import { getUserByEmail, verifyPassword, updateUserLastLogin, createUser } from "@/lib/db/users";
+import {
+  getUserByEmail,
+  verifyPassword,
+  updateUserLastLogin,
+  createUser,
+} from "@/lib/db/users";
 
 declare module "next-auth" {
   /**

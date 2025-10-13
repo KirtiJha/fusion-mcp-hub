@@ -29,17 +29,10 @@ export async function GET() {
       db.collection("mcp_servers").countDocuments(),
       db.collection("custom_mcp_servers").countDocuments(),
       db.collection("project_profiles").countDocuments(),
-      db
-        .collection("users")
-        .find()
-        .sort({ createdAt: -1 })
-        .limit(7)
-        .toArray(),
-      db
-        .collection("users")
-        .countDocuments({
-          lastLogin: { $gte: new Date(Date.now() - 7 * 24 * 60 * 60 * 1000) },
-        }),
+      db.collection("users").find().sort({ createdAt: -1 }).limit(7).toArray(),
+      db.collection("users").countDocuments({
+        lastLogin: { $gte: new Date(Date.now() - 7 * 24 * 60 * 60 * 1000) },
+      }),
       db
         .collection("custom_mcp_servers")
         .aggregate([
@@ -97,9 +90,7 @@ export async function GET() {
     // Get role distribution
     const roleDistribution = await db
       .collection("users")
-      .aggregate([
-        { $group: { _id: "$role", count: { $sum: 1 } } },
-      ])
+      .aggregate([{ $group: { _id: "$role", count: { $sum: 1 } } }])
       .toArray();
 
     return NextResponse.json({
@@ -111,7 +102,8 @@ export async function GET() {
           totalCustomServers,
           totalProfiles,
           activeUsers,
-          adminUsers: roleDistribution.find((r) => r._id === "admin")?.count || 0,
+          adminUsers:
+            roleDistribution.find((r) => r._id === "admin")?.count || 0,
         },
         charts: {
           userGrowth: userGrowth.map((item) => ({

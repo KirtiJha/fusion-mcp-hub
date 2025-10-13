@@ -10,7 +10,7 @@ const schema = z.object({
 export async function POST(request: NextRequest) {
   try {
     const body = await request.json();
-    
+
     const validationResult = schema.safeParse(body);
     if (!validationResult.success) {
       return NextResponse.json(
@@ -25,7 +25,10 @@ export async function POST(request: NextRequest) {
 
     if (success) {
       return NextResponse.json(
-        { message: "Password reset successfully! You can now sign in with your new password." },
+        {
+          message:
+            "Password reset successfully! You can now sign in with your new password.",
+        },
         { status: 200 }
       );
     } else {

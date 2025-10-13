@@ -10,7 +10,7 @@ const schema = z.object({
 export async function POST(request: NextRequest) {
   try {
     const body = await request.json();
-    
+
     const validationResult = schema.safeParse(body);
     if (!validationResult.success) {
       return NextResponse.json(
@@ -23,7 +23,7 @@ export async function POST(request: NextRequest) {
 
     // Check if user exists
     const user = await getUserByEmail(email);
-    
+
     // Always return success to prevent email enumeration attacks
     // But only send email if user exists
     if (user) {
@@ -33,7 +33,8 @@ export async function POST(request: NextRequest) {
 
     return NextResponse.json(
       {
-        message: "If an account exists with this email, you will receive password reset instructions.",
+        message:
+          "If an account exists with this email, you will receive password reset instructions.",
       },
       { status: 200 }
     );

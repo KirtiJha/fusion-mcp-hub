@@ -452,7 +452,10 @@ export default function LoginPage() {
                     className="space-y-4"
                   >
                     <div>
-                      <Label htmlFor="email" className="text-gray-300 mb-2 block">
+                      <Label
+                        htmlFor="email"
+                        className="text-gray-300 mb-2 block"
+                      >
                         Email Address
                       </Label>
                       <div className="relative">

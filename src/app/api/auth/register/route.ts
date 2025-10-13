@@ -11,7 +11,7 @@ const registerSchema = z.object({
 export async function POST(request: NextRequest) {
   try {
     const body = await request.json();
-    
+
     // Validate input
     const validationResult = registerSchema.safeParse(body);
     if (!validationResult.success) {
@@ -47,7 +47,7 @@ export async function POST(request: NextRequest) {
     );
   } catch (error) {
     console.error("Registration error:", error);
-    
+
     if (error instanceof Error && error.message === "User already exists") {
       return NextResponse.json(
         { error: "User already exists" },

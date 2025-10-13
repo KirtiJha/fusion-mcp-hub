@@ -4,7 +4,7 @@ import nodemailer from "nodemailer";
 const createTransporter = () => {
   // For production, use a real email service (SendGrid, AWS SES, etc.)
   // For development/testing, you can use ethereal.email or mailtrap.io
-  
+
   if (process.env.SMTP_HOST && process.env.SMTP_PORT) {
     return nodemailer.createTransport({
       host: process.env.SMTP_HOST,
@@ -35,7 +35,7 @@ export interface EmailOptions {
 export async function sendEmail(options: EmailOptions) {
   try {
     const transporter = createTransporter();
-    
+
     const mailOptions = {
       from: process.env.SMTP_FROM || "noreply@fusion-mcp-hub.com",
       to: options.to,
@@ -45,7 +45,7 @@ export async function sendEmail(options: EmailOptions) {
     };
 
     const info = await transporter.sendMail(mailOptions);
-    
+
     // In development, log the email
     if (!process.env.SMTP_HOST) {
       console.log("📧 Email would be sent:");
@@ -63,7 +63,7 @@ export async function sendEmail(options: EmailOptions) {
 
 export async function sendVerificationEmail(email: string, token: string) {
   const verificationUrl = `${process.env.NEXTAUTH_URL}/auth/verify-email?token=${token}`;
-  
+
   await sendEmail({
     to: email,
     subject: "Verify Your Email - Fusion MCP Hub",
@@ -135,7 +135,7 @@ export async function sendVerificationEmail(email: string, token: string) {
 
 export async function sendPasswordResetEmail(email: string, token: string) {
   const resetUrl = `${process.env.NEXTAUTH_URL}/auth/reset-password?token=${token}`;
-  
+
   await sendEmail({
     to: email,
     subject: "Password Reset Request - Fusion MCP Hub",

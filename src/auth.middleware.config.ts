@@ -94,7 +94,7 @@ export const authMiddlewareConfig: NextAuthConfig = {
     },
     authorized({ auth, request: { nextUrl } }) {
       const isLoggedIn = !!auth?.user;
-      const isOnProtectedRoute = 
+      const isOnProtectedRoute =
         nextUrl.pathname.startsWith("/servers") ||
         nextUrl.pathname.startsWith("/admin") ||
         nextUrl.pathname.startsWith("/community") ||

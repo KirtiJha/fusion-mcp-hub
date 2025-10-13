@@ -33,9 +33,11 @@ export async function getUsersCollection() {
   return db.collection<User>("users");
 }
 
-export async function createUser(userData: Omit<User, "_id" | "createdAt" | "updatedAt">) {
+export async function createUser(
+  userData: Omit<User, "_id" | "createdAt" | "updatedAt">
+) {
   const users = await getUsersCollection();
-  
+
   // Check if user already exists
   const existingUser = await users.findOne({ email: userData.email });
   if (existingUser) {
@@ -78,16 +80,13 @@ export async function getUserById(id: string) {
 
 export async function updateUser(email: string, updates: Partial<User>) {
   const users = await getUsersCollection();
-  
+
   const updateData = {
     ...updates,
     updatedAt: new Date(),
   };
 
-  await users.updateOne(
-    { email },
-    { $set: updateData }
-  );
+  await users.updateOne({ email }, { $set: updateData });
 
   return getUserByEmail(email);
 }
@@ -96,16 +95,19 @@ export async function updateUserLastLogin(email: string) {
   const users = await getUsersCollection();
   await users.updateOne(
     { email },
-    { 
-      $set: { 
+    {
+      $set: {
         lastLogin: new Date(),
         updatedAt: new Date(),
-      }
+      },
     }
   );
 }
 
-export async function verifyPassword(email: string, password: string): Promise<boolean> {
+export async function verifyPassword(
+  email: string,
+  password: string
+): Promise<boolean> {
   const user = await getUserByEmail(email);
   if (!user || !user.password) {
     return false;
@@ -113,7 +115,9 @@ export async function verifyPassword(email: string, password: string): Promise<b
 
   // Check if account is locked
   if (user.accountLockedUntil && user.accountLockedUntil > new Date()) {
-    throw new Error(`Account is locked until ${user.accountLockedUntil.toLocaleString()}`);
+    throw new Error(
+      `Account is locked until ${user.accountLockedUntil.toLocaleString()}`
+    );
   }
 
   const isValid = await bcrypt.compare(password, user.password);
@@ -132,7 +136,7 @@ export async function verifyPassword(email: string, password: string): Promise<b
 export async function incrementFailedLoginAttempts(email: string) {
   const users = await getUsersCollection();
   const user = await getUserByEmail(email);
-  
+
   if (!user) return;
 
   const newAttempts = (user.failedLoginAttempts || 0) + 1;
@@ -165,7 +169,9 @@ export async function resetFailedLoginAttempts(email: string) {
   );
 }
 
-export async function generatePasswordResetToken(email: string): Promise<string> {
+export async function generatePasswordResetToken(
+  email: string
+): Promise<string> {
   const users = await getUsersCollection();
   const user = await getUserByEmail(email);
 
@@ -192,7 +198,10 @@ export async function generatePasswordResetToken(email: string): Promise<string>
   return token;
 }
 
-export async function resetPassword(token: string, newPassword: string): Promise<boolean> {
+export async function resetPassword(
+  token: string,
+  newPassword: string
+): Promise<boolean> {
   const users = await getUsersCollection();
   const user = await users.findOne({
     passwordResetToken: token,
@@ -222,7 +231,9 @@ export async function resetPassword(token: string, newPassword: string): Promise
   return true;
 }
 
-export async function generateEmailVerificationToken(email: string): Promise<string> {
+export async function generateEmailVerificationToken(
+  email: string
+): Promise<string> {
   const users = await getUsersCollection();
   const user = await getUserByEmail(email);
 
