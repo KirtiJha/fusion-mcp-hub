@@ -1,7 +1,7 @@
 import NextAuth from "next-auth";
-import authConfig from "./auth.config";
+import authMiddlewareConfig from "./auth.middleware.config";
 
-export const { auth: middleware } = NextAuth(authConfig);
+export const { auth: middleware } = NextAuth(authMiddlewareConfig);
 
 export const config = {
   matcher: [

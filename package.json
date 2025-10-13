@@ -19,7 +19,9 @@
     "prepare": "husky",
     "seed": "npx tsx scripts/seed-database.ts",
     "validate-auth": "node scripts/validate-auth.js",
-    "postinstall": "node scripts/postinstall.js"
+    "postinstall": "node scripts/postinstall.js",
+    "promote-admin": "node scripts/promote-admin.js",
+    "create-indexes": "node scripts/create-user-indexes.js"
   },
   "dependencies": {
     "@auth/core": "^0.40.0",
@@ -45,7 +47,10 @@
     "@radix-ui/react-tabs": "^1.1.13",
     "@radix-ui/react-toast": "^1.2.15",
     "@radix-ui/react-tooltip": "^1.2.8",
+    "@types/bcryptjs": "2.4.6",
     "@types/jszip": "^3.4.0",
+    "@types/nodemailer": "7.0.2",
+    "bcryptjs": "3.0.2",
     "class-variance-authority": "^0.7.1",
     "clsx": "^2.1.1",
     "dotenv": "^16.4.5",
@@ -57,6 +62,7 @@
     "mongodb": "^6.20.0",
     "next": "15.3.2",
     "next-auth": "^5.0.0-beta.25",
+    "nodemailer": "6.10.1",
     "react": "19.1.0",
     "react-dom": "19.1.0",
     "react-hook-form": "^7.62.0",
@@ -70,11 +76,11 @@
   "devDependencies": {
     "@eslint/eslintrc": "^3",
     "@next/bundle-analyzer": "^15.5.4",
+    "@svgr/webpack": "^8.1.0",
     "@tailwindcss/postcss": "^4",
     "@types/node": "^20",
     "@types/react": "^19",
     "@types/react-dom": "^19",
-    "@svgr/webpack": "^8.1.0",
     "eslint": "^9",
     "eslint-config-next": "15.3.2",
     "husky": "^9.1.7",

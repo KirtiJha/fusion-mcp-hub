@@ -6,7 +6,7 @@ import { Footer } from "@/components/Footer";
 
 export default function AdminPage() {
   return (
-    <div className="min-h-screen bg-background">
+    <div className="min-h-screen">
       <Navigation />
       <div className="relative z-10">
         <AdminDashboard />

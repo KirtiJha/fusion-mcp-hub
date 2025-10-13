@@ -1,5 +1,8 @@
 import { DefaultSession, NextAuthConfig } from "next-auth";
 import type { Provider } from "next-auth/providers";
+import Google from "next-auth/providers/google";
+import Credentials from "next-auth/providers/credentials";
+import { getUserByEmail, verifyPassword, updateUserLastLogin, createUser } from "@/lib/db/users";
 
 declare module "next-auth" {
   /**
@@ -27,9 +30,10 @@ declare module "next-auth" {
 }
 
 const providers: Provider[] = [
+  // IBM W3 SSO Provider
   {
     id: "ibmw3id",
-    name: "w3id",
+    name: "IBM W3ID",
     type: "oauth",
     authorization: process.env.AUTHORIZATION_BASE_URL,
     token: process.env.TOKEN_URL,
@@ -47,6 +51,7 @@ const providers: Provider[] = [
     },
     allowDangerousEmailAccountLinking: true,
   },
+  // GitHub Enterprise Provider
   {
     id: "github",
     name: "GitHub Enterprise",
@@ -108,6 +113,60 @@ const providers: Provider[] = [
     },
     allowDangerousEmailAccountLinking: true,
   },
+  // Google OAuth Provider
+  Google({
+    clientId: process.env.GOOGLE_CLIENT_ID ?? "",
+    clientSecret: process.env.GOOGLE_CLIENT_SECRET ?? "",
+    allowDangerousEmailAccountLinking: true,
+  }),
+  // Email/Password Credentials Provider
+  Credentials({
+    name: "credentials",
+    credentials: {
+      email: { label: "Email", type: "email" },
+      password: { label: "Password", type: "password" },
+    },
+    async authorize(credentials) {
+      if (!credentials?.email || !credentials?.password) {
+        return null;
+      }
+
+      const email = credentials.email as string;
+      const password = credentials.password as string;
+
+      try {
+        // Verify user credentials (includes account lock and email verification check)
+        const isValid = await verifyPassword(email, password);
+        if (!isValid) {
+          return null;
+        }
+
+        // Get user data
+        const user = await getUserByEmail(email);
+        if (!user) {
+          return null;
+        }
+
+        // Update last login
+        await updateUserLastLogin(email);
+
+        return {
+          id: user._id?.toString() || "",
+          email: user.email,
+          name: user.name,
+          image: user.image,
+          role: user.role,
+        };
+      } catch (error) {
+        // Return error message for specific cases (account locked, email not verified)
+        if (error instanceof Error) {
+          console.error("Authorization error:", error.message);
+          throw error; // This will be caught by NextAuth
+        }
+        return null;
+      }
+    },
+  }),
 ];
 
 const authConfig = {
@@ -146,6 +205,7 @@ const authConfig = {
         pathname.startsWith("/composition") ||
         pathname.startsWith("/custom-server");
       const isOnLogin = pathname === "/login";
+      const isOnAdminRoute = pathname.startsWith("/admin");
 
       // Redirect from login page if already logged in
       if (isLoggedIn && isOnLogin) {
@@ -157,7 +217,19 @@ const authConfig = {
         return true;
       }
 
-      // Handle protected routes
+      // Check admin access
+      if (isOnAdminRoute) {
+        if (!isLoggedIn) {
+          return false;
+        }
+        // Only allow admin role to access admin routes
+        if (auth?.user?.role !== "admin") {
+          return Response.redirect(new URL("/", nextUrl as unknown as URL));
+        }
+        return true;
+      }
+
+      // Handle other protected routes
       if (isOnProtectedRoute) {
         return isLoggedIn;
       }
@@ -177,9 +249,20 @@ const authConfig = {
           token.w3idAccessToken = account.access_token;
         }
       }
+
+      // Get user role from database
+      if (token.email) {
+        const dbUser = await getUserByEmail(token.email);
+        if (dbUser) {
+          token.role = dbUser.role;
+        }
+      }
+
+      // If user object is available (on sign in), use its role
       if (user && typeof user === "object" && "role" in user) {
         token.role = user.role as string;
       }
+
       return token;
     },
     async session({ session, token }) {
@@ -189,39 +272,91 @@ const authConfig = {
       session.user.role = token.role as string;
       return session;
     },
-    async signIn({ account, profile }) {
+    async signIn({ account, profile, user }) {
+      if (!user?.email) {
+        return false;
+      }
+
+      // Handle IBM W3ID authentication
       if (account?.provider === "ibmw3id") {
         if (
           Array.isArray(profile?.blueGroups) &&
           profile?.blueGroups.includes(process.env.BLUE_GROUP)
         ) {
+          // Check if user exists, if not create one
+          const existingUser = await getUserByEmail(user.email);
+          if (!existingUser) {
+            await createUser({
+              name: user.name || "",
+              email: user.email,
+              role: "user", // Default role, can be changed by admin
+              provider: "ibmw3id",
+              image: user.image || undefined,
+              isActive: true, // OAuth providers are auto-verified
+              failedLoginAttempts: 0,
+            });
+          } else {
+            await updateUserLastLogin(user.email);
+          }
           return true;
         } else {
           return false;
         }
       }
+
+      // Handle GitHub authentication
       if (account?.provider === "github") {
         if (!account?.access_token) return false;
 
         try {
-          const org = process.env.GITHUB_ISC_ORG;
-          const githubUrl = process.env.GITHUB_URL;
-
-          const res = await fetch(
-            `${githubUrl}/api/v3/orgs/${org}/members/${profile?.login}`,
-            {
-              headers: {
-                Authorization: `Bearer ${account.access_token}`,
-                Accept: "application/json",
-              },
-            }
-          );
-          return res.ok;
+          // Allow any IBM user authenticated with GitHub Enterprise
+          // Check if user exists, if not create one
+          const existingUser = await getUserByEmail(user.email);
+          if (!existingUser) {
+            await createUser({
+              name: user.name || "",
+              email: user.email,
+              role: "user",
+              provider: "github",
+              image: user.image || undefined,
+              githubLogin: (profile as { login?: string })?.login,
+              isActive: true, // OAuth providers are auto-verified
+              failedLoginAttempts: 0,
+            });
+          } else {
+            await updateUserLastLogin(user.email);
+          }
+          return true;
         } catch (error) {
-          console.error("GitHub Org Check Failed:", error);
+          console.error("GitHub Auth Failed:", error);
           return false;
         }
       }
+
+      // Handle Google authentication
+      if (account?.provider === "google") {
+        const existingUser = await getUserByEmail(user.email);
+        if (!existingUser) {
+          await createUser({
+            name: user.name || "",
+            email: user.email,
+            role: "user",
+            provider: "google",
+            image: user.image || undefined,
+            isActive: true, // OAuth providers are auto-verified
+            failedLoginAttempts: 0,
+          });
+        } else {
+          await updateUserLastLogin(user.email);
+        }
+        return true;
+      }
+
+      // For credentials provider, user is already validated
+      if (account?.provider === "credentials") {
+        return true;
+      }
+
       return true;
     },
   },

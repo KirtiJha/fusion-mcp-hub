@@ -91,5 +91,10 @@ export async function getWorkflowTemplatesCollection() {
   return db.collection("workflow_templates");
 }
 
+export async function getUsersCollection() {
+  const db = await getDatabase();
+  return db.collection("users");
+}
+
 // Only export client in server-side context
 export { client };

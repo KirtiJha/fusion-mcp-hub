@@ -12,9 +12,15 @@ import {
   Code,
   Workflow,
   Sparkles,
+  Mail,
 } from "lucide-react";
+import { FcGoogle } from "react-icons/fc";
 import { signIn } from "next-auth/react";
 import { Logo } from "@/components/Logo";
+import Link from "next/link";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { toast } from "sonner";
 
 interface TypewriterTextProps {
   phrases: string[];
@@ -84,30 +90,41 @@ const TypewriterText: React.FC<TypewriterTextProps> = ({ phrases }) => {
 };
 
 const SignInButton: React.FC<{
-  provider: "github" | "ibmw3id";
+  provider: "github" | "ibmw3id" | "google" | "credentials";
   icon: React.ReactNode;
   label: string;
   description: string;
-}> = ({ provider, icon, label, description }) => {
+  variant?: "primary" | "secondary";
+  onClick?: () => void;
+}> = ({ provider, icon, label, description, variant = "primary", onClick }) => {
   const handleSignIn = () => {
-    signIn(provider, { callbackUrl: "/" });
+    if (onClick) {
+      onClick();
+    } else {
+      signIn(provider, { callbackUrl: "/" });
+    }
   };
+
+  const gradientClass =
+    variant === "primary"
+      ? "bg-gradient-to-r from-blue-600 to-purple-600 hover:from-blue-700 hover:to-purple-700"
+      : "bg-gray-800/70 hover:bg-gray-800";
 
   return (
     <motion.button
-      className="w-full bg-gradient-to-r from-blue-600 to-purple-600 text-white p-6 rounded-xl shadow-2xl hover:shadow-blue-500/25 transition-all duration-300 group"
+      className={`w-full ${gradientClass} text-white p-5 rounded-xl shadow-2xl transition-all duration-300 group border border-gray-700/30`}
       onClick={handleSignIn}
       whileHover={{ scale: 1.02, y: -2 }}
       whileTap={{ scale: 0.98 }}
     >
       <div className="flex items-center justify-between">
         <div className="flex items-center space-x-4">
-          <div className="p-3 bg-white/10 rounded-lg group-hover:bg-white/20 transition-colors">
+          <div className="p-2.5 bg-white/10 rounded-lg group-hover:bg-white/20 transition-colors flex items-center justify-center">
             {icon}
           </div>
           <div className="text-left">
-            <h3 className="text-lg font-semibold">{label}</h3>
-            <p className="text-sm text-blue-100 opacity-90">{description}</p>
+            <h3 className="text-base font-semibold">{label}</h3>
+            <p className="text-xs text-gray-200 opacity-90">{description}</p>
           </div>
         </div>
         <ArrowRight className="w-5 h-5 group-hover:translate-x-1 transition-transform" />
@@ -117,6 +134,13 @@ const SignInButton: React.FC<{
 };
 
 export default function LoginPage() {
+  const [showEmailLogin, setShowEmailLogin] = useState(false);
+  const [isLoading, setIsLoading] = useState(false);
+  const [credentials, setCredentials] = useState({
+    email: "",
+    password: "",
+  });
+
   const phrases = [
     "MCP Server Hub",
     "Enterprise Integration",
@@ -315,20 +339,205 @@ export default function LoginPage() {
               </div>
 
               {/* Login Buttons */}
-              <div className="space-y-4 relative z-10">
-                <motion.div
-                  initial={{ opacity: 0, y: 20 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  transition={{ delay: 0.6 }}
-                >
-                  <SignInButton
-                    provider="github"
-                    icon={<Github className="w-6 h-6" />}
-                    label="Continue with IBM GitHub"
-                    description="Enterprise GitHub authentication"
-                  />
-                </motion.div>
+              <div className="space-y-3 relative z-10">
+                {!showEmailLogin ? (
+                  <>
+                    {/* OAuth Providers */}
+                    <motion.div
+                      initial={{ opacity: 0, y: 20 }}
+                      animate={{ opacity: 1, y: 0 }}
+                      transition={{ delay: 0.6 }}
+                    >
+                      <SignInButton
+                        provider="github"
+                        icon={<Github className="w-6 h-6" />}
+                        label="Continue with IBM GitHub"
+                        description="Enterprise GitHub authentication"
+                        variant="primary"
+                      />
+                    </motion.div>
+
+                    <motion.div
+                      initial={{ opacity: 0, y: 20 }}
+                      animate={{ opacity: 1, y: 0 }}
+                      transition={{ delay: 0.65 }}
+                    >
+                      <SignInButton
+                        provider="ibmw3id"
+                        icon={
+                          <div className="w-6 h-6 font-bold text-blue-400 flex items-center justify-center">
+                            IBM
+                          </div>
+                        }
+                        label="Continue with IBM W3ID"
+                        description="IBM W3 SSO authentication"
+                        variant="secondary"
+                      />
+                    </motion.div>
+
+                    <motion.div
+                      initial={{ opacity: 0, y: 20 }}
+                      animate={{ opacity: 1, y: 0 }}
+                      transition={{ delay: 0.7 }}
+                    >
+                      <SignInButton
+                        provider="google"
+                        icon={<FcGoogle className="w-6 h-6" />}
+                        label="Continue with Google"
+                        description="Google OAuth authentication"
+                        variant="secondary"
+                      />
+                    </motion.div>
+
+                    {/* Divider */}
+                    <motion.div
+                      initial={{ opacity: 0 }}
+                      animate={{ opacity: 1 }}
+                      transition={{ delay: 0.75 }}
+                      className="relative py-3"
+                    >
+                      <div className="absolute inset-0 flex items-center">
+                        <div className="w-full border-t border-gray-700"></div>
+                      </div>
+                      <div className="relative flex justify-center text-xs">
+                        <span className="px-2 bg-gray-900/50 text-gray-400">
+                          OR
+                        </span>
+                      </div>
+                    </motion.div>
+
+                    {/* Email/Password Button */}
+                    <motion.div
+                      initial={{ opacity: 0, y: 20 }}
+                      animate={{ opacity: 1, y: 0 }}
+                      transition={{ delay: 0.8 }}
+                    >
+                      <SignInButton
+                        provider="credentials"
+                        icon={<Mail className="w-6 h-6" />}
+                        label="Sign in with Email"
+                        description="Use your email and password"
+                        variant="secondary"
+                        onClick={() => setShowEmailLogin(true)}
+                      />
+                    </motion.div>
+                  </>
+                ) : (
+                  /* Email/Password Form */
+                  <motion.form
+                    initial={{ opacity: 0, y: 20 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    onSubmit={async (e) => {
+                      e.preventDefault();
+                      setIsLoading(true);
+                      try {
+                        const result = await signIn("credentials", {
+                          email: credentials.email,
+                          password: credentials.password,
+                          redirect: false,
+                        });
+
+                        if (result?.error) {
+                          toast.error("Invalid email or password");
+                        } else {
+                          window.location.href = "/";
+                        }
+                      } catch (error) {
+                        console.error("Login error:", error);
+                        toast.error("An error occurred during login");
+                      } finally {
+                        setIsLoading(false);
+                      }
+                    }}
+                    className="space-y-4"
+                  >
+                    <div>
+                      <Label htmlFor="email" className="text-gray-300 mb-2 block">
+                        Email Address
+                      </Label>
+                      <div className="relative">
+                        <Mail className="absolute left-3 top-1/2 -translate-y-1/2 w-5 h-5 text-gray-400" />
+                        <Input
+                          id="email"
+                          type="email"
+                          required
+                          value={credentials.email}
+                          onChange={(e) =>
+                            setCredentials({
+                              ...credentials,
+                              email: e.target.value,
+                            })
+                          }
+                          className="pl-11 bg-gray-800/50 border-gray-700 focus:border-blue-500 text-white"
+                          placeholder="you@example.com"
+                        />
+                      </div>
+                    </div>
+
+                    <div>
+                      <Label
+                        htmlFor="password"
+                        className="text-gray-300 mb-2 block"
+                      >
+                        Password
+                      </Label>
+                      <div className="relative">
+                        <Lock className="absolute left-3 top-1/2 -translate-y-1/2 w-5 h-5 text-gray-400" />
+                        <Input
+                          id="password"
+                          type="password"
+                          required
+                          value={credentials.password}
+                          onChange={(e) =>
+                            setCredentials({
+                              ...credentials,
+                              password: e.target.value,
+                            })
+                          }
+                          className="pl-11 bg-gray-800/50 border-gray-700 focus:border-blue-500 text-white"
+                          placeholder="••••••••"
+                        />
+                      </div>
+                    </div>
+
+                    <button
+                      type="submit"
+                      disabled={isLoading}
+                      className="w-full bg-gradient-to-r from-blue-600 to-purple-600 hover:from-blue-700 hover:to-purple-700 text-white p-4 rounded-xl font-semibold transition-all duration-300 disabled:opacity-50 disabled:cursor-not-allowed"
+                    >
+                      {isLoading ? "Signing in..." : "Sign In"}
+                    </button>
+
+                    <button
+                      type="button"
+                      onClick={() => setShowEmailLogin(false)}
+                      className="w-full text-gray-400 hover:text-gray-300 text-sm transition-colors"
+                    >
+                      ← Back to other options
+                    </button>
+                  </motion.form>
+                )}
               </div>
+
+              {/* Registration Link */}
+              {!showEmailLogin && (
+                <motion.div
+                  initial={{ opacity: 0 }}
+                  animate={{ opacity: 1 }}
+                  transition={{ delay: 0.85 }}
+                  className="mt-4 text-center relative z-10"
+                >
+                  <p className="text-sm text-gray-400">
+                    Don&apos;t have an account?{" "}
+                    <Link
+                      href="/auth/register"
+                      className="text-blue-400 hover:text-blue-300 font-semibold"
+                    >
+                      Register
+                    </Link>
+                  </p>
+                </motion.div>
+              )}
 
               {/* Security Notice */}
               <motion.div

@@ -14,6 +14,7 @@ import {
   User,
   LogOut,
   LogIn,
+  Shield,
 } from "lucide-react";
 import { Logo } from "@/components/Logo";
 import { signOutFormAction } from "@/app/actions/auth";
@@ -69,8 +70,10 @@ function UserMenu() {
 export function Navigation() {
   const [isOpen, setIsOpen] = useState(false);
   const pathname = usePathname();
+  const { data: session } = useSession();
 
   const isActive = (path: string) => pathname === path;
+  const isAdmin = session?.user?.role === "admin";
 
   return (
     <nav className="bg-slate-900/95 backdrop-blur-sm border-b border-slate-800 sticky top-0 z-50">
@@ -143,17 +146,18 @@ export function Navigation() {
               </Button>
             </Link>
 
-            {/* Admin page hidden 
-            <Link href="/admin">
-              <Button
-                variant={isActive("/admin") ? "default" : "ghost"}
-                className="flex items-center space-x-2"
-              >
-                <Settings className="w-4 h-4" />
-                <span>Admin</span>
-              </Button>
-            </Link>
-            */}
+            {/* Admin page - only visible to admins */}
+            {isAdmin && (
+              <Link href="/admin">
+                <Button
+                  variant={isActive("/admin") ? "default" : "ghost"}
+                  className="flex items-center space-x-2"
+                >
+                  <Shield className="w-4 h-4" />
+                  <span>Admin</span>
+                </Button>
+              </Link>
+            )}
 
             {/* User Menu */}
             <UserMenu />
@@ -245,22 +249,23 @@ export function Navigation() {
                 </div>
               </Link>
 
-              {/* Admin page hidden
-              <Link
-                href="/admin"
-                className={`block px-3 py-2 rounded-md text-base font-medium ${
-                  isActive("/admin")
-                    ? "bg-slate-800 text-white"
-                    : "text-slate-300 hover:bg-slate-700 hover:text-white"
-                }`}
-                onClick={() => setIsOpen(false)}
-              >
-                <div className="flex items-center space-x-2">
-                  <Settings className="w-4 h-4" />
-                  <span>Admin</span>
-                </div>
-              </Link>
-              */}
+              {/* Admin page - only visible to admins */}
+              {isAdmin && (
+                <Link
+                  href="/admin"
+                  className={`block px-3 py-2 rounded-md text-base font-medium ${
+                    isActive("/admin")
+                      ? "bg-slate-800 text-white"
+                      : "text-slate-300 hover:bg-slate-700 hover:text-white"
+                  }`}
+                  onClick={() => setIsOpen(false)}
+                >
+                  <div className="flex items-center space-x-2">
+                    <Shield className="w-4 h-4" />
+                    <span>Admin</span>
+                  </div>
+                </Link>
+              )}
 
               {/* Mobile User Menu */}
               <div className="pt-4 pb-2 border-t border-slate-700">
