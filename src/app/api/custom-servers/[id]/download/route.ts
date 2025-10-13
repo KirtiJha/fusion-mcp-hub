@@ -615,7 +615,7 @@ export async function GET(
     // Get the current user session
     const session = await auth();
 
-    if (!session?.user?.id) {
+    if (!session?.user?.email) {
       return NextResponse.json(
         { error: "Unauthorized. Please log in to download servers." },
         { status: 401 }
@@ -625,7 +625,7 @@ export async function GET(
     const { id } = await params;
 
     console.log(
-      `Generating download for server ID: ${id} by user: ${session.user.id}`
+      `Generating download for server ID: ${id} by user: ${session.user.email}`
     );
 
     const db = await getDatabase();
@@ -633,7 +633,7 @@ export async function GET(
     // Find server and verify ownership
     const customServer = await db.collection("custom_servers").findOne({
       id,
-      userId: session.user.id, // Ensure user can only download their own servers
+      userEmail: session.user.email, // Ensure user can only download their own servers
     });
 
     if (!customServer) {

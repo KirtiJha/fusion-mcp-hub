@@ -10,7 +10,7 @@ export async function GET(
     // Get the current user session
     const session = await auth();
 
-    if (!session?.user?.id) {
+    if (!session?.user?.email) {
       return NextResponse.json(
         { success: false, error: "Unauthorized" },
         { status: 401 }
@@ -24,7 +24,7 @@ export async function GET(
     // Find server and verify ownership
     const customServer = await db.collection("custom_servers").findOne({
       id,
-      userId: session.user.id, // Ensure user can only access their own servers
+      userEmail: session.user.email, // Ensure user can only access their own servers
     });
 
     if (!customServer) {
@@ -58,7 +58,7 @@ export async function DELETE(
     // Get the current user session
     const session = await auth();
 
-    if (!session?.user?.id) {
+    if (!session?.user?.email) {
       return NextResponse.json(
         { success: false, error: "Unauthorized" },
         { status: 401 }
@@ -72,7 +72,7 @@ export async function DELETE(
     // Remove from custom_servers collection, but only if user owns it
     const deleteResult = await db.collection("custom_servers").deleteOne({
       id,
-      userId: session.user.id, // Ensure user can only delete their own servers
+      userEmail: session.user.email, // Ensure user can only delete their own servers
     });
 
     if (deleteResult.deletedCount === 0) {

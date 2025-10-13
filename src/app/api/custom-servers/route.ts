@@ -25,7 +25,7 @@ export async function GET() {
     // Get the current user session
     const session = await auth();
 
-    if (!session?.user?.id) {
+    if (!session?.user?.email) {
       return NextResponse.json(
         { success: false, error: "Unauthorized" },
         { status: 401 }
@@ -34,14 +34,14 @@ export async function GET() {
 
     const db = await getDatabase();
 
-    // Filter custom servers by userId
+    // Filter custom servers by userEmail
     const customServers = await db
       .collection("custom_servers")
-      .find({ userId: session.user.id })
+      .find({ userEmail: session.user.email })
       .toArray();
 
     console.log(
-      `Found ${customServers.length} custom servers for user ${session.user.id}`
+      `Found ${customServers.length} custom servers for user ${session.user.email}`
     );
 
     return NextResponse.json({
@@ -63,7 +63,7 @@ export async function POST(request: NextRequest) {
     // Get the current user session
     const session = await auth();
 
-    if (!session?.user?.id) {
+    if (!session?.user?.email) {
       return NextResponse.json(
         {
           success: false,

@@ -11,7 +11,7 @@ export async function GET(
   try {
     const session = await auth();
 
-    if (!session?.user?.id) {
+    if (!session?.user?.email) {
       return NextResponse.json(
         { success: false, error: "Authentication required" },
         { status: 401 }
@@ -21,7 +21,7 @@ export async function GET(
     const collection = await getProjectProfilesCollection();
     const profile = await collection.findOne({
       id: id,
-      userId: session.user.id,
+      userEmail: session.user.email,
     });
 
     if (!profile) {
@@ -59,7 +59,7 @@ export async function DELETE(
   try {
     const session = await auth();
 
-    if (!session?.user?.id) {
+    if (!session?.user?.email) {
       return NextResponse.json(
         { success: false, error: "Authentication required" },
         { status: 401 }
@@ -71,7 +71,7 @@ export async function DELETE(
     // First verify the profile exists and belongs to the user
     const profile = await collection.findOne({
       id: id,
-      userId: session.user.id,
+      userEmail: session.user.email,
     });
 
     if (!profile) {
@@ -84,7 +84,7 @@ export async function DELETE(
     // Delete the profile
     const result = await collection.deleteOne({
       id: id,
-      userId: session.user.id,
+      userEmail: session.user.email,
     });
 
     if (result.deletedCount === 0) {
@@ -119,7 +119,7 @@ export async function PATCH(
   try {
     const session = await auth();
 
-    if (!session?.user?.id) {
+    if (!session?.user?.email) {
       return NextResponse.json(
         { success: false, error: "Authentication required" },
         { status: 401 }
@@ -132,7 +132,7 @@ export async function PATCH(
     // First verify the profile exists and belongs to the user
     const existingProfile = await collection.findOne({
       id: id,
-      userId: session.user.id,
+      userEmail: session.user.email,
     });
 
     if (!existingProfile) {
@@ -146,7 +146,7 @@ export async function PATCH(
     const result = await collection.updateOne(
       {
         id: id,
-        userId: session.user.id,
+        userEmail: session.user.email,
       },
       {
         $set: {

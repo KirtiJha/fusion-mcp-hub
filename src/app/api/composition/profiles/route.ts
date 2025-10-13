@@ -8,7 +8,7 @@ export async function GET() {
   try {
     const session = await auth();
 
-    if (!session?.user?.id) {
+    if (!session?.user?.email) {
       return NextResponse.json(
         { success: false, error: "Authentication required" },
         { status: 401 }
@@ -17,7 +17,7 @@ export async function GET() {
 
     const collection = await getProjectProfilesCollection();
     const profiles = await collection
-      .find({ userId: session.user.id })
+      .find({ userEmail: session.user.email })
       .sort({ createdAt: -1 })
       .toArray();
 
@@ -50,7 +50,7 @@ export async function POST(request: NextRequest) {
   try {
     const session = await auth();
 
-    if (!session?.user?.id) {
+    if (!session?.user?.email) {
       return NextResponse.json(
         { success: false, error: "Authentication required" },
         { status: 401 }
@@ -75,7 +75,7 @@ export async function POST(request: NextRequest) {
       description,
       type,
       servers,
-      session.user.id,
+      session.user.id || "",
       session.user.name || undefined,
       session.user.email || undefined
     );
