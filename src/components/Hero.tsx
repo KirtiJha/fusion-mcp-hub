@@ -77,17 +77,16 @@ export function Hero({ servers = [], isLoading = false }: HeroProps) {
             transition={{ duration: 0.8, delay: 0.5 }}
             className="text-lg text-gray-300 max-w-3xl mx-auto mb-8 leading-relaxed text-center"
           >
-            Supercharge your enterprise development with
+            Your hub for{" "}
             <span className="text-blue-400 font-semibold">
-              {" "}
-              AI-powered MCP servers
+              Model Context Protocol servers
             </span>
-            . Access specialized tools for Admin, DevOps, Development, and
-            Business operations with{" "}
+            . Discover pre-built servers, create custom combinations, and
+            download{" "}
             <span className="text-purple-400 font-semibold">
-              intelligent agents
-            </span>
-            .
+              ready-to-use packages
+            </span>{" "}
+            to extend your AI tools with specialized capabilities.
           </motion.p>
 
           {/* Feature Pills */}
