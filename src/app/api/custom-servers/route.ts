@@ -146,6 +146,7 @@ export async function POST(request: NextRequest) {
     const serverCode = generateServerCode(body);
     const packageJson = generatePackageJson(body);
     const mcpConfig = generateMcpConfig(body);
+    const httpSseTransport = generateHttpSseTransport();
 
     // Create custom server document
     const customServer = {
@@ -163,6 +164,7 @@ export async function POST(request: NextRequest) {
       serverCode,
       packageJson,
       mcpConfig,
+      httpSseTransport,
       status: "Package Ready",
       deploymentStatus: "Not Deployed",
       createdAt: new Date(),
@@ -283,6 +285,7 @@ import {
   CallToolRequestSchema,
   ListToolsRequestSchema,
 } from "@modelcontextprotocol/sdk/types.js";
+import { HTTPSSETransport, createHTTPSSEClient } from "./http-sse-transport.js";
 
 // Backend server connection management
 class BackendServerManager {
@@ -327,17 +330,31 @@ class BackendServerManager {
         console.error(\`Loading server '\${serverId}'\`);
         console.error(\`Found config:\`, serverConfig);
         
+        // Handle STDIO servers (local process-based)
         if (serverConfig && (serverConfig.type === 'stdio' || serverConfig.command)) {
           const config = {
+            type: 'stdio',
             command: serverConfig.command === 'node' ? '/usr/local/bin/node' : serverConfig.command,
             args: serverConfig.args || [],
             env: serverConfig.env || {}
           };
           
-          console.error(\`Setting config for \${serverId}:\`, config);
+          console.error(\`Setting STDIO config for \${serverId}:\`, config);
           this.serverConfigs.set(serverId, config);
-          console.error(\`Loaded config for \${serverId}\`);
-        } else {
+          console.error(\`Loaded STDIO config for \${serverId}\`);
+        } 
+        // Handle HTTP servers (remote HTTP+SSE)
+        else if (serverConfig && serverConfig.type === 'http' && serverConfig.url) {
+          const config = {
+            type: 'http',
+            url: serverConfig.url
+          };
+          
+          console.error(\`Setting HTTP config for \${serverId}:\`, config);
+          this.serverConfigs.set(serverId, config);
+          console.error(\`Loaded HTTP config for \${serverId}\`);
+        } 
+        else {
           console.error(\`Warning: Could not find valid server config for \${serverId} in mcp.json\`);
           console.error(\`Available config:\`, serverConfig);
         }
@@ -377,6 +394,26 @@ class BackendServerManager {
       throw new Error(\`No configuration found for server: \${serverId}\`);
     }
 
+    // Handle HTTP servers (like Context7)
+    if (config.type === 'http') {
+      console.error(\`Creating HTTP+SSE connection to: \${config.url}\`);
+      
+      const httpClient = createHTTPSSEClient(config.url);
+      
+      const connection = {
+        client: httpClient,
+        transport: null, // HTTP clients don't have traditional transport
+        serverId,
+        type: 'http'
+      };
+
+      this.connections.set(serverId, connection);
+      console.error(\`Connected to HTTP server: \${serverId}\`);
+      
+      return connection;
+    }
+
+    // Handle STDIO servers (local process-based)
     if (!config.command) {
       console.error(\`Config missing command field:\`, config);
       throw new Error(\`Server configuration for \${serverId} is missing command field\`);
@@ -415,7 +452,8 @@ class BackendServerManager {
     const connection = {
       client,
       transport,
-      serverId
+      serverId,
+      type: 'stdio'
     };
 
     this.connections.set(serverId, connection);
@@ -608,17 +646,21 @@ async function executeToolOnBackendServer(toolName, args) {
     // Map sanitized parameter names back to original parameter names
     const mappedArgs = {};
     if (args && typeof args === 'object') {
+      // Extract parameter names from format "paramName (type, optional): description"
+      const paramNames = tool.parameters.map(param => {
+        const match = param.match(/^([a-zA-Z0-9_.-]+)/);
+        return match ? match[1] : param;
+      });
+
       for (const [key, value] of Object.entries(args)) {
-        // Find the original parameter name that matches the sanitized key
-        const originalParam = tool.parameters.find(param => {
-          const sanitized = param.replace(/[^a-zA-Z0-9_.-]/g, '_').slice(0, 64);
-          return sanitized === key;
+        // Find original parameter matching sanitized key
+        const originalParam = paramNames.find(paramName => {
+          const sanitized = paramName.replace(/[^a-zA-Z0-9_.-]/g, '_');
+          return key.startsWith(sanitized);
         });
         
         if (originalParam) {
-          // Use original parameter name (without ? suffix)
-          const cleanParam = originalParam.replace(/\\?$/, '');
-          mappedArgs[cleanParam] = value;
+          mappedArgs[originalParam] = value;
         } else {
           // Fallback to the provided key if no mapping found
           mappedArgs[key] = value;
@@ -784,6 +826,7 @@ function generatePackageJson(config: CustomServerRequest): string {
         express: "^4.18.2",
         axios: "^1.6.0",
         cors: "^2.8.5",
+        eventsource: "^2.0.2",
       },
       devDependencies: {
         nodemon: "^3.0.1",
@@ -795,6 +838,150 @@ function generatePackageJson(config: CustomServerRequest): string {
     null,
     2
   );
+}
+
+function generateHttpSseTransport(): string {
+  return `#!/usr/bin/env node
+
+/**
+ * Custom HTTP+SSE Transport for Context7-style MCP servers
+ * 
+ * Context7 uses a hybrid approach:
+ * - Client sends JSON-RPC via HTTP POST
+ * - Server responds with SSE format (event: message\\ndata: {...})
+ * - Requires both 'application/json, text/event-stream' in Accept header
+ */
+
+import axios from 'axios';
+
+export class HTTPSSETransport {
+  constructor(url) {
+    this.url = url;
+    this._connected = false;
+  }
+
+  async start() {
+    // For HTTP+SSE transport, we don't need a persistent connection
+    // Just mark as connected
+    this._connected = true;
+    
+    // Do initialization handshake
+    try {
+      const initResponse = await this.send({
+        jsonrpc: '2.0',
+        id: 1,
+        method: 'initialize',
+        params: {
+          protocolVersion: '2024-11-05',
+          capabilities: {},
+          clientInfo: {
+            name: 'custom-mcp-server',
+            version: '1.0.0'
+          }
+        }
+      });
+      
+      console.error('HTTP+SSE Transport initialized:', initResponse);
+    } catch (error) {
+      console.error('Failed to initialize HTTP+SSE transport:', error.message);
+      throw error;
+    }
+  }
+
+  async close() {
+    this._connected = false;
+    if (this.onclose) {
+      this.onclose();
+    }
+  }
+
+  async send(message) {
+    if (!this._connected) {
+      throw new Error('Not connected');
+    }
+
+    try {
+      const response = await axios.post(this.url, message, {
+        headers: {
+          'Content-Type': 'application/json',
+          'Accept': 'application/json, text/event-stream'
+        },
+        timeout: 60000,
+        // Don't transform response - we need to parse SSE format
+        transformResponse: [(data) => data]
+      });
+
+      // Parse SSE format response
+      // Format: "event: message\\ndata: {...}\\n\\n"
+      const sseData = response.data;
+      
+      // Extract JSON from SSE format
+      const dataMatch = sseData.match(/data: ({.*})/);
+      if (!dataMatch) {
+        throw new Error(\`Invalid SSE response format: \${sseData}\`);
+      }
+
+      const jsonData = JSON.parse(dataMatch[1]);
+      
+      // If there's an onmessage callback, call it
+      if (this.onmessage) {
+        this.onmessage(jsonData);
+      }
+
+      return jsonData;
+    } catch (error) {
+      if (this.onerror) {
+        this.onerror(error);
+      }
+      throw error;
+    }
+  }
+}
+
+// Make it compatible with MCP Client expectations
+export function createHTTPSSEClient(url) {
+  return {
+    async callTool(request) {
+      console.error('HTTP+SSE callTool request:', JSON.stringify(request, null, 2));
+      
+      const transport = new HTTPSSETransport(url);
+      await transport.start();
+      
+      // Format the request properly for Context7
+      const mcpRequest = {
+        jsonrpc: '2.0',
+        id: Date.now(),
+        method: 'tools/call',
+        params: {
+          name: request.name,
+          arguments: request.arguments || {}
+        }
+      };
+      
+      console.error('Sending MCP request:', JSON.stringify(mcpRequest, null, 2));
+      
+      const response = await transport.send(mcpRequest);
+      
+      console.error('Received response:', JSON.stringify(response, null, 2));
+      
+      return response.result || response;
+    },
+    
+    async request(request) {
+      const transport = new HTTPSSETransport(url);
+      await transport.start();
+      
+      const response = await transport.send({
+        jsonrpc: '2.0',
+        id: Date.now(),
+        ...request
+      });
+      
+      return response.result || response;
+    }
+  };
+}
+`;
 }
 
 function generateMcpConfig(

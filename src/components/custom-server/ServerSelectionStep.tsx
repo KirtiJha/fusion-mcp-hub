@@ -13,11 +13,29 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
-import { ArrowRight, Search, Server } from "lucide-react";
+import {
+  ArrowRight,
+  Search,
+  Server,
+  Upload,
+  FileJson,
+  ClipboardPaste,
+  AlertCircle,
+} from "lucide-react";
 import { MCPServer } from "@/types/community";
 import { SelectedServer } from "@/types/custom-server";
 import { getTechIcon } from "@/utils/iconMapping";
 import type { MCPServerDocument } from "@/types/community";
+import { toast } from "sonner";
+import {
+  checkMCPServerConfiguration,
+  saveMCPConfig,
+  parseMCPJsonFile,
+  type ServerConfigStatus,
+} from "@/lib/mcp-client-checker";
+import { ServerConfigurationModal } from "@/components/composition/ServerConfigurationModal";
+import { Textarea } from "@/components/ui/textarea";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 
 interface ServerSelectionStepProps {
   servers: (MCPServer | MCPServerDocument)[];
@@ -37,6 +55,16 @@ export function ServerSelectionStep({
 }: ServerSelectionStepProps) {
   const [searchTerm, setSearchTerm] = useState("");
   const [filterCategory, setFilterCategory] = useState<string>("all");
+  const [showConfigModal, setShowConfigModal] = useState(false);
+  const [serverConfigStatuses, setServerConfigStatuses] = useState<
+    ServerConfigStatus[]
+  >([]);
+  const [mcpConfigLoaded, setMcpConfigLoaded] = useState(false);
+  const [isValidating, setIsValidating] = useState(false);
+  const [showUploadSection, setShowUploadSection] = useState(false);
+  const [isDragging, setIsDragging] = useState(false);
+  const [pastedJson, setPastedJson] = useState("");
+  const [isProcessingPaste, setIsProcessingPaste] = useState(false);
 
   const categories = Array.from(new Set(servers.map((s) => s.category)));
 
@@ -54,6 +82,184 @@ export function ServerSelectionStep({
   };
 
   const canProceed = selectedServers.length > 0;
+
+  // Handle MCP config file upload
+  const handleMCPConfigUpload = async (
+    event: React.ChangeEvent<HTMLInputElement>
+  ) => {
+    const file = event.target.files?.[0];
+    if (!file) return;
+
+    setIsValidating(true);
+    try {
+      const content = await file.text();
+      const result = parseMCPJsonFile(content);
+
+      if (!result.success || !result.config) {
+        toast.error(result.error || "Failed to parse mcp.json");
+        return;
+      }
+
+      // Save to sessionStorage
+      saveMCPConfig(result.config);
+      setMcpConfigLoaded(true);
+
+      const serverCount = Object.keys(result.config.servers || {}).length;
+      toast.success(
+        `mcp.json loaded successfully! Found ${serverCount} servers.`
+      );
+
+      // Validate selected servers against mcp.json
+      await validateSelectedServers();
+    } catch (error) {
+      console.error("Error uploading mcp.json:", error);
+      toast.error("Failed to read file");
+    } finally {
+      setIsValidating(false);
+    }
+
+    // Reset input
+    event.target.value = "";
+  };
+
+  // Validate selected servers against mcp.json
+  const validateSelectedServers = async () => {
+    if (selectedServers.length === 0) {
+      toast.warning("Please select at least one server first");
+      return;
+    }
+
+    setIsValidating(true);
+    try {
+      const serverConfigs = selectedServers.map((server) => ({
+        id: server.serverId,
+        name: server.serverName,
+      }));
+
+      const { serverStatuses, allConfigured, configLoaded } =
+        await checkMCPServerConfiguration(serverConfigs);
+
+      setServerConfigStatuses(serverStatuses);
+
+      if (configLoaded) {
+        setShowConfigModal(true);
+        if (allConfigured) {
+          toast.success("All selected servers are configured!");
+        } else {
+          toast.warning("Some servers need configuration");
+        }
+      } else {
+        toast.error("Please upload your mcp.json file first");
+      }
+    } catch (error) {
+      console.error("Error validating servers:", error);
+      toast.error("Failed to validate server configuration");
+    } finally {
+      setIsValidating(false);
+    }
+  };
+
+  // Handle configuration modal recheck
+  const handleRecheckConfiguration = async () => {
+    try {
+      const serverConfigs = selectedServers.map((server) => ({
+        id: server.serverId,
+        name: server.serverName,
+      }));
+
+      const { serverStatuses, allConfigured } =
+        await checkMCPServerConfiguration(serverConfigs);
+      setServerConfigStatuses(serverStatuses);
+
+      if (allConfigured) {
+        toast.success("All servers are now configured!");
+      } else {
+        toast.warning("Some servers are still not configured");
+      }
+    } catch (error) {
+      console.error("Error rechecking configuration:", error);
+      toast.error("Failed to recheck configuration");
+    }
+  };
+
+  // Handle proceeding after validation
+  const handleProceedAfterValidation = () => {
+    setShowConfigModal(false);
+    onNext();
+  };
+
+  // Handle drag and drop
+  const handleDragOver = (e: React.DragEvent) => {
+    e.preventDefault();
+    e.stopPropagation();
+    setIsDragging(true);
+  };
+
+  const handleDragLeave = (e: React.DragEvent) => {
+    e.preventDefault();
+    e.stopPropagation();
+    setIsDragging(false);
+  };
+
+  const handleDrop = (e: React.DragEvent) => {
+    e.preventDefault();
+    e.stopPropagation();
+    setIsDragging(false);
+
+    const files = Array.from(e.dataTransfer.files);
+    const jsonFile = files.find((file) => file.name.endsWith(".json"));
+
+    if (jsonFile) {
+      // Create a synthetic event to pass to handleMCPConfigUpload
+      const syntheticEvent = {
+        target: { files: [jsonFile] },
+      } as unknown as React.ChangeEvent<HTMLInputElement>;
+      handleMCPConfigUpload(syntheticEvent);
+    } else {
+      toast.error("Please drop a valid JSON file");
+    }
+  };
+
+  // Handle paste JSON
+  const handlePasteJson = async () => {
+    if (!pastedJson.trim()) {
+      toast.error("Please paste JSON content");
+      return;
+    }
+
+    setIsProcessingPaste(true);
+    try {
+      // Validate and parse JSON
+      const result = parseMCPJsonFile(pastedJson);
+
+      if (!result.success || !result.config) {
+        toast.error(result.error || "Invalid JSON format");
+        return;
+      }
+
+      // Save to sessionStorage
+      saveMCPConfig(result.config);
+      setMcpConfigLoaded(true);
+
+      const serverCount = Object.keys(result.config.servers || {}).length;
+      toast.success(
+        `mcp.json loaded successfully! Found ${serverCount} servers.`
+      );
+
+      setPastedJson(""); // Clear textarea after successful upload
+      setShowUploadSection(false); // Hide upload section after successful upload
+
+      // Validate selected servers if any
+      if (selectedServers.length > 0) {
+        await validateSelectedServers();
+      }
+    } catch (error) {
+      console.error("Error processing pasted JSON:", error);
+      toast.error("Failed to process JSON");
+    } finally {
+      setIsProcessingPaste(false);
+    }
+  };
 
   return (
     <div className="space-y-6">
@@ -203,6 +409,192 @@ export function ServerSelectionStep({
             </div>
           )}
 
+          {/* Smart Composition - Validate Configuration */}
+          {selectedServers.length > 0 && (
+            <Card className="bg-blue-500/10 border-blue-500/30">
+              <CardContent className="pt-6">
+                <div className="space-y-4">
+                  {/* Header */}
+                  {(!mcpConfigLoaded || showUploadSection) && (
+                    <div className="text-center space-y-2">
+                      <AlertCircle className="w-12 h-12 text-blue-400 mx-auto" />
+                      <h3 className="text-lg font-semibold text-white">
+                        {showUploadSection
+                          ? "Re-upload your mcp.json configuration"
+                          : "Upload your mcp.json configuration"}
+                      </h3>
+                      <p className="text-sm text-slate-400">
+                        Upload your mcp.json to validate which source servers
+                        are configured and get setup instructions for missing
+                        ones.
+                      </p>
+                    </div>
+                  )}
+
+                  {/* Show tabbed upload interface if config not loaded or re-uploading */}
+                  {(!mcpConfigLoaded || showUploadSection) && (
+                    <Tabs defaultValue="upload" className="w-full">
+                      <TabsList className="grid w-full grid-cols-3 bg-slate-800">
+                        <TabsTrigger
+                          value="upload"
+                          className="data-[state=active]:bg-blue-600"
+                        >
+                          <Upload className="w-4 h-4 mr-2" />
+                          Upload File
+                        </TabsTrigger>
+                        <TabsTrigger
+                          value="drag"
+                          className="data-[state=active]:bg-blue-600"
+                        >
+                          <FileJson className="w-4 h-4 mr-2" />
+                          Drag & Drop
+                        </TabsTrigger>
+                        <TabsTrigger
+                          value="paste"
+                          className="data-[state=active]:bg-blue-600"
+                        >
+                          <ClipboardPaste className="w-4 h-4 mr-2" />
+                          Paste JSON
+                        </TabsTrigger>
+                      </TabsList>
+
+                      {/* Upload File Tab */}
+                      <TabsContent value="upload" className="space-y-4 mt-4">
+                        <p className="text-sm text-slate-400 text-center">
+                          Click the button below to select your mcp.json file
+                        </p>
+                        <p className="text-xs text-slate-500 text-center">
+                          Location: ~/Library/Application
+                          Support/Code/User/mcp.json (macOS)
+                        </p>
+                        <div className="flex justify-center">
+                          <label className="cursor-pointer">
+                            <input
+                              type="file"
+                              accept=".json"
+                              className="hidden"
+                              onChange={handleMCPConfigUpload}
+                            />
+                            <Button
+                              type="button"
+                              className="bg-blue-600 hover:bg-blue-500"
+                              asChild
+                            >
+                              <span>
+                                <Upload className="w-4 h-4 mr-2" />
+                                Select mcp.json File
+                              </span>
+                            </Button>
+                          </label>
+                        </div>
+                      </TabsContent>
+
+                      {/* Drag & Drop Tab */}
+                      <TabsContent value="drag" className="space-y-4 mt-4">
+                        <div
+                          onDragOver={handleDragOver}
+                          onDragLeave={handleDragLeave}
+                          onDrop={handleDrop}
+                          className={`
+                            border-2 border-dashed rounded-lg p-12 text-center transition-colors
+                            ${
+                              isDragging
+                                ? "border-blue-400 bg-blue-500/20"
+                                : "border-slate-600 hover:border-slate-500"
+                            }
+                          `}
+                        >
+                          <FileJson
+                            className={`w-16 h-16 mx-auto mb-4 ${
+                              isDragging ? "text-blue-400" : "text-slate-400"
+                            }`}
+                          />
+                          <p className="text-lg font-medium text-white mb-2">
+                            {isDragging
+                              ? "Drop your file here"
+                              : "Drag and drop your mcp.json file"}
+                          </p>
+                          <p className="text-sm text-slate-400">
+                            Drop your mcp.json file anywhere in this area
+                          </p>
+                        </div>
+                      </TabsContent>
+
+                      {/* Paste JSON Tab */}
+                      <TabsContent value="paste" className="space-y-4 mt-4">
+                        <p className="text-sm text-slate-400 text-center">
+                          Paste the contents of your mcp.json file below
+                        </p>
+                        <Textarea
+                          value={pastedJson}
+                          onChange={(e) => setPastedJson(e.target.value)}
+                          placeholder='{"servers": {"example-server": {"command": "node", "args": ["server.js"], "type": "stdio"}}}'
+                          className="min-h-[200px] font-mono text-sm bg-slate-900 border-slate-700"
+                        />
+                        <div className="flex justify-center">
+                          <Button
+                            type="button"
+                            onClick={handlePasteJson}
+                            disabled={!pastedJson.trim() || isProcessingPaste}
+                            className="bg-blue-600 hover:bg-blue-500"
+                          >
+                            <ClipboardPaste className="w-4 h-4 mr-2" />
+                            {isProcessingPaste
+                              ? "Processing..."
+                              : "Load Configuration"}
+                          </Button>
+                        </div>
+                      </TabsContent>
+                    </Tabs>
+                  )}
+
+                  {/* Show validation controls when config is loaded */}
+                  {mcpConfigLoaded && !showUploadSection && (
+                    <div className="flex items-start gap-3">
+                      <FileJson className="w-5 h-5 text-green-400 mt-1" />
+                      <div className="flex-1">
+                        <h4 className="font-medium text-white mb-1">
+                          Smart Composition - Configuration Loaded
+                        </h4>
+                        <p className="text-sm text-slate-400 mb-3">
+                          Your mcp.json has been loaded. Validate your selected
+                          servers to check their configuration status.
+                        </p>
+                        <div className="flex gap-2">
+                          <Button
+                            type="button"
+                            variant="outline"
+                            size="sm"
+                            onClick={validateSelectedServers}
+                            disabled={isValidating}
+                            className="bg-purple-600 hover:bg-purple-700 border-purple-500 text-white"
+                          >
+                            {isValidating
+                              ? "Validating..."
+                              : "Validate Servers"}
+                          </Button>
+                          <Button
+                            type="button"
+                            variant="outline"
+                            size="sm"
+                            onClick={() => setShowUploadSection(true)}
+                            className="bg-blue-600 hover:bg-blue-700 border-blue-500 text-white"
+                          >
+                            <Upload className="w-4 h-4 mr-2" />
+                            Re-upload mcp.json
+                          </Button>
+                        </div>
+                        <p className="text-xs text-green-400 mt-2">
+                          ✓ mcp.json loaded successfully
+                        </p>
+                      </div>
+                    </div>
+                  )}
+                </div>
+              </CardContent>
+            </Card>
+          )}
+
           {/* Navigation */}
           <div className="flex justify-end">
             <Button
@@ -216,6 +608,17 @@ export function ServerSelectionStep({
           </div>
         </CardContent>
       </Card>
+
+      {/* Server Configuration Modal */}
+      <ServerConfigurationModal
+        open={showConfigModal}
+        onOpenChange={setShowConfigModal}
+        serverStatuses={serverConfigStatuses}
+        onRecheck={handleRecheckConfiguration}
+        onProceed={handleProceedAfterValidation}
+        onUploadConfig={handleMCPConfigUpload}
+        configLoaded={mcpConfigLoaded}
+      />
     </div>
   );
 }
