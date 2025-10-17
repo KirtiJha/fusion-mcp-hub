@@ -24,7 +24,11 @@ import {
   Settings,
   Layers,
   Zap,
+  Edit,
+  History as HistoryIcon,
 } from "lucide-react";
+import { EditCustomServerModal } from "./EditCustomServerModal";
+import { ChangeHistoryModal } from "./ChangeHistoryModal";
 
 interface SelectedServer {
   serverId: string;
@@ -67,6 +71,23 @@ interface CustomServer {
   mcpConfig: Record<string, unknown>;
   serverCode?: string;
   packageJson?: string;
+  version?: string;
+  changeHistory?: Array<{
+    version: string;
+    modifiedBy: string;
+    modifiedByEmail: string;
+    modifiedAt: Date;
+    changes: string;
+    changeDetails?: {
+      nameChanged?: boolean;
+      descriptionChanged?: boolean;
+      toolsAdded?: string[];
+      toolsRemoved?: string[];
+      serversAdded?: string[];
+      serversRemoved?: string[];
+      configChanged?: boolean;
+    };
+  }>;
 }
 
 export function CustomServerManagement() {
@@ -79,6 +100,12 @@ export function CustomServerManagement() {
     null
   );
   const [showDetailsModal, setShowDetailsModal] = useState(false);
+  const [showEditModal, setShowEditModal] = useState(false);
+  const [serverToEdit, setServerToEdit] = useState<CustomServer | null>(null);
+  const [showHistoryModal, setShowHistoryModal] = useState(false);
+  const [serverForHistory, setServerForHistory] = useState<CustomServer | null>(
+    null
+  );
 
   const fetchCustomServers = useCallback(async () => {
     try {
@@ -133,6 +160,21 @@ export function CustomServerManagement() {
   const openServerDetails = (server: CustomServer) => {
     setSelectedServer(server);
     setShowDetailsModal(true);
+  };
+
+  const handleEdit = (server: CustomServer) => {
+    setServerToEdit(server);
+    setShowEditModal(true);
+  };
+
+  const handleEditSave = () => {
+    // Refresh the server list after edit
+    fetchCustomServers();
+  };
+
+  const handleViewHistory = (server: CustomServer) => {
+    setServerForHistory(server);
+    setShowHistoryModal(true);
   };
 
   if (loading) {
@@ -304,25 +346,36 @@ export function CustomServerManagement() {
                       </Button>
                     </div>
 
-                    {/* Secondary Actions - Only Copy Config */}
-                    <Button
-                      size="sm"
-                      variant="outline"
-                      onClick={() => copyMcpConfig(server)}
-                      className="text-xs w-full"
-                    >
-                      {copiedConfig === server.id ? (
-                        <>
-                          <Check className="w-3 h-3 mr-2" />
-                          Copied!
-                        </>
-                      ) : (
-                        <>
-                          <Copy className="w-3 h-3 mr-2" />
-                          Copy Config
-                        </>
-                      )}
-                    </Button>
+                    {/* Secondary Actions - Copy Config and Edit */}
+                    <div className="grid grid-cols-2 gap-2">
+                      <Button
+                        size="sm"
+                        variant="outline"
+                        onClick={() => copyMcpConfig(server)}
+                        className="text-xs"
+                      >
+                        {copiedConfig === server.id ? (
+                          <>
+                            <Check className="w-3 h-3 mr-2" />
+                            Copied!
+                          </>
+                        ) : (
+                          <>
+                            <Copy className="w-3 h-3 mr-2" />
+                            Config
+                          </>
+                        )}
+                      </Button>
+                      <Button
+                        size="sm"
+                        variant="outline"
+                        onClick={() => handleEdit(server)}
+                        className="text-xs border-blue-500/50 text-blue-400 hover:bg-blue-500/10"
+                      >
+                        <Edit className="w-3 h-3 mr-2" />
+                        Edit
+                      </Button>
+                    </div>
 
                     {/* Management Actions */}
                     <div className="grid grid-cols-2 gap-1">
@@ -367,10 +420,23 @@ export function CustomServerManagement() {
       <Dialog open={showDetailsModal} onOpenChange={setShowDetailsModal}>
         <DialogContent className="max-w-4xl max-h-[80vh] overflow-hidden">
           <DialogHeader>
-            <DialogTitle className="flex items-center gap-2">
-              <Settings className="w-5 h-5" />
-              {selectedServer?.name} - Server Details
-            </DialogTitle>
+            <div className="flex items-center justify-between">
+              <DialogTitle className="flex items-center gap-2">
+                <Settings className="w-5 h-5" />
+                {selectedServer?.name} - Server Details
+              </DialogTitle>
+              {selectedServer && (
+                <Button
+                  variant="outline"
+                  size="sm"
+                  onClick={() => handleViewHistory(selectedServer)}
+                  className="border-slate-600 text-slate-300 hover:bg-slate-700"
+                >
+                  <HistoryIcon className="w-4 h-4 mr-2" />
+                  View History
+                </Button>
+              )}
+            </div>
           </DialogHeader>
 
           {selectedServer && (
@@ -581,6 +647,27 @@ export function CustomServerManagement() {
           )}
         </DialogContent>
       </Dialog>
+
+      {/* Edit Server Modal */}
+      {serverToEdit && (
+        <EditCustomServerModal
+          open={showEditModal}
+          onOpenChange={setShowEditModal}
+          server={serverToEdit}
+          onSave={handleEditSave}
+        />
+      )}
+
+      {/* Change History Modal */}
+      {serverForHistory && (
+        <ChangeHistoryModal
+          open={showHistoryModal}
+          onOpenChange={setShowHistoryModal}
+          serverName={serverForHistory.name}
+          currentVersion={serverForHistory.version || "1.0.0"}
+          changeHistory={serverForHistory.changeHistory}
+        />
+      )}
     </div>
   );
 }
