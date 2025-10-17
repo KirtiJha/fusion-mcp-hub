@@ -42,6 +42,7 @@ import { SaveServerConfigDialog } from "@/components/composition/SaveServerConfi
 import { ServerConfigurationModal } from "@/components/composition/ServerConfigurationModal";
 import { useCompositionEngine } from "@/hooks/useComposition";
 import { useServers } from "@/hooks/useServers";
+import { useWorkspaceContext } from "@/contexts/WorkspaceContext";
 import { MCPServer } from "@/types/community";
 import { CompositionServer, WorkflowTemplate } from "@/types/composition";
 import type {
@@ -60,7 +61,10 @@ import { toast } from "sonner";
 
 export default function SmartCompositionPage() {
   const { data: session } = useSession();
-  const { templates, compatibility, profiles, ui } = useCompositionEngine();
+  const { currentWorkspace } = useWorkspaceContext();
+  const { templates, compatibility, profiles, ui } = useCompositionEngine(
+    currentWorkspace?.id
+  );
   const { analyzeCompatibility, clearAnalysis } = compatibility;
   const { servers } = useServers();
   const [activeTab, setActiveTab] = useState("intent");

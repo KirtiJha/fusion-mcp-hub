@@ -47,7 +47,13 @@ interface UseCustomServersReturn {
   refetch: () => void;
 }
 
-export function useCustomServers(): UseCustomServersReturn {
+interface UseCustomServersOptions {
+  workspaceId?: string | null;
+}
+
+export function useCustomServers(
+  options?: UseCustomServersOptions
+): UseCustomServersReturn {
   const [customServers, setCustomServers] = useState<CustomServer[]>([]);
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
@@ -56,19 +62,33 @@ export function useCustomServers(): UseCustomServersReturn {
     try {
       setIsLoading(true);
       setError(null);
-      
-      const response = await fetch("/api/custom-servers");
-      
-      if (!response.ok) {
-        throw new Error(`Failed to fetch custom servers: ${response.statusText}`);
+
+      // Build URL with optional workspaceId filter
+      const url = new URL("/api/custom-servers", window.location.origin);
+      if (options?.workspaceId) {
+        url.searchParams.set("workspaceId", options.workspaceId);
       }
-      
+
+      console.log(
+        "🔍 Fetching custom servers for workspace:",
+        options?.workspaceId || "all"
+      );
+      const response = await fetch(url.toString());
+
+      if (!response.ok) {
+        throw new Error(
+          `Failed to fetch custom servers: ${response.statusText}`
+        );
+      }
+
       const data = await response.json();
-      console.log('Custom servers API response:', data); // Debug log
+      console.log("📦 Custom servers API response:", data);
       setCustomServers(data.servers || []);
     } catch (err) {
-      console.error("Error fetching custom servers:", err);
-      setError(err instanceof Error ? err.message : "Failed to fetch custom servers");
+      console.error("❌ Error fetching custom servers:", err);
+      setError(
+        err instanceof Error ? err.message : "Failed to fetch custom servers"
+      );
     } finally {
       setIsLoading(false);
     }
@@ -76,7 +96,8 @@ export function useCustomServers(): UseCustomServersReturn {
 
   useEffect(() => {
     fetchCustomServers();
-  }, []);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [options?.workspaceId]); // Re-fetch when workspace changes
 
   return {
     customServers,

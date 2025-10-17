@@ -4,7 +4,7 @@ import { auth } from "@/auth";
 import { getProjectProfilesCollection } from "@/lib/db/mongodb";
 
 // GET - Fetch all project profiles for the authenticated user
-export async function GET() {
+export async function GET(request: NextRequest) {
   try {
     const session = await auth();
 
@@ -15,9 +15,20 @@ export async function GET() {
       );
     }
 
+    // Get optional workspace filter from query params
+    const { searchParams } = new URL(request.url);
+    const workspaceId = searchParams.get("workspaceId");
+
     const collection = await getProjectProfilesCollection();
+
+    // Build filter
+    const filter: Record<string, string> = { userEmail: session.user.email };
+    if (workspaceId) {
+      filter.workspaceId = workspaceId;
+    }
+
     const profiles = await collection
-      .find({ userEmail: session.user.email })
+      .find(filter)
       .sort({ createdAt: -1 })
       .toArray();
 
@@ -58,7 +69,7 @@ export async function POST(request: NextRequest) {
     }
 
     const body = await request.json();
-    const { name, description, type, servers } = body;
+    const { name, description, type, servers, workspaceId } = body;
 
     if (!name || !description || !type || !servers) {
       return NextResponse.json(
@@ -84,6 +95,7 @@ export async function POST(request: NextRequest) {
     const collection = await getProjectProfilesCollection();
     await collection.insertOne({
       ...profile,
+      workspaceId: workspaceId || null,
       createdAt: new Date(),
       updatedAt: new Date(),
     });

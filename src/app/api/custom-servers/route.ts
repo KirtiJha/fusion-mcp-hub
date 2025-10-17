@@ -11,6 +11,7 @@ interface CustomServerRequest {
   icon: string;
   color: string;
   selectedServers: SelectedServer[];
+  workspaceId?: string; // Optional workspace ID
   deploymentConfig: {
     type: "local" | "remote";
     port: number;
@@ -20,7 +21,7 @@ interface CustomServerRequest {
   };
 }
 
-export async function GET() {
+export async function GET(request: NextRequest) {
   try {
     // Get the current user session
     const session = await auth();
@@ -34,10 +35,20 @@ export async function GET() {
 
     const db = await getDatabase();
 
-    // Filter custom servers by userEmail
+    // Get workspace ID from query params if provided
+    const { searchParams } = new URL(request.url);
+    const workspaceId = searchParams.get("workspaceId");
+
+    // Build filter - show all user's servers or filter by workspace
+    const filter: Record<string, unknown> = { userEmail: session.user.email };
+    if (workspaceId) {
+      filter.workspaceId = workspaceId;
+    }
+
+    // Filter custom servers by userEmail and optionally by workspaceId
     const customServers = await db
       .collection("custom_servers")
-      .find({ userEmail: session.user.email })
+      .find(filter)
       .toArray();
 
     console.log(
@@ -81,6 +92,7 @@ export async function POST(request: NextRequest) {
       icon,
       color,
       selectedServers,
+      workspaceId, // Extract workspaceId from request
       deploymentConfig,
     } = body;
 
@@ -154,6 +166,7 @@ export async function POST(request: NextRequest) {
       userId: session.user.id, // Add user ID for filtering
       userName: session.user.name || "Unknown User", // Store user name for reference
       userEmail: session.user.email || "", // Store user email for reference
+      workspaceId: workspaceId || null, // Add workspace ID
       name,
       description,
       category,

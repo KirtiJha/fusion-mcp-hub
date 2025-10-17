@@ -3,6 +3,8 @@ import { Inter } from "next/font/google";
 import "./globals.css";
 import { MCPProvider } from "@/contexts/MCPContext";
 import { ServersProvider } from "@/contexts/ServersContext";
+import { WorkspaceProvider } from "@/contexts/WorkspaceContext";
+import { GlobalLoadingIndicator } from "@/components/GlobalLoadingIndicator";
 import { Toaster } from "sonner";
 import NextAuthSessionProvider from "@/components/SessionProvider";
 import { auth } from "@/auth";
@@ -66,9 +68,12 @@ export default async function RootLayout({
 
           {/* Content wrapper with relative positioning */}
           <div className="relative z-10 min-h-screen">
-            <ServersProvider>
-              <MCPProvider>{children}</MCPProvider>
-            </ServersProvider>
+            <GlobalLoadingIndicator />
+            <WorkspaceProvider>
+              <ServersProvider>
+                <MCPProvider>{children}</MCPProvider>
+              </ServersProvider>
+            </WorkspaceProvider>
           </div>
           <Toaster />
         </NextAuthSessionProvider>

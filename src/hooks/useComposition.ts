@@ -193,7 +193,7 @@ export function useServerCompatibility() {
 }
 
 // Hook for project profiles
-export function useProjectProfiles() {
+export function useProjectProfiles(workspaceId?: string | null) {
   const [profiles, setProfiles] = useState<ProjectProfile[]>([]);
   const [currentProfile, setCurrentProfile] = useState<ProjectProfile | null>(
     null
@@ -201,28 +201,43 @@ export function useProjectProfiles() {
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
-  // Fetch profiles on mount
+  // Fetch profiles on mount or when workspace changes
   useEffect(() => {
     const fetchProfiles = async () => {
       try {
         setIsLoading(true);
-        const response = await fetch("/api/composition/profiles");
+
+        // Build URL with optional workspace filter
+        const url = new URL(
+          "/api/composition/profiles",
+          window.location.origin
+        );
+        if (workspaceId) {
+          url.searchParams.set("workspaceId", workspaceId);
+        }
+
+        console.log(
+          "🔍 Fetching profiles for workspace:",
+          workspaceId || "all"
+        );
+        const response = await fetch(url.toString());
         const result = await response.json();
 
         if (result.success) {
+          console.log("📦 Profiles API response:", result.data);
           setProfiles(result.data || []);
         } else {
-          console.error("Failed to fetch profiles:", result.error);
+          console.error("❌ Failed to fetch profiles:", result.error);
         }
       } catch (error) {
-        console.error("Error fetching profiles:", error);
+        console.error("❌ Error fetching profiles:", error);
       } finally {
         setIsLoading(false);
       }
     };
 
     fetchProfiles();
-  }, []);
+  }, [workspaceId]); // Re-fetch when workspace changes
 
   const createProfile = useCallback(
     async (
@@ -431,10 +446,10 @@ export function useCompositionUI() {
 }
 
 // Combined hook for the entire composition engine
-export function useCompositionEngine() {
+export function useCompositionEngine(workspaceId?: string | null) {
   const templates = useWorkflowTemplates();
   const compatibility = useServerCompatibility();
-  const profiles = useProjectProfiles();
+  const profiles = useProjectProfiles(workspaceId);
   const ui = useCompositionUI();
 
   return {

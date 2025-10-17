@@ -96,5 +96,40 @@ export async function getUsersCollection() {
   return db.collection("users");
 }
 
+export async function getWorkspacesCollection() {
+  const db = await getDatabase();
+  return db.collection("workspaces");
+}
+
+export async function getWorkspaceMembersCollection() {
+  const db = await getDatabase();
+  return db.collection("workspace_members");
+}
+
+export async function getWorkspaceInvitationsCollection() {
+  const db = await getDatabase();
+  return db.collection("workspace_invitations");
+}
+
+export async function getWorkspaceActivitiesCollection() {
+  const db = await getDatabase();
+  return db.collection("workspace_activities");
+}
+
+export async function getWorkspaceCommentsCollection() {
+  const db = await getDatabase();
+  return db.collection("workspace_comments");
+}
+
+export async function getCollaborationSessionsCollection() {
+  const db = await getDatabase();
+  return db.collection("collaboration_sessions");
+}
+
+export async function getWorkspaceChangesCollection() {
+  const db = await getDatabase();
+  return db.collection("workspace_changes");
+}
+
 // Only export client in server-side context
 export { client };

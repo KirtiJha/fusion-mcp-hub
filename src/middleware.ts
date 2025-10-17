@@ -10,5 +10,6 @@ export const config = {
     "/community/:path*",
     "/composition/:path*",
     "/custom-server/:path*",
+    "/workspaces/:path*",
   ],
 };

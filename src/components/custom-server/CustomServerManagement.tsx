@@ -1,6 +1,7 @@
 "use client";
 
-import { useState, useEffect } from "react";
+import { useState, useEffect, useCallback } from "react";
+import { useWorkspaceContext } from "@/contexts/WorkspaceContext";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
@@ -69,6 +70,7 @@ interface CustomServer {
 }
 
 export function CustomServerManagement() {
+  const { currentWorkspace } = useWorkspaceContext();
   const [servers, setServers] = useState<CustomServer[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
@@ -78,18 +80,13 @@ export function CustomServerManagement() {
   );
   const [showDetailsModal, setShowDetailsModal] = useState(false);
 
-  useEffect(() => {
-    fetchCustomServers();
-  }, []);
-
-  console.log("CustomServerManagement - servers:", servers);
-  console.log("CustomServerManagement - loading:", loading);
-  console.log("CustomServerManagement - error:", error);
-
-  const fetchCustomServers = async () => {
+  const fetchCustomServers = useCallback(async () => {
     try {
       setLoading(true);
-      const response = await fetch("/api/custom-servers");
+      const url = currentWorkspace
+        ? `/api/custom-servers?workspaceId=${currentWorkspace.id}`
+        : "/api/custom-servers";
+      const response = await fetch(url);
       if (!response.ok) throw new Error("Failed to fetch servers");
 
       const data = await response.json();
@@ -100,7 +97,11 @@ export function CustomServerManagement() {
     } finally {
       setLoading(false);
     }
-  };
+  }, [currentWorkspace]);
+
+  useEffect(() => {
+    fetchCustomServers();
+  }, [fetchCustomServers]);
 
   const handleDelete = async (serverId: string) => {
     if (!confirm("Are you sure you want to delete this custom server?")) return;

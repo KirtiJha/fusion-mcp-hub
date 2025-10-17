@@ -21,22 +21,25 @@ import { AddServerFromGitHubModal } from "@/components/AddServerFromGitHubModal"
 import { AddServerFromJSONModal } from "@/components/AddServerFromJSONModal";
 import { useServers } from "@/hooks/useServers";
 import { useCustomServers } from "@/hooks/useCustomServers";
+import { useWorkspaceContext } from "@/contexts/WorkspaceContext";
 import Link from "next/link";
 
 export default function Home() {
   const { data: session, status } = useSession();
   const router = useRouter();
+  const { currentWorkspace } = useWorkspaceContext();
   const { servers, isLoading, error } = useServers();
   const {
     customServers,
     isLoading: customLoading,
     error: customError,
-  } = useCustomServers();
+  } = useCustomServers({ workspaceId: currentWorkspace?.id });
 
   // Debug logging
-  console.log("Custom servers:", customServers);
-  console.log("Custom loading:", customLoading);
-  console.log("Custom error:", customError);
+  console.log("🏠 Current workspace:", currentWorkspace?.name || "Personal");
+  console.log("📦 Custom servers for workspace:", customServers);
+  console.log("⏳ Custom loading:", customLoading);
+  console.log("❌ Custom error:", customError);
 
   const handleCardClick = (serverId: string) => {
     router.push(`/servers/${serverId}`);
@@ -132,8 +135,8 @@ export default function Home() {
       <section className="py-16 relative">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <Accordion type="single" collapsible className="w-full">
-            <AccordionItem 
-              value="custom-server-guide" 
+            <AccordionItem
+              value="custom-server-guide"
               className="bg-gradient-to-r from-blue-500/10 to-purple-500/10 border border-blue-500/20 rounded-2xl backdrop-blur-sm overflow-hidden"
             >
               <AccordionTrigger className="px-8 py-6 hover:no-underline [&[data-state=open]]:border-b [&[data-state=open]]:border-blue-500/20">
@@ -151,16 +154,18 @@ export default function Home() {
                       </span>
                     </h2>
                     <p className="text-sm text-slate-400 font-normal">
-                      Click to expand step-by-step instructions for downloading, installing, and using your custom servers
+                      Click to expand step-by-step instructions for downloading,
+                      installing, and using your custom servers
                     </p>
                   </div>
                 </div>
               </AccordionTrigger>
-              
+
               <AccordionContent className="px-8 pb-8 pt-6">
                 <div className="space-y-6">
                   <p className="text-slate-300">
-                    Once you create a custom server, follow these simple steps to download, install, and use it locally:
+                    Once you create a custom server, follow these simple steps
+                    to download, install, and use it locally:
                   </p>
 
                   <div className="grid md:grid-cols-3 gap-6">
@@ -170,10 +175,14 @@ export default function Home() {
                         <div className="w-8 h-8 bg-blue-500/20 text-blue-400 rounded-lg flex items-center justify-center font-bold">
                           1
                         </div>
-                        <h3 className="text-white font-semibold">Download Package</h3>
+                        <h3 className="text-white font-semibold">
+                          Download Package
+                        </h3>
                       </div>
                       <p className="text-sm text-slate-400">
-                        Navigate to your custom server and click the <strong className="text-white">Download</strong> button to get the complete server package as a ZIP file.
+                        Navigate to your custom server and click the{" "}
+                        <strong className="text-white">Download</strong> button
+                        to get the complete server package as a ZIP file.
                       </p>
                     </div>
 
@@ -183,10 +192,20 @@ export default function Home() {
                         <div className="w-8 h-8 bg-purple-500/20 text-purple-400 rounded-lg flex items-center justify-center font-bold">
                           2
                         </div>
-                        <h3 className="text-white font-semibold">Install & Start</h3>
+                        <h3 className="text-white font-semibold">
+                          Install & Start
+                        </h3>
                       </div>
                       <p className="text-sm text-slate-400">
-                        Extract the ZIP, run <code className="bg-slate-800 px-2 py-0.5 rounded text-blue-400">npm install</code> to install dependencies, then <code className="bg-slate-800 px-2 py-0.5 rounded text-green-400">npm start</code> to launch the server.
+                        Extract the ZIP, run{" "}
+                        <code className="bg-slate-800 px-2 py-0.5 rounded text-blue-400">
+                          npm install
+                        </code>{" "}
+                        to install dependencies, then{" "}
+                        <code className="bg-slate-800 px-2 py-0.5 rounded text-green-400">
+                          npm start
+                        </code>{" "}
+                        to launch the server.
                       </p>
                     </div>
 
@@ -196,10 +215,15 @@ export default function Home() {
                         <div className="w-8 h-8 bg-green-500/20 text-green-400 rounded-lg flex items-center justify-center font-bold">
                           3
                         </div>
-                        <h3 className="text-white font-semibold">Configure & Use</h3>
+                        <h3 className="text-white font-semibold">
+                          Configure & Use
+                        </h3>
                       </div>
                       <p className="text-sm text-slate-400">
-                        Add the server configuration to your <strong className="text-white">Claude Desktop</strong> or other MCP client config file and start using your custom tools!
+                        Add the server configuration to your{" "}
+                        <strong className="text-white">Claude Desktop</strong>{" "}
+                        or other MCP client config file and start using your
+                        custom tools!
                       </p>
                     </div>
                   </div>
@@ -208,12 +232,17 @@ export default function Home() {
                   <div className="flex items-start gap-3 bg-slate-800/30 border border-slate-700/30 rounded-lg p-4">
                     <div className="flex-shrink-0 mt-0.5">
                       <div className="w-5 h-5 bg-cyan-500/20 rounded flex items-center justify-center">
-                        <span className="text-cyan-400 text-xs font-bold">💡</span>
+                        <span className="text-cyan-400 text-xs font-bold">
+                          💡
+                        </span>
                       </div>
                     </div>
                     <div className="text-sm">
                       <p className="text-slate-300">
-                        <strong className="text-white">Pro Tip:</strong> Each custom server includes detailed setup instructions in its README file. You can also view configuration examples directly in the server&apos;s detail page.
+                        <strong className="text-white">Pro Tip:</strong> Each
+                        custom server includes detailed setup instructions in
+                        its README file. You can also view configuration
+                        examples directly in the server&apos;s detail page.
                       </p>
                     </div>
                   </div>

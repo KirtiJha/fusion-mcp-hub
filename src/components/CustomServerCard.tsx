@@ -10,8 +10,10 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog";
-import { Download, Server, Calendar, Settings } from "lucide-react";
+import { Download, Server, Calendar, Settings, Copy } from "lucide-react";
 import { motion } from "framer-motion";
+import { CopyToWorkspaceDialog } from "@/components/workspace";
+import { useWorkspaceContext } from "@/contexts/WorkspaceContext";
 
 interface CustomServer {
   _id?: string;
@@ -64,6 +66,8 @@ export function CustomServerCard({
 }: CustomServerCardProps) {
   const [showSourceServersModal, setShowSourceServersModal] = useState(false);
   const [showToolsModal, setShowToolsModal] = useState(false);
+  const [showCopyDialog, setShowCopyDialog] = useState(false);
+  const { currentWorkspace } = useWorkspaceContext();
 
   const totalTools =
     server.selectedServers?.reduce((total, s) => total + s.tools.length, 0) ||
@@ -78,6 +82,11 @@ export function CustomServerCard({
   const handleViewDetails = (e: React.MouseEvent) => {
     e.stopPropagation();
     onCardClick(server.id);
+  };
+
+  const handleCopy = (e: React.MouseEvent) => {
+    e.stopPropagation();
+    setShowCopyDialog(true);
   };
 
   const handleSourceServersClick = (e: React.MouseEvent) => {
@@ -163,8 +172,18 @@ export function CustomServerCard({
                 <Button
                   size="sm"
                   variant="ghost"
+                  onClick={handleCopy}
+                  className="h-8 w-8 p-0 hover:bg-slate-700"
+                  title="Copy to workspace"
+                >
+                  <Copy className="h-3 w-3" />
+                </Button>
+                <Button
+                  size="sm"
+                  variant="ghost"
                   onClick={handleDownload}
                   className="h-8 w-8 p-0 hover:bg-slate-700"
+                  title="Download package"
                 >
                   <Download className="h-3 w-3" />
                 </Button>
@@ -173,6 +192,7 @@ export function CustomServerCard({
                   variant="ghost"
                   onClick={handleViewDetails}
                   className="h-8 w-8 p-0 hover:bg-slate-700"
+                  title="View details"
                 >
                   <Settings className="h-3 w-3" />
                 </Button>
@@ -181,6 +201,20 @@ export function CustomServerCard({
           </CardContent>
         </Card>
       </motion.div>
+
+      {/* Copy to Workspace Dialog */}
+      <CopyToWorkspaceDialog
+        open={showCopyDialog}
+        onOpenChange={setShowCopyDialog}
+        resourceType="custom-server"
+        resourceId={server.id}
+        resourceName={server.name}
+        currentWorkspaceId={currentWorkspace?.id}
+        onSuccess={() => {
+          // Optionally refresh the list
+          window.location.reload();
+        }}
+      />
 
       {/* Source Servers Modal */}
       <Dialog
