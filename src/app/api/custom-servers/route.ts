@@ -3,6 +3,7 @@ import { getDatabase } from "@/lib/db/mongodb";
 import { ObjectId } from "mongodb";
 import { SelectedServer, SelectedTool } from "@/types/custom-server";
 import { auth } from "@/auth";
+import { verifyApiToken } from "@/lib/auth/token-utils";
 
 interface CustomServerRequest {
   name: string;
@@ -23,14 +24,25 @@ interface CustomServerRequest {
 
 export async function GET(request: NextRequest) {
   try {
-    // Get the current user session
-    const session = await auth();
+    let userEmail: string | undefined;
 
-    if (!session?.user?.email) {
-      return NextResponse.json(
-        { success: false, error: "Unauthorized" },
-        { status: 401 }
-      );
+    // Try API token authentication first (for CLI)
+    const tokenVerification = await verifyApiToken(request);
+    
+    if (tokenVerification.valid) {
+      userEmail = tokenVerification.userEmail;
+    } else {
+      // Fall back to session authentication (for web UI)
+      const session = await auth();
+
+      if (!session?.user?.email) {
+        return NextResponse.json(
+          { success: false, error: "Unauthorized" },
+          { status: 401 }
+        );
+      }
+
+      userEmail = session.user.email;
     }
 
     const db = await getDatabase();
@@ -40,7 +52,7 @@ export async function GET(request: NextRequest) {
     const workspaceId = searchParams.get("workspaceId");
 
     // Build filter - show all user's servers or filter by workspace
-    const filter: Record<string, unknown> = { userEmail: session.user.email };
+    const filter: Record<string, unknown> = { userEmail };
     if (workspaceId) {
       filter.workspaceId = workspaceId;
     }
@@ -52,7 +64,7 @@ export async function GET(request: NextRequest) {
       .toArray();
 
     console.log(
-      `Found ${customServers.length} custom servers for user ${session.user.email}`
+      `Found ${customServers.length} custom servers for user ${userEmail}`
     );
 
     return NextResponse.json({

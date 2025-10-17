@@ -2,17 +2,39 @@ import { NextRequest, NextResponse } from "next/server";
 import { auth } from "@/auth";
 import { WorkspaceService } from "@/services/workspaceService";
 import { CreateWorkspaceRequest } from "@/types/workspace";
+import { verifyApiToken } from "@/lib/auth/token-utils";
 
 /**
  * GET /api/workspaces
  * List all workspaces for the authenticated user
+ * Supports both session auth and API token auth
  */
-export async function GET() {
+export async function GET(request: NextRequest) {
   try {
+    // Try API token authentication first (for CLI)
+    const tokenVerification = await verifyApiToken(request);
+    
+    if (tokenVerification.valid) {
+      const identifier = tokenVerification.userEmail || tokenVerification.userId || "";
+      
+      const workspaces = await WorkspaceService.listUserWorkspaces(identifier, {
+        isEmail: !!tokenVerification.userEmail,
+      });
+
+      return NextResponse.json({
+        success: true,
+        data: workspaces,
+      });
+    }
+
+    // Fall back to session authentication (for web UI)
     const session = await auth();
 
     if (!session?.user) {
-      return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+      return NextResponse.json(
+        { success: false, error: "Unauthorized" },
+        { status: 401 }
+      );
     }
 
     // Use email as the primary identifier for workspace lookups
@@ -20,7 +42,10 @@ export async function GET() {
     const identifier = session.user.email || session.user.id || "";
 
     if (!identifier) {
-      return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+      return NextResponse.json(
+        { success: false, error: "Unauthorized" },
+        { status: 401 }
+      );
     }
 
     const workspaces = await WorkspaceService.listUserWorkspaces(identifier, {
@@ -31,7 +56,7 @@ export async function GET() {
   } catch (error) {
     console.error("Error listing workspaces:", error);
     return NextResponse.json(
-      { error: "Failed to list workspaces" },
+      { success: false, error: "Failed to list workspaces" },
       { status: 500 }
     );
   }
