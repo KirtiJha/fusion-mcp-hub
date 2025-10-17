@@ -7,6 +7,7 @@ import {
   DialogHeader,
   DialogTitle,
   DialogDescription,
+  DialogFooter,
 } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
@@ -21,6 +22,9 @@ import {
   CheckCircle,
   ArrowRight,
   Package,
+  RotateCcw,
+  Loader2,
+  Download,
 } from "lucide-react";
 
 interface ChangeHistoryEntry {
@@ -44,18 +48,29 @@ interface ChangeHistoryModalProps {
   open: boolean;
   onOpenChange: (open: boolean) => void;
   serverName: string;
+  serverId: string;
   currentVersion: string;
   changeHistory?: ChangeHistoryEntry[];
+  onRollbackSuccess?: () => void;
 }
 
 export function ChangeHistoryModal({
   open,
   onOpenChange,
   serverName,
+  serverId,
   currentVersion,
   changeHistory = [],
+  onRollbackSuccess,
 }: ChangeHistoryModalProps) {
   const [selectedVersion, setSelectedVersion] = useState<string | null>(null);
+  const [showRollbackConfirm, setShowRollbackConfirm] = useState(false);
+  const [isRollingBack, setIsRollingBack] = useState(false);
+  const [rollbackError, setRollbackError] = useState<string | null>(null);
+  const [rollbackSuccess, setRollbackSuccess] = useState<{
+    version: string;
+    downloadUrl: string;
+  } | null>(null);
 
   const sortedHistory = [...changeHistory].sort((a, b) => {
     return new Date(b.modifiedAt).getTime() - new Date(a.modifiedAt).getTime();
@@ -84,8 +99,66 @@ export function ChangeHistoryModal({
     return <Package className="w-4 h-4 text-blue-400" />;
   };
 
+  const handleRollback = async (targetVersion: string) => {
+    setIsRollingBack(true);
+    setRollbackError(null);
+
+    try {
+      const response = await fetch(
+        `/api/custom-servers/${serverId}/rollback`,
+        {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+          },
+          body: JSON.stringify({ targetVersion }),
+        }
+      );
+
+      const result = await response.json();
+
+      if (!response.ok) {
+        throw new Error(result.error || "Failed to rollback server");
+      }
+
+      setRollbackSuccess({
+        version: result.version,
+        downloadUrl: result.data.downloadUrl,
+      });
+
+      // Call parent callback to refresh server list
+      if (onRollbackSuccess) {
+        onRollbackSuccess();
+      }
+    } catch (error) {
+      setRollbackError(
+        error instanceof Error ? error.message : "Failed to rollback server"
+      );
+    } finally {
+      setIsRollingBack(false);
+      setShowRollbackConfirm(false);
+    }
+  };
+
+  const confirmRollback = (version: string) => {
+    setSelectedVersion(version);
+    setShowRollbackConfirm(true);
+  };
+
   return (
-    <Dialog open={open} onOpenChange={onOpenChange}>
+    <Dialog
+      open={open}
+      onOpenChange={(isOpen) => {
+        if (!isOpen) {
+          // Reset state when closing
+          setRollbackSuccess(null);
+          setRollbackError(null);
+          setSelectedVersion(null);
+          setShowRollbackConfirm(false);
+        }
+        onOpenChange(isOpen);
+      }}
+    >
       <DialogContent className="max-w-4xl max-h-[85vh] bg-slate-800 border-slate-700 text-white">
         <DialogHeader>
           <DialogTitle className="text-2xl flex items-center gap-2">
@@ -351,21 +424,79 @@ export function ChangeHistoryModal({
                       </div>
                     )}
 
-                    {/* Modified By */}
-                    <div className="flex items-center gap-2 mt-3 pt-3 border-t border-slate-600">
-                      <User className="w-3 h-3 text-slate-400" />
-                      <span className="text-xs text-slate-400">
-                        Modified by{" "}
-                        <span className="text-slate-300">
-                          {entry.modifiedByEmail}
+                    {/* Modified By and Rollback */}
+                    <div className="flex items-center justify-between gap-2 mt-3 pt-3 border-t border-slate-600">
+                      <div className="flex items-center gap-2">
+                        <User className="w-3 h-3 text-slate-400" />
+                        <span className="text-xs text-slate-400">
+                          Modified by{" "}
+                          <span className="text-slate-300">
+                            {entry.modifiedByEmail}
+                          </span>
                         </span>
-                      </span>
+                      </div>
+                      {!isLatest && (
+                        <Button
+                          size="sm"
+                          variant="outline"
+                          onClick={(e) => {
+                            e.stopPropagation();
+                            confirmRollback(entry.version);
+                          }}
+                          disabled={isRollingBack}
+                          className="border-slate-600 text-slate-300 hover:bg-slate-700 hover:text-blue-400"
+                        >
+                          <RotateCcw className="w-3 h-3 mr-1" />
+                          Rollback
+                        </Button>
+                      )}
                     </div>
                   </div>
                 );
               })}
             </div>
           </ScrollArea>
+        )}
+
+        {/* Rollback Success Alert */}
+        {rollbackSuccess && (
+          <Alert className="bg-green-500/10 border-green-500/50">
+            <CheckCircle className="h-4 w-4 text-green-400" />
+            <AlertDescription className="text-slate-200">
+              <div className="space-y-2">
+                <p>
+                  Successfully rolled back to version{" "}
+                  <strong className="text-green-400">
+                    v{rollbackSuccess.version}
+                  </strong>
+                </p>
+                <Button
+                  size="sm"
+                  variant="outline"
+                  onClick={() =>
+                    window.open(rollbackSuccess.downloadUrl, "_blank")
+                  }
+                  className="border-green-500/50 text-green-300 hover:bg-green-500/20"
+                >
+                  <Download className="w-3 h-3 mr-1" />
+                  Download Package
+                </Button>
+              </div>
+            </AlertDescription>
+          </Alert>
+        )}
+
+        {/* Rollback Error Alert */}
+        {rollbackError && (
+          <Alert className="bg-red-500/10 border-red-500/50">
+            <AlertCircle className="h-4 w-4 text-red-400" />
+            <AlertDescription className="text-slate-200">
+              <p className="font-semibold text-red-400">
+                Failed to rollback server
+              </p>
+              <p className="text-sm mt-1">{rollbackError}</p>
+            </AlertDescription>
+          </Alert>
         )}
 
         <div className="flex justify-between items-center pt-4 border-t border-slate-700">
@@ -381,6 +512,63 @@ export function ChangeHistoryModal({
           </Button>
         </div>
       </DialogContent>
+
+      {/* Rollback Confirmation Dialog */}
+      <Dialog open={showRollbackConfirm} onOpenChange={setShowRollbackConfirm}>
+        <DialogContent className="bg-slate-800 border-slate-700">
+          <DialogHeader>
+            <DialogTitle className="flex items-center gap-2 text-slate-100">
+              <AlertCircle className="w-5 h-5 text-orange-400" />
+              Confirm Rollback
+            </DialogTitle>
+            <DialogDescription className="text-slate-400">
+              Are you sure you want to rollback to version{" "}
+              <strong className="text-blue-400">v{selectedVersion}</strong>?
+            </DialogDescription>
+          </DialogHeader>
+          <div className="space-y-3 py-4">
+            <Alert className="bg-orange-500/10 border-orange-500/50">
+              <AlertCircle className="h-4 w-4 text-orange-400" />
+              <AlertDescription className="text-slate-200 text-sm">
+                <p className="font-semibold mb-2">This action will:</p>
+                <ul className="list-disc list-inside space-y-1">
+                  <li>Restore the server configuration from this version</li>
+                  <li>Regenerate the server package</li>
+                  <li>Create a new version in the history</li>
+                  <li>The current version will remain in history</li>
+                </ul>
+              </AlertDescription>
+            </Alert>
+          </div>
+          <DialogFooter>
+            <Button
+              variant="outline"
+              onClick={() => setShowRollbackConfirm(false)}
+              disabled={isRollingBack}
+              className="border-slate-600 text-slate-300 hover:bg-slate-700"
+            >
+              Cancel
+            </Button>
+            <Button
+              onClick={() => selectedVersion && handleRollback(selectedVersion)}
+              disabled={isRollingBack}
+              className="bg-blue-600 hover:bg-blue-700 text-white"
+            >
+              {isRollingBack ? (
+                <>
+                  <Loader2 className="w-4 h-4 mr-2 animate-spin" />
+                  Rolling Back...
+                </>
+              ) : (
+                <>
+                  <RotateCcw className="w-4 h-4 mr-2" />
+                  Confirm Rollback
+                </>
+              )}
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
     </Dialog>
   );
 }

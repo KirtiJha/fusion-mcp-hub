@@ -666,6 +666,8 @@ export function CustomServerManagement() {
           serverName={serverForHistory.name}
           currentVersion={serverForHistory.version || "1.0.0"}
           changeHistory={serverForHistory.changeHistory}
+          serverId={serverForHistory.id}
+          onRollbackSuccess={fetchCustomServers}
         />
       )}
     </div>
