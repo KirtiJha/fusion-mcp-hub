@@ -63,7 +63,7 @@ export function ApiTokenManager() {
   const fetchTokens = async () => {
     try {
       setLoading(true);
-      const response = await fetch("/api/auth/tokens");
+      const response = await fetch("/api/tokens");
       const result = await response.json();
 
       if (result.success) {
@@ -85,7 +85,7 @@ export function ApiTokenManager() {
     }
 
     try {
-      const response = await fetch("/api/auth/tokens/generate", {
+      const response = await fetch("/api/tokens/generate", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
@@ -113,7 +113,7 @@ export function ApiTokenManager() {
 
   const handleDeleteToken = async (tokenId: string) => {
     try {
-      const response = await fetch(`/api/auth/tokens?id=${tokenId}`, {
+      const response = await fetch(`/api/tokens?id=${tokenId}`, {
         method: "DELETE",
       });
 
