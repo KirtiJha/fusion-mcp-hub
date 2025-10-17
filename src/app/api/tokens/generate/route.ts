@@ -27,9 +27,10 @@ export async function POST(request: NextRequest) {
       );
     }
 
-    // Generate a secure random token
-    const token = crypto.randomBytes(32).toString("hex");
-    
+    // Generate a secure random token with mcp_ prefix
+    const randomPart = crypto.randomBytes(32).toString("hex");
+    const token = `mcp_${randomPart}`;
+
     // Hash the token for storage (we'll store the hash, return the plain token once)
     const hashedToken = crypto.createHash("sha256").update(token).digest("hex");
 
@@ -69,7 +70,8 @@ export async function POST(request: NextRequest) {
         createdAt: tokenDoc.createdAt.toISOString(),
         isActive: true,
       },
-      message: "API token created successfully. Save this token - it will not be shown again.",
+      message:
+        "API token created successfully. Save this token - it will not be shown again.",
     });
   } catch (error) {
     console.error("Error generating API token:", error);

@@ -29,9 +29,12 @@ import {
 
 interface ChangeHistoryEntry {
   version: string;
-  modifiedBy: string;
-  modifiedByEmail: string;
-  modifiedAt: Date;
+  modifiedBy?: string;
+  modifiedByEmail?: string;
+  modifiedAt?: Date;
+  // Support CLI upload format
+  changedBy?: string;
+  timestamp?: Date;
   changes: string;
   changeDetails?: {
     nameChanged?: boolean;
@@ -73,10 +76,13 @@ export function ChangeHistoryModal({
   } | null>(null);
 
   const sortedHistory = [...changeHistory].sort((a, b) => {
-    return new Date(b.modifiedAt).getTime() - new Date(a.modifiedAt).getTime();
+    const dateA = a.modifiedAt || a.timestamp;
+    const dateB = b.modifiedAt || b.timestamp;
+    return new Date(dateB!).getTime() - new Date(dateA!).getTime();
   });
 
-  const formatDate = (date: Date) => {
+  const formatDate = (date: Date | undefined) => {
+    if (!date) return "Unknown date";
     return new Date(date).toLocaleString("en-US", {
       year: "numeric",
       month: "short",
@@ -84,6 +90,14 @@ export function ChangeHistoryModal({
       hour: "2-digit",
       minute: "2-digit",
     });
+  };
+
+  const getUserEmail = (entry: ChangeHistoryEntry) => {
+    return entry.modifiedByEmail || entry.changedBy || "Unknown user";
+  };
+
+  const getEntryDate = (entry: ChangeHistoryEntry) => {
+    return entry.modifiedAt || entry.timestamp;
   };
 
   const getChangeIcon = (entry: ChangeHistoryEntry) => {
@@ -104,16 +118,13 @@ export function ChangeHistoryModal({
     setRollbackError(null);
 
     try {
-      const response = await fetch(
-        `/api/custom-servers/${serverId}/rollback`,
-        {
-          method: "POST",
-          headers: {
-            "Content-Type": "application/json",
-          },
-          body: JSON.stringify({ targetVersion }),
-        }
-      );
+      const response = await fetch(`/api/custom-servers/${serverId}/rollback`, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({ targetVersion }),
+      });
 
       const result = await response.json();
 
@@ -186,11 +197,17 @@ export function ChangeHistoryModal({
           <div className="bg-slate-700/30 rounded-lg p-4 text-center">
             <div className="text-2xl font-bold text-green-400">
               {changeHistory.length > 0
-                ? Math.floor(
-                    (new Date().getTime() -
-                      new Date(changeHistory[0].modifiedAt).getTime()) /
-                      (1000 * 60 * 60 * 24)
-                  )
+                ? (() => {
+                    const firstDate =
+                      changeHistory[0].modifiedAt || changeHistory[0].timestamp;
+                    return firstDate
+                      ? Math.floor(
+                          (new Date().getTime() -
+                            new Date(firstDate).getTime()) /
+                            (1000 * 60 * 60 * 24)
+                        )
+                      : 0;
+                  })()
                 : 0}
             </div>
             <div className="text-sm text-slate-400 mt-1">
@@ -248,7 +265,7 @@ export function ChangeHistoryModal({
                       </div>
                       <div className="text-xs text-slate-400 flex items-center gap-1">
                         <Clock className="w-3 h-3" />
-                        {formatDate(entry.modifiedAt)}
+                        {formatDate(entry.modifiedAt || entry.timestamp)}
                       </div>
                     </div>
 
@@ -431,7 +448,9 @@ export function ChangeHistoryModal({
                         <span className="text-xs text-slate-400">
                           Modified by{" "}
                           <span className="text-slate-300">
-                            {entry.modifiedByEmail}
+                            {entry.modifiedByEmail ||
+                              entry.changedBy ||
+                              "Unknown user"}
                           </span>
                         </span>
                       </div>

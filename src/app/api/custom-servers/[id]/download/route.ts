@@ -3,6 +3,7 @@ import { getDatabase } from "@/lib/db/mongodb";
 import JSZip from "jszip";
 import { SelectedServer, SelectedTool } from "@/types/custom-server";
 import { auth } from "@/auth";
+import { verifyApiToken } from "@/lib/auth/token-utils";
 
 interface CustomServerConfig {
   name: string;
@@ -797,10 +798,22 @@ export async function GET(
   { params }: { params: Promise<{ id: string }> }
 ) {
   try {
-    // Get the current user session
-    const session = await auth();
+    // Try API token authentication first (for CLI)
+    const tokenResult = await verifyApiToken(request);
+    let userEmail: string | undefined;
 
-    if (!session?.user?.email) {
+    if (tokenResult.valid) {
+      // CLI authentication via API token
+      userEmail = tokenResult.userEmail;
+    } else {
+      // Try NextAuth session (for web UI)
+      const session = await auth();
+      if (session?.user?.email) {
+        userEmail = session.user.email;
+      }
+    }
+
+    if (!userEmail) {
       return NextResponse.json(
         { error: "Unauthorized. Please log in to download servers." },
         { status: 401 }
@@ -810,7 +823,7 @@ export async function GET(
     const { id } = await params;
 
     console.log(
-      `Generating download for server ID: ${id} by user: ${session.user.email}`
+      `Generating download for server ID: ${id} by user: ${userEmail}`
     );
 
     const db = await getDatabase();
@@ -818,7 +831,7 @@ export async function GET(
     // Find server and verify ownership
     const customServer = await db.collection("custom_servers").findOne({
       id,
-      userEmail: session.user.email, // Ensure user can only download their own servers
+      userEmail, // Ensure user can only download their own servers
     });
 
     if (!customServer) {

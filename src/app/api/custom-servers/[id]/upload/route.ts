@@ -2,7 +2,6 @@ import { NextRequest, NextResponse } from "next/server";
 import { getDatabase } from "@/lib/db/mongodb";
 import { verifyApiToken } from "@/lib/auth/token-utils";
 import JSZip from "jszip";
-import { ObjectId } from "mongodb";
 import * as fs from "fs";
 import * as path from "path";
 import * as os from "os";
@@ -27,13 +26,16 @@ interface ServerMetadata {
 
 export async function POST(
   request: NextRequest,
-  { params }: { params: { id: string } }
+  { params }: { params: Promise<{ id: string }> }
 ) {
   let tempFilePath: string | null = null;
   let extractDir: string | null = null;
 
   try {
-    // 1. Verify authentication
+    // 1. Await params (Next.js 15 requirement)
+    const { id: serverId } = await params;
+
+    // 2. Verify authentication
     const auth = await verifyApiToken(request);
     if (!auth.valid || !auth.userId) {
       return NextResponse.json(
@@ -41,8 +43,6 @@ export async function POST(
         { status: 401 }
       );
     }
-
-    const serverId = params.id;
 
     // 2. Parse multipart form data
     const formData = await request.formData();
@@ -163,11 +163,15 @@ export async function POST(
     const serverCode = fs.readFileSync(entryFilePath, "utf-8");
 
     // 10. Basic validation - check for required MCP patterns
-    if (!serverCode.includes("StdioServerTransport") && !serverCode.includes("Server")) {
+    if (
+      !serverCode.includes("StdioServerTransport") &&
+      !serverCode.includes("Server")
+    ) {
       return NextResponse.json(
         {
           success: false,
-          error: "Invalid server code: does not appear to be a valid MCP server",
+          error:
+            "Invalid server code: does not appear to be a valid MCP server",
         },
         { status: 400 }
       );
@@ -178,8 +182,8 @@ export async function POST(
 
     // 12. Get existing server
     const existingServer = await db
-      .collection("customServers")
-      .findOne({ _id: new ObjectId(serverId), userId: auth.userId });
+      .collection("custom_servers")
+      .findOne({ id: serverId, userEmail: auth.userEmail });
 
     if (!existingServer) {
       return NextResponse.json(
@@ -191,7 +195,9 @@ export async function POST(
     // 13. Increment version
     const currentVersion = existingServer.version || "1.0.0";
     const versionParts = currentVersion.split(".").map(Number);
-    const newVersion = `${versionParts[0]}.${versionParts[1]}.${versionParts[2] + 1}`;
+    const newVersion = `${versionParts[0]}.${versionParts[1]}.${
+      versionParts[2] + 1
+    }`;
 
     // 14. Prepare update data
     const updateData = {
@@ -215,9 +221,9 @@ export async function POST(
     };
 
     // 16. Update server in database
-    const result = await db.collection("customServers").updateOne(
-      { _id: new ObjectId(serverId) },
-      {
+    const result = await db
+      .collection("custom_servers")
+      .updateOne({ id: serverId }, {
         $set: updateData,
         $push: {
           changeHistory: {
@@ -226,8 +232,7 @@ export async function POST(
             $slice: 50, // Keep last 50 versions
           },
         },
-      } as unknown as Record<string, unknown>
-    );
+      } as unknown as Record<string, unknown>);
 
     if (result.modifiedCount === 0) {
       return NextResponse.json(
@@ -238,13 +243,13 @@ export async function POST(
 
     // 17. Return updated server
     const updatedServer = await db
-      .collection("customServers")
-      .findOne({ _id: new ObjectId(serverId) });
+      .collection("custom_servers")
+      .findOne({ id: serverId });
 
     return NextResponse.json({
       success: true,
       data: {
-        id: updatedServer?._id.toString(),
+        id: updatedServer?.id,
         name: updatedServer?.name,
         version: updatedServer?.version,
         description: updatedServer?.description,
@@ -256,7 +261,8 @@ export async function POST(
     });
   } catch (error: unknown) {
     console.error("Upload error:", error);
-    const errorMessage = error instanceof Error ? error.message : "Failed to upload server";
+    const errorMessage =
+      error instanceof Error ? error.message : "Failed to upload server";
     return NextResponse.json(
       {
         success: false,

@@ -58,7 +58,7 @@ export async function POST(
     }
 
     const serverId = params.id;
-    
+
     // 2. Parse multipart form data
     const formData = await request.formData();
     const file = formData.get("file") as File;
@@ -98,7 +98,7 @@ export async function POST(
       // Cleanup
       fs.rmSync(extractDir, { recursive: true, force: true });
       fs.unlinkSync(tempFilePath);
-      
+
       return NextResponse.json(
         { success: false, error: "Invalid package: package.json not found" },
         { status: 400 }
@@ -107,14 +107,17 @@ export async function POST(
 
     // 7. Read and validate package.json
     const packageJson = JSON.parse(fs.readFileSync(packageJsonPath, "utf-8"));
-    
+
     if (!packageJson.name || !packageJson.main) {
       // Cleanup
       fs.rmSync(extractDir, { recursive: true, force: true });
       fs.unlinkSync(tempFilePath);
-      
+
       return NextResponse.json(
-        { success: false, error: "Invalid package.json: missing name or main field" },
+        {
+          success: false,
+          error: "Invalid package.json: missing name or main field",
+        },
         { status: 400 }
       );
     }
@@ -125,7 +128,7 @@ export async function POST(
       // Cleanup
       fs.rmSync(extractDir, { recursive: true, force: true });
       fs.unlinkSync(tempFilePath);
-      
+
       return NextResponse.json(
         { success: false, error: `Entry file not found: ${packageJson.main}` },
         { status: 400 }
@@ -146,7 +149,7 @@ export async function POST(
       // Cleanup
       fs.rmSync(extractDir, { recursive: true, force: true });
       fs.unlinkSync(tempFilePath);
-      
+
       return NextResponse.json(
         { success: false, error: "Server not found" },
         { status: 404 }
@@ -254,7 +257,10 @@ const nextConfig = {
 ```typescript
 // Check MIME type
 const mimeType = file.type;
-if (mimeType !== "application/zip" && mimeType !== "application/x-zip-compressed") {
+if (
+  mimeType !== "application/zip" &&
+  mimeType !== "application/x-zip-compressed"
+) {
   return NextResponse.json(
     { success: false, error: "Invalid file type" },
     { status: 400 }
@@ -326,6 +332,7 @@ fusion-mcp server push abc123
 ### 3. Expected Response
 
 Success:
+
 ```json
 {
   "success": true,
@@ -342,6 +349,7 @@ Success:
 ```
 
 Error:
+
 ```json
 {
   "success": false,
@@ -352,11 +360,13 @@ Error:
 ## Validation Rules
 
 ### Required Files
+
 - ✅ `package.json` must exist
 - ✅ Entry file (from package.json main) must exist
 - ✅ Entry file must contain valid JavaScript/TypeScript
 
 ### package.json Requirements
+
 ```json
 {
   "name": "required",
@@ -377,10 +387,10 @@ import { validateMCPServer } from "@/lib/mcp-validator";
 const validation = await validateMCPServer(serverCode);
 if (!validation.valid) {
   return NextResponse.json(
-    { 
-      success: false, 
+    {
+      success: false,
       error: "MCP validation failed",
-      details: validation.errors
+      details: validation.errors,
     },
     { status: 400 }
   );
@@ -391,14 +401,14 @@ if (!validation.valid) {
 
 ### Common Errors
 
-| Error | Status | Cause |
-|-------|--------|-------|
-| Unauthorized | 401 | Invalid/missing API token |
-| No file provided | 400 | Missing file in form data |
-| Invalid file type | 400 | Not a ZIP file |
-| Invalid package | 400 | Missing package.json or entry file |
-| Server not found | 404 | Invalid server ID or not owned by user |
-| Upload failed | 500 | Database or file system error |
+| Error             | Status | Cause                                  |
+| ----------------- | ------ | -------------------------------------- |
+| Unauthorized      | 401    | Invalid/missing API token              |
+| No file provided  | 400    | Missing file in form data              |
+| Invalid file type | 400    | Not a ZIP file                         |
+| Invalid package   | 400    | Missing package.json or entry file     |
+| Server not found  | 404    | Invalid server ID or not owned by user |
+| Upload failed     | 500    | Database or file system error          |
 
 ## Monitoring & Logging
 
@@ -439,18 +449,22 @@ console.log({
 ## Additional Features (Future)
 
 ### 1. Upload Progress
+
 - WebSocket connection for real-time progress
 - Chunked uploads for large files
 
 ### 2. Diff Generation
+
 - Compare uploaded version with previous
 - Generate and store diff information
 
 ### 3. Rollback Integration
+
 - Automatically create rollback point before upload
 - Easy rollback to pre-upload state
 
 ### 4. Validation Hooks
+
 - Pre-upload validation
 - Post-upload testing
 - Automated deployment checks

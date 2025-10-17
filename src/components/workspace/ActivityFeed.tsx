@@ -131,7 +131,6 @@ export function ActivityFeed({
             <div className="flex-1 min-w-0">
               <div className="flex items-start justify-between">
                 <div className="flex-1 min-w-0">
-                  {/* User and Action */}
                   <p className="text-sm text-white">
                     <span className="font-semibold">{activity.userName}</span>{" "}
                     <span className="text-gray-400">
@@ -139,27 +138,25 @@ export function ActivityFeed({
                     </span>
                   </p>
 
-                  {/* Description if available */}
-                  {!!activity.description && (
+                  {activity.description && (
                     <p className="text-sm text-gray-400 mt-1 line-clamp-2">
                       {String(activity.description)}
                     </p>
                   )}
 
-                  {/* Metadata details */}
                   {activity.metadata &&
-                    typeof activity.metadata === "object" &&
-                    "oldValue" in activity.metadata &&
-                    "newValue" in activity.metadata &&
-                    activity.metadata.oldValue &&
-                    activity.metadata.newValue && (
-                      <div className="mt-2 flex flex-wrap gap-2">
-                        <span className="text-xs px-2 py-1 rounded bg-gray-700 text-gray-300">
-                          {String(activity.metadata.oldValue)} →{" "}
-                          {String(activity.metadata.newValue)}
-                        </span>
-                      </div>
-                    )}
+                  typeof activity.metadata === "object" &&
+                  "oldValue" in activity.metadata &&
+                  "newValue" in activity.metadata &&
+                  activity.metadata.oldValue != null &&
+                  activity.metadata.newValue != null ? (
+                    <div className="mt-2 flex flex-wrap gap-2">
+                      <span className="text-xs px-2 py-1 rounded bg-gray-700 text-gray-300">
+                        {String(activity.metadata.oldValue)} →{" "}
+                        {String(activity.metadata.newValue)}
+                      </span>
+                    </div>
+                  ) : null}
                 </div>
 
                 {/* Timestamp */}

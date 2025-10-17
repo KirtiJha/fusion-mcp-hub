@@ -14,7 +14,6 @@ export function NavigationLoadingBar() {
 
   useEffect(() => {
     const handleStart = () => setIsLoading(true);
-    const handleComplete = () => setIsLoading(false);
 
     // Listen for Next.js navigation events
     window.addEventListener("beforeunload", handleStart);

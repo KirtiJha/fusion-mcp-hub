@@ -118,7 +118,7 @@ export function CustomServerManagement() {
 
       const data = await response.json();
       console.log("CustomServerManagement - API response:", data); // Debug log
-      setServers(data.servers || []);
+      setServers(data.data || data.servers || []);
     } catch (err) {
       setError(err instanceof Error ? err.message : "Unknown error");
     } finally {

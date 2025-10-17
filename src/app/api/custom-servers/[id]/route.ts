@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { getDatabase } from "@/lib/db/mongodb";
 import { auth } from "@/auth";
+import { verifyApiToken } from "@/lib/auth/token-utils";
 import { WorkspaceService } from "@/services/workspaceService";
 import {
   UpdateCustomServerRequest,
@@ -136,10 +137,22 @@ export async function GET(
   { params }: { params: Promise<{ id: string }> }
 ) {
   try {
-    // Get the current user session
-    const session = await auth();
+    // Try API token authentication first (for CLI)
+    const tokenResult = await verifyApiToken(request);
+    let userEmail: string | undefined;
 
-    if (!session?.user?.email) {
+    if (tokenResult.valid) {
+      // CLI authentication via API token
+      userEmail = tokenResult.userEmail;
+    } else {
+      // Try NextAuth session (for web UI)
+      const session = await auth();
+      if (session?.user?.email) {
+        userEmail = session.user.email;
+      }
+    }
+
+    if (!userEmail) {
       return NextResponse.json(
         { success: false, error: "Unauthorized" },
         { status: 401 }
@@ -153,7 +166,7 @@ export async function GET(
     // Find server and verify ownership
     const customServer = await db.collection("custom_servers").findOne({
       id,
-      userEmail: session.user.email, // Ensure user can only access their own servers
+      userEmail, // Ensure user can only access their own servers
     });
 
     if (!customServer) {
@@ -184,10 +197,22 @@ export async function DELETE(
   { params }: { params: Promise<{ id: string }> }
 ) {
   try {
-    // Get the current user session
-    const session = await auth();
+    // Try API token authentication first (for CLI)
+    const tokenResult = await verifyApiToken(request);
+    let userEmail: string | undefined;
 
-    if (!session?.user?.email) {
+    if (tokenResult.valid) {
+      // CLI authentication via API token
+      userEmail = tokenResult.userEmail;
+    } else {
+      // Try NextAuth session (for web UI)
+      const session = await auth();
+      if (session?.user?.email) {
+        userEmail = session.user.email;
+      }
+    }
+
+    if (!userEmail) {
       return NextResponse.json(
         { success: false, error: "Unauthorized" },
         { status: 401 }
@@ -201,7 +226,7 @@ export async function DELETE(
     // Remove from custom_servers collection, but only if user owns it
     const deleteResult = await db.collection("custom_servers").deleteOne({
       id,
-      userEmail: session.user.email, // Ensure user can only delete their own servers
+      userEmail, // Ensure user can only delete their own servers
     });
 
     if (deleteResult.deletedCount === 0) {
@@ -236,10 +261,28 @@ export async function PUT(
   { params }: { params: Promise<{ id: string }> }
 ) {
   try {
-    // Get the current user session
-    const session = await auth();
+    // Try API token authentication first (for CLI)
+    const tokenResult = await verifyApiToken(request);
+    let userEmail: string | undefined;
+    let userId: string | undefined;
+    let userName: string | undefined;
 
-    if (!session?.user?.email || !session?.user?.id) {
+    if (tokenResult.valid) {
+      // CLI authentication via API token
+      userEmail = tokenResult.userEmail;
+      userId = tokenResult.userId;
+      userName = tokenResult.userEmail; // Use email as fallback for userName
+    } else {
+      // Try NextAuth session (for web UI)
+      const session = await auth();
+      if (session?.user?.email && session?.user?.id) {
+        userEmail = session.user.email;
+        userId = session.user.id;
+        userName = session.user.name || session.user.email;
+      }
+    }
+
+    if (!userEmail || !userId) {
       return NextResponse.json(
         { success: false, error: "Unauthorized" },
         { status: 401 }
@@ -254,7 +297,7 @@ export async function PUT(
     // Find existing server and verify ownership
     const existingServer = await db.collection("custom_servers").findOne({
       id,
-      userEmail: session.user.email,
+      userEmail,
     });
 
     if (!existingServer) {
@@ -294,8 +337,8 @@ export async function PUT(
 
       const newServerConfig: CustomServerConfig = {
         id: newServerId,
-        userId: session.user.id,
-        userEmail: session.user.email,
+        userId: userId,
+        userEmail: userEmail,
         name: updateData.name!, // We already checked it exists above
         description: updateData.description || existingServer.description,
         category: updateData.category || existingServer.category || "Custom",
@@ -380,8 +423,8 @@ export async function PUT(
         try {
           await WorkspaceService.logActivity({
             workspaceId: newServerConfig.workspaceId,
-            userId: session.user.id,
-            userName: session.user.name || session.user.email,
+            userId: userId!,
+            userName: userName || userEmail!,
             action: "server_created",
             targetType: "server",
             targetId: newServerId,
@@ -418,8 +461,8 @@ export async function PUT(
     // Create change history entry
     const historyEntry: ChangeHistoryEntry = {
       version: newVersion,
-      modifiedBy: session.user.id,
-      modifiedByEmail: session.user.email,
+      modifiedBy: userId!,
+      modifiedByEmail: userEmail!,
       modifiedAt: new Date(),
       changes: updateData.changeDescription || changes,
       changeDetails,
@@ -435,8 +478,8 @@ export async function PUT(
     const now = new Date();
     const updateObject: Record<string, unknown> = {
       updatedAt: now,
-      lastModifiedBy: session.user.id,
-      lastModifiedByEmail: session.user.email,
+      lastModifiedBy: userId!,
+      lastModifiedByEmail: userEmail!,
       lastModifiedAt: now,
       version: newVersion,
     };
@@ -479,8 +522,8 @@ export async function PUT(
 
     const fullConfig: CustomServerConfig = {
       id: existingServer.id,
-      userId: session.user.id,
-      userEmail: session.user.email,
+      userId: userId!,
+      userEmail: userEmail!,
       name:
         updateData.name !== undefined ? updateData.name : existingServer.name,
       description:
@@ -539,8 +582,8 @@ export async function PUT(
       status: "generated" as const,
       createdAt: existingServer.createdAt || new Date(),
       updatedAt: new Date(),
-      lastModifiedBy: session.user.id,
-      lastModifiedByEmail: session.user.email,
+      lastModifiedBy: userId!,
+      lastModifiedByEmail: userEmail!,
       lastModifiedAt: new Date(),
       changeHistory: [...(existingServer.changeHistory || []), historyEntry],
     };
@@ -568,7 +611,7 @@ export async function PUT(
 
     // Update the server with both $set and $push operations
     const result = await db.collection("custom_servers").updateOne(
-      { id, userEmail: session.user.email },
+      { id, userEmail: userEmail },
       {
         $set: updateObject,
         $push: {
@@ -592,8 +635,8 @@ export async function PUT(
       try {
         await WorkspaceService.logActivity({
           workspaceId: existingServer.workspaceId,
-          userId: session.user.id,
-          userName: session.user.name || session.user.email,
+          userId: userId!,
+          userName: userName || userEmail!,
           action: "server_updated",
           targetType: "server",
           targetId: id,

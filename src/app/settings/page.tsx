@@ -47,29 +47,29 @@ export default function SettingsPage() {
             {/* Settings Tabs */}
             <Tabs defaultValue="api-tokens" className="space-y-6">
               <TabsList className="bg-slate-800/50 backdrop-blur-xl border border-slate-700/50 p-1">
-                <TabsTrigger 
-                  value="api-tokens" 
+                <TabsTrigger
+                  value="api-tokens"
                   className="flex items-center gap-2 data-[state=active]:bg-slate-700/80 data-[state=active]:text-white"
                 >
                   <Key className="w-4 h-4" />
                   API Tokens
                 </TabsTrigger>
-                <TabsTrigger 
-                  value="profile" 
+                <TabsTrigger
+                  value="profile"
                   className="flex items-center gap-2 data-[state=active]:bg-slate-700/80 data-[state=active]:text-white"
                 >
                   <User className="w-4 h-4" />
                   Profile
                 </TabsTrigger>
-                <TabsTrigger 
-                  value="notifications" 
+                <TabsTrigger
+                  value="notifications"
                   className="flex items-center gap-2 data-[state=active]:bg-slate-700/80 data-[state=active]:text-white"
                 >
                   <Bell className="w-4 h-4" />
                   Notifications
                 </TabsTrigger>
-                <TabsTrigger 
-                  value="security" 
+                <TabsTrigger
+                  value="security"
                   className="flex items-center gap-2 data-[state=active]:bg-slate-700/80 data-[state=active]:text-white"
                 >
                   <Shield className="w-4 h-4" />
@@ -94,7 +94,9 @@ export default function SettingsPage() {
               <TabsContent value="notifications">
                 <div className="bg-slate-800/50 backdrop-blur-xl border border-slate-700/50 rounded-lg p-8 text-center">
                   <Bell className="w-12 h-12 text-slate-600 mx-auto mb-3" />
-                  <p className="text-slate-400">Notification settings coming soon</p>
+                  <p className="text-slate-400">
+                    Notification settings coming soon
+                  </p>
                 </div>
               </TabsContent>
 
@@ -102,7 +104,9 @@ export default function SettingsPage() {
               <TabsContent value="security">
                 <div className="bg-slate-800/50 backdrop-blur-xl border border-slate-700/50 rounded-lg p-8 text-center">
                   <Shield className="w-12 h-12 text-slate-600 mx-auto mb-3" />
-                  <p className="text-slate-400">Security settings coming soon</p>
+                  <p className="text-slate-400">
+                    Security settings coming soon
+                  </p>
                 </div>
               </TabsContent>
             </Tabs>

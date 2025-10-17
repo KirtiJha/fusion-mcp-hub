@@ -31,21 +31,44 @@ cd /Users/kirtijha/Downloads/fusion-mcp-cli
 npm run build
 ```
 
-### 1.3 Link CLI Globally (Optional)
+### 1.3 Choose Your Testing Method
+
+**Option A: Link CLI Globally (Requires sudo)**
 
 For easier testing, link the CLI globally:
 
 ```bash
 cd /Users/kirtijha/Downloads/fusion-mcp-cli
-npm link
+sudo npm link
 ```
 
 Now you can use `fusion-mcp` from anywhere.
 
-**Alternative**: Use directly without linking:
+**Option B: Use npm run dev (Recommended - No sudo required)**
+
+Test directly without linking:
+
+```bash
+cd /Users/kirtijha/Downloads/fusion-mcp-cli
+npm run dev [command]
+
+# Examples:
+npm run dev auth login
+npm run dev server list
+npm run dev server pull <SERVER_ID>
+```
+
+**Option C: Use node directly**
+
 ```bash
 node /Users/kirtijha/Downloads/fusion-mcp-cli/dist/index.js [command]
 ```
+
+**For the rest of this guide:**
+
+- If using Option A: Use `fusion-mcp [command]`
+- If using Option B: Use `npm run dev [command]` from the CLI directory
+- If using Option C: Use the full node path
 
 ---
 
@@ -67,6 +90,7 @@ node /Users/kirtijha/Downloads/fusion-mcp-cli/dist/index.js [command]
    - **Description**: `Test server for CLI upload`
    - **Category**: Any category
 3. Add a simple package.json:
+
 ```json
 {
   "name": "test-upload-server",
@@ -75,7 +99,9 @@ node /Users/kirtijha/Downloads/fusion-mcp-cli/dist/index.js [command]
   "main": "index.js"
 }
 ```
+
 4. Add simple server code (index.js):
+
 ```javascript
 import { Server } from "@modelcontextprotocol/sdk/server/index.js";
 import { StdioServerTransport } from "@modelcontextprotocol/sdk/server/stdio.js";
@@ -110,6 +136,7 @@ server.setRequestHandler("tools/list", async () => {
 const transport = new StdioServerTransport();
 await server.connect(transport);
 ```
+
 5. Save the server and note the **Server ID**
 
 **Option B: Use Existing Server**
@@ -135,6 +162,7 @@ If you already have a custom server, note its ID from the web UI.
 5. **IMPORTANT**: Copy the token immediately (shown only once)
 
 Example token format:
+
 ```
 mcp_abcdef123456789abcdef123456789abcdef123456789abcdef1234567890
 ```
@@ -150,12 +178,14 @@ fusion-mcp auth login
 ```
 
 **Prompts:**
+
 ```
 ? API URL: http://localhost:3000
 ? API Token: [paste your token here]
 ```
 
 **Expected Output:**
+
 ```
 ✓ Authenticated successfully!
 
@@ -172,6 +202,7 @@ fusion-mcp auth status
 ```
 
 **Expected Output:**
+
 ```
 🔐 Authentication Status
 
@@ -192,6 +223,7 @@ fusion-mcp server list
 ```
 
 **Expected Output:**
+
 ```
 📋 Custom Servers
 
@@ -213,6 +245,7 @@ fusion-mcp server pull <SERVER_ID>
 Replace `<SERVER_ID>` with your actual server ID (looks like: `67890abcdef1234567890abc`)
 
 **Expected Output:**
+
 ```
 ⬇️  Pulling server: 67890abcdef1234567890abc
 
@@ -234,6 +267,7 @@ ls -la ./servers/test-upload-server/
 ```
 
 **Expected Files:**
+
 ```
 .fusion-mcp-metadata.json    # Metadata file
 package.json                 # Package configuration
@@ -241,11 +275,13 @@ index.js                     # Server code
 ```
 
 **Check Metadata:**
+
 ```bash
 cat ./servers/test-upload-server/.fusion-mcp-metadata.json
 ```
 
 **Expected Content:**
+
 ```json
 {
   "serverId": "67890abcdef1234567890abc",
@@ -266,6 +302,7 @@ cd ./servers/test-upload-server
 ```
 
 Edit `package.json` - add a new field:
+
 ```json
 {
   "name": "test-upload-server",
@@ -279,6 +316,7 @@ Edit `package.json` - add a new field:
 ### 6.2 Edit Server Code
 
 Edit `index.js` - add a new tool:
+
 ```javascript
 server.setRequestHandler("tools/list", async () => {
   return {
@@ -317,6 +355,7 @@ fusion-mcp server status <SERVER_ID>
 ```
 
 **Expected Output:**
+
 ```
 📊 Server Status
 
@@ -341,6 +380,7 @@ fusion-mcp server push <SERVER_ID>
 ```
 
 **Expected Output:**
+
 ```
 ⬆️  Pushing server: 67890abcdef1234567890abc
 
@@ -361,6 +401,7 @@ fusion-mcp server info <SERVER_ID>
 ```
 
 **Expected Output:**
+
 ```
 📦 Server Details
 
@@ -382,6 +423,7 @@ fusion-mcp server history <SERVER_ID>
 ```
 
 **Expected Output:**
+
 ```
 📜 Change History for test-upload-server
 
@@ -456,6 +498,7 @@ fusion-mcp server push <SERVER_ID>
 ```
 
 **Expected Output:**
+
 ```
 ❌ Not authenticated. Run 'fusion-mcp auth login' first
 ```
@@ -506,6 +549,7 @@ curl -X POST \
 ```
 
 **Expected Success Response:**
+
 ```json
 {
   "success": true,
@@ -527,6 +571,7 @@ curl -X POST \
 ```
 
 **Expected Error Response (No File):**
+
 ```json
 {
   "success": false,
@@ -535,6 +580,7 @@ curl -X POST \
 ```
 
 **Expected Error Response (Not ZIP):**
+
 ```json
 {
   "success": false,
@@ -543,6 +589,7 @@ curl -X POST \
 ```
 
 **Expected Error Response (Invalid Package):**
+
 ```json
 {
   "success": false,
@@ -583,6 +630,7 @@ fusion-mcp server rollback <SERVER_ID> 1.0.2
 ```
 
 **Expected Output:**
+
 ```
 🔄 Rolling back test-upload-server to version 1.0.2
 
@@ -630,6 +678,7 @@ time zip -r ../large-upload.zip .
 ```
 
 Upload and measure:
+
 ```bash
 time fusion-mcp server push <SERVER_ID> --dir ./test-large-upload
 ```
@@ -707,6 +756,7 @@ Your implementation is working correctly if:
 ### Issue: "Unauthorized" Error
 
 **Solution:**
+
 1. Verify token is valid: `fusion-mcp auth status`
 2. Check token hasn't expired in Settings page
 3. Regenerate token if needed
@@ -715,6 +765,7 @@ Your implementation is working correctly if:
 ### Issue: "Server not found"
 
 **Solution:**
+
 1. Verify server ID is correct
 2. Check server belongs to your account
 3. List servers to find correct ID: `fusion-mcp server list`
@@ -722,6 +773,7 @@ Your implementation is working correctly if:
 ### Issue: "File must be a ZIP archive"
 
 **Solution:**
+
 1. Ensure you're uploading a .zip file
 2. Verify file isn't corrupted
 3. Create zip with `zip -r server.zip .` command
@@ -729,6 +781,7 @@ Your implementation is working correctly if:
 ### Issue: "Invalid package: package.json not found"
 
 **Solution:**
+
 1. Verify package.json exists in root of zip
 2. Check package.json has required fields (name, main)
 3. Ensure files are in root, not nested in folder
@@ -736,6 +789,7 @@ Your implementation is working correctly if:
 ### Issue: Version doesn't increment
 
 **Solution:**
+
 1. Check backend logs for errors
 2. Verify database connection
 3. Check MongoDB for changeHistory field
@@ -743,6 +797,7 @@ Your implementation is working correctly if:
 ### Issue: Files not extracted locally
 
 **Solution:**
+
 1. Check disk space
 2. Verify write permissions in ./servers directory
 3. Try different output directory: `--output ~/test-servers`

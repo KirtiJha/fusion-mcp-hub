@@ -13,10 +13,11 @@ export async function GET(request: NextRequest) {
   try {
     // Try API token authentication first (for CLI)
     const tokenVerification = await verifyApiToken(request);
-    
+
     if (tokenVerification.valid) {
-      const identifier = tokenVerification.userEmail || tokenVerification.userId || "";
-      
+      const identifier =
+        tokenVerification.userEmail || tokenVerification.userId || "";
+
       const workspaces = await WorkspaceService.listUserWorkspaces(identifier, {
         isEmail: !!tokenVerification.userEmail,
       });

@@ -28,7 +28,7 @@ export async function GET(request: NextRequest) {
 
     // Try API token authentication first (for CLI)
     const tokenVerification = await verifyApiToken(request);
-    
+
     if (tokenVerification.valid) {
       userEmail = tokenVerification.userEmail;
     } else {
@@ -69,7 +69,7 @@ export async function GET(request: NextRequest) {
 
     return NextResponse.json({
       success: true,
-      servers: customServers,
+      data: customServers,
       count: customServers.length,
     });
   } catch (error) {

@@ -20,8 +20,15 @@ export async function GET() {
     const db = await getDatabase();
     const collection = db.collection("api_tokens");
 
+    // Query by both userId and email to handle different session formats
+    const query = session.user.email
+      ? {
+          $or: [{ userId: session.user.id }, { userEmail: session.user.email }],
+        }
+      : { userId: session.user.id };
+
     const tokens = await collection
-      .find({ userId: session.user.id })
+      .find(query)
       .sort({ createdAt: -1 })
       .toArray();
 
@@ -83,10 +90,18 @@ export async function DELETE(request: NextRequest) {
     const collection = db.collection("api_tokens");
 
     // Verify token belongs to user before deleting
-    const token = await collection.findOne({
-      _id: new ObjectId(tokenId),
-      userId: session.user.id,
-    });
+    // Query by both userId and email to handle different session formats
+    const tokenQuery = session.user.email
+      ? {
+          _id: new ObjectId(tokenId),
+          $or: [{ userId: session.user.id }, { userEmail: session.user.email }],
+        }
+      : {
+          _id: new ObjectId(tokenId),
+          userId: session.user.id,
+        };
+
+    const token = await collection.findOne(tokenQuery);
 
     if (!token) {
       return NextResponse.json(
