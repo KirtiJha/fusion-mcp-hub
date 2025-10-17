@@ -25,6 +25,7 @@ import {
   Shield,
   Users,
   ChevronDown,
+  Settings,
 } from "lucide-react";
 import { Logo } from "@/components/Logo";
 import { WorkspaceSelector } from "@/components/workspace";
@@ -99,6 +100,16 @@ function UserMenu() {
             </p>
           </div>
         </DropdownMenuLabel>
+        <DropdownMenuSeparator className="bg-slate-700" />
+        <DropdownMenuItem asChild>
+          <Link
+            href="/settings"
+            className="flex items-center cursor-pointer text-slate-300 hover:text-white hover:bg-slate-800/60"
+          >
+            <Settings className="w-4 h-4 mr-2" />
+            <span>Settings</span>
+          </Link>
+        </DropdownMenuItem>
         <DropdownMenuSeparator className="bg-slate-700" />
         <form action={signOutFormAction}>
           <DropdownMenuItem asChild>

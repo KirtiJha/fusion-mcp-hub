@@ -1,84 +1,116 @@
-import { Metadata } from "next";
-import { auth } from "@/auth";
+"use client";
+
+import { useSession } from "next-auth/react";
 import { redirect } from "next/navigation";
 import { ApiTokenManager } from "@/components/settings/ApiTokenManager";
+import { Navigation } from "@/components/navigation";
+import { Footer } from "@/components/Footer";
 import { Key, User, Bell, Shield } from "lucide-react";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 
-export const metadata: Metadata = {
-  title: "Settings | Fusion MCP",
-  description: "Manage your account settings and preferences",
-};
+export default function SettingsPage() {
+  const { data: session, status } = useSession();
 
-export default async function SettingsPage() {
-  const session = await auth();
+  // Show loading state
+  if (status === "loading") {
+    return (
+      <div className="min-h-screen bg-gray-950 flex items-center justify-center">
+        <div className="text-center">
+          <div className="w-8 h-8 border-4 border-blue-400 border-t-transparent rounded-full animate-spin mx-auto mb-4" />
+          <p className="text-gray-400">Loading...</p>
+        </div>
+      </div>
+    );
+  }
 
   if (!session?.user) {
     redirect("/login");
   }
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-slate-900 via-blue-900 to-slate-900 p-6">
-      <div className="max-w-6xl mx-auto">
-        {/* Header */}
-        <div className="mb-8">
-          <h1 className="text-3xl font-bold text-white mb-2">Settings</h1>
-          <p className="text-slate-400">
-            Manage your account settings and preferences
-          </p>
-        </div>
+    <div className="min-h-screen">
+      <Navigation />
 
-        {/* Settings Tabs */}
-        <Tabs defaultValue="api-tokens" className="space-y-6">
-          <TabsList className="bg-slate-800 border-slate-700">
-            <TabsTrigger value="api-tokens" className="flex items-center gap-2">
-              <Key className="w-4 h-4" />
-              API Tokens
-            </TabsTrigger>
-            <TabsTrigger value="profile" className="flex items-center gap-2">
-              <User className="w-4 h-4" />
-              Profile
-            </TabsTrigger>
-            <TabsTrigger value="notifications" className="flex items-center gap-2">
-              <Bell className="w-4 h-4" />
-              Notifications
-            </TabsTrigger>
-            <TabsTrigger value="security" className="flex items-center gap-2">
-              <Shield className="w-4 h-4" />
-              Security
-            </TabsTrigger>
-          </TabsList>
-
-          {/* API Tokens Tab */}
-          <TabsContent value="api-tokens">
-            <ApiTokenManager />
-          </TabsContent>
-
-          {/* Profile Tab */}
-          <TabsContent value="profile">
-            <div className="bg-slate-800 border border-slate-700 rounded-lg p-8 text-center">
-              <User className="w-12 h-12 text-slate-600 mx-auto mb-3" />
-              <p className="text-slate-400">Profile settings coming soon</p>
+      <div className="relative">
+        {/* Hero Section */}
+        <section className="pt-24 pb-12">
+          <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div className="text-center mb-12">
+              <h1 className="text-4xl md:text-5xl font-bold text-white mb-4">
+                Settings
+              </h1>
+              <p className="text-slate-400 text-lg">
+                Manage your account settings and preferences
+              </p>
             </div>
-          </TabsContent>
 
-          {/* Notifications Tab */}
-          <TabsContent value="notifications">
-            <div className="bg-slate-800 border border-slate-700 rounded-lg p-8 text-center">
-              <Bell className="w-12 h-12 text-slate-600 mx-auto mb-3" />
-              <p className="text-slate-400">Notification settings coming soon</p>
-            </div>
-          </TabsContent>
+            {/* Settings Tabs */}
+            <Tabs defaultValue="api-tokens" className="space-y-6">
+              <TabsList className="bg-slate-800/50 backdrop-blur-xl border border-slate-700/50 p-1">
+                <TabsTrigger 
+                  value="api-tokens" 
+                  className="flex items-center gap-2 data-[state=active]:bg-slate-700/80 data-[state=active]:text-white"
+                >
+                  <Key className="w-4 h-4" />
+                  API Tokens
+                </TabsTrigger>
+                <TabsTrigger 
+                  value="profile" 
+                  className="flex items-center gap-2 data-[state=active]:bg-slate-700/80 data-[state=active]:text-white"
+                >
+                  <User className="w-4 h-4" />
+                  Profile
+                </TabsTrigger>
+                <TabsTrigger 
+                  value="notifications" 
+                  className="flex items-center gap-2 data-[state=active]:bg-slate-700/80 data-[state=active]:text-white"
+                >
+                  <Bell className="w-4 h-4" />
+                  Notifications
+                </TabsTrigger>
+                <TabsTrigger 
+                  value="security" 
+                  className="flex items-center gap-2 data-[state=active]:bg-slate-700/80 data-[state=active]:text-white"
+                >
+                  <Shield className="w-4 h-4" />
+                  Security
+                </TabsTrigger>
+              </TabsList>
 
-          {/* Security Tab */}
-          <TabsContent value="security">
-            <div className="bg-slate-800 border border-slate-700 rounded-lg p-8 text-center">
-              <Shield className="w-12 h-12 text-slate-600 mx-auto mb-3" />
-              <p className="text-slate-400">Security settings coming soon</p>
-            </div>
-          </TabsContent>
-        </Tabs>
+              {/* API Tokens Tab */}
+              <TabsContent value="api-tokens">
+                <ApiTokenManager />
+              </TabsContent>
+
+              {/* Profile Tab */}
+              <TabsContent value="profile">
+                <div className="bg-slate-800/50 backdrop-blur-xl border border-slate-700/50 rounded-lg p-8 text-center">
+                  <User className="w-12 h-12 text-slate-600 mx-auto mb-3" />
+                  <p className="text-slate-400">Profile settings coming soon</p>
+                </div>
+              </TabsContent>
+
+              {/* Notifications Tab */}
+              <TabsContent value="notifications">
+                <div className="bg-slate-800/50 backdrop-blur-xl border border-slate-700/50 rounded-lg p-8 text-center">
+                  <Bell className="w-12 h-12 text-slate-600 mx-auto mb-3" />
+                  <p className="text-slate-400">Notification settings coming soon</p>
+                </div>
+              </TabsContent>
+
+              {/* Security Tab */}
+              <TabsContent value="security">
+                <div className="bg-slate-800/50 backdrop-blur-xl border border-slate-700/50 rounded-lg p-8 text-center">
+                  <Shield className="w-12 h-12 text-slate-600 mx-auto mb-3" />
+                  <p className="text-slate-400">Security settings coming soon</p>
+                </div>
+              </TabsContent>
+            </Tabs>
+          </div>
+        </section>
       </div>
+
+      <Footer />
     </div>
   );
 }
