@@ -1,18 +1,18 @@
-import { Suspense } from "react";
 import { Hero } from "@/components/Hero";
 import { Footer } from "@/components/Footer";
 import { Navigation } from "@/components/navigation";
 import { ServerGrid } from "@/components/ServerGrid";
-import { ServerCardSkeletonGrid } from "@/components/skeletons/ServerCardSkeleton";
 import { getServers } from "@/lib/server-data";
+import { auth } from "@/auth";
 
 /**
  * Home Page - Server Component
  * Data is fetched on the server for optimal performance
  */
 export default async function Home() {
-  // Fetch servers directly on the server (much faster than client-side API calls)
+  // Fetch servers and session directly on the server
   const servers = await getServers();
+  const session = await auth();
 
   return (
     <div className="min-h-screen bg-gray-950">
@@ -22,9 +22,7 @@ export default async function Home() {
       <Hero servers={servers} isLoading={false} />
 
       {/* Server Grid - Client Component for interactivity */}
-      <Suspense fallback={<ServerCardSkeletonGrid count={8} />}>
-        <ServerGrid initialServers={servers} />
-      </Suspense>
+      <ServerGrid initialServers={servers} initialSession={session} />
 
       <Footer />
     </div>

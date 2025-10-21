@@ -8,6 +8,7 @@ import {
   useCallback,
   ReactNode,
 } from "react";
+import { useSession } from "next-auth/react";
 import { Workspace, WorkspaceMember } from "@/types/workspace";
 
 interface WorkspaceContextType {
@@ -38,6 +39,7 @@ const WorkspaceContext = createContext<WorkspaceContextType | undefined>(
 );
 
 export function WorkspaceProvider({ children }: { children: ReactNode }) {
+  const { status } = useSession();
   const [currentWorkspace, setCurrentWorkspace] = useState<Workspace | null>(
     null
   );
@@ -48,9 +50,23 @@ export function WorkspaceProvider({ children }: { children: ReactNode }) {
 
   // Fetch all workspaces for current user
   const refreshWorkspaces = useCallback(async () => {
+    // Don't fetch if user is not authenticated or still loading
+    if (status === "loading" || status === "unauthenticated") {
+      setWorkspaces([]);
+      setLoading(false);
+      return;
+    }
+
     setLoading(true);
     try {
       const response = await fetch("/api/workspaces");
+      if (response.status === 401) {
+        // Treat unauthorized as signed-out state without noisy errors
+        console.warn("Workspace fetch skipped: unauthenticated user");
+        setWorkspaces([]);
+        setLoading(false);
+        return;
+      }
       if (response.ok) {
         const data = await response.json();
         console.log("📦 Workspaces API response:", data);
@@ -83,11 +99,11 @@ export function WorkspaceProvider({ children }: { children: ReactNode }) {
     } finally {
       setLoading(false);
     }
-  }, [currentWorkspace]);
+  }, [currentWorkspace, status]);
 
   // Fetch members of current workspace
   const refreshMembers = useCallback(async () => {
-    if (!currentWorkspace) return;
+    if (!currentWorkspace || status !== "authenticated") return;
 
     setMembersLoading(true);
     try {
@@ -104,7 +120,7 @@ export function WorkspaceProvider({ children }: { children: ReactNode }) {
     } finally {
       setMembersLoading(false);
     }
-  }, [currentWorkspace]);
+  }, [currentWorkspace, status]);
 
   // Load workspaces on mount
   useEffect(() => {

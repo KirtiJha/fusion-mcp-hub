@@ -1,6 +1,5 @@
 'use client';
 
-import { useSession } from "next-auth/react";
 import { useRouter } from "next/navigation";
 import MCPServerCard from "./MCPServerCard";
 import { CustomServerCard } from "./CustomServerCard";
@@ -19,13 +18,14 @@ import Link from "next/link";
 import type { MCPServer } from "@/types/community";
 import { AddServerFromGitHubModal } from "./AddServerFromGitHubModal";
 import { AddServerFromJSONModal } from "./AddServerFromJSONModal";
+import type { Session } from "next-auth";
 
 interface ServerGridProps {
   initialServers: MCPServer[];
+  initialSession: Session | null;
 }
 
-export function ServerGrid({ initialServers }: ServerGridProps) {
-  const { data: session } = useSession();
+export function ServerGrid({ initialServers, initialSession }: ServerGridProps) {
   const router = useRouter();
   const { currentWorkspace } = useWorkspaceContext();
   
@@ -46,40 +46,58 @@ export function ServerGrid({ initialServers }: ServerGridProps) {
   return (
     <>
       {/* Unauthenticated Section */}
-      {!session && initialServers.length > 0 && (
-        <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
-          <div className="flex items-center justify-between mb-8">
-            <div>
-              <h2 className="text-2xl font-bold text-white mb-2">
-                Featured MCP Servers
-              </h2>
-              <p className="text-slate-400">
-                Sign in to access custom servers and team workspaces
-              </p>
-            </div>
-            <Link href="/api/auth/signin">
-              <Button className="bg-gradient-to-r from-blue-500 to-purple-500 hover:from-blue-600 hover:to-purple-600">
-                <LogIn className="mr-2 h-4 w-4" />
-                Sign In
-              </Button>
-            </Link>
+      {!initialSession && initialServers.length > 0 && (
+        <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12 relative">
+          <div className="mb-8">
+            <h2 className="text-2xl font-bold text-white mb-2">
+              Featured MCP Servers
+            </h2>
+            <p className="text-slate-400">
+              Sign in to access custom servers and team workspaces
+            </p>
           </div>
 
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
-            {initialServers.slice(0, 8).map((server, index) => (
-              <MCPServerCard
-                key={server.id}
-                server={server}
-                index={index}
-                onCardClick={handleCardClick}
-              />
-            ))}
+          {/* Servers Grid with Blur Effect */}
+          <div className="relative">
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6 blur-md pointer-events-none select-none">
+              {initialServers.slice(0, 8).map((server, index) => (
+                <MCPServerCard
+                  key={server.id}
+                  server={server}
+                  index={index}
+                  onCardClick={handleCardClick}
+                />
+              ))}
+            </div>
+
+            {/* Overlay with Sign In Button */}
+            <div className="absolute inset-0 flex flex-col items-center justify-center bg-gray-950/30 backdrop-blur-sm">
+              <div className="text-center space-y-6 max-w-md px-4">
+                <div className="space-y-2">
+                  <h3 className="text-2xl font-bold text-white">
+                    Unlock the Full Experience
+                  </h3>
+                  <p className="text-slate-300">
+                    Sign in to browse servers, create custom configurations, and collaborate with your team
+                  </p>
+                </div>
+                <Link href="/api/auth/signin">
+                  <Button 
+                    size="lg"
+                    className="bg-gradient-to-r from-blue-500 to-purple-500 hover:from-blue-600 hover:to-purple-600 text-white font-semibold px-8 py-6 text-lg shadow-xl hover:shadow-purple-500/25 transition-all duration-300"
+                  >
+                    <LogIn className="mr-3 h-5 w-5" />
+                    Sign In to Continue
+                  </Button>
+                </Link>
+              </div>
+            </div>
           </div>
         </section>
       )}
 
       {/* Authenticated Sections */}
-      {session && (
+      {initialSession && (
         <>
           {/* Community Servers */}
           <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
@@ -94,7 +112,7 @@ export function ServerGrid({ initialServers }: ServerGridProps) {
               </div>
               <div className="flex items-center gap-3">
                 <AddServerFromGitHubModal />
-                {session?.user?.role === "admin" && <AddServerFromJSONModal />}
+                {initialSession?.user?.role === "admin" && <AddServerFromJSONModal />}
               </div>
             </div>
 

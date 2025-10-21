@@ -1,4 +1,5 @@
 import { useState, useEffect } from "react";
+import { useSession } from "next-auth/react";
 
 interface CustomServer {
   _id?: string;
@@ -54,11 +55,19 @@ interface UseCustomServersOptions {
 export function useCustomServers(
   options?: UseCustomServersOptions
 ): UseCustomServersReturn {
+  const { status } = useSession();
   const [customServers, setCustomServers] = useState<CustomServer[]>([]);
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
 
   const fetchCustomServers = async () => {
+    // Don't fetch if user is not authenticated or still loading
+    if (status === "loading" || status === "unauthenticated") {
+      setCustomServers([]);
+      setIsLoading(false);
+      return;
+    }
+
     try {
       setIsLoading(true);
       setError(null);
@@ -74,6 +83,13 @@ export function useCustomServers(
         options?.workspaceId || "all"
       );
       const response = await fetch(url.toString());
+
+      if (response.status === 401) {
+        console.warn("Custom server fetch skipped: unauthenticated user");
+        setCustomServers([]);
+        setIsLoading(false);
+        return;
+      }
 
       if (!response.ok) {
         throw new Error(
@@ -100,7 +116,7 @@ export function useCustomServers(
   useEffect(() => {
     fetchCustomServers();
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [options?.workspaceId]); // Re-fetch when workspace changes
+  }, [options?.workspaceId, status]); // Re-fetch when workspace or session status changes
 
   return {
     customServers,
