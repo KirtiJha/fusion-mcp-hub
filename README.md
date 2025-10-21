@@ -79,6 +79,21 @@ Open [http://localhost:3000](http://localhost:3000) in your browser.
 
 ### **2. Install Fusion MCP CLI**
 
+#### **Option A: Use npx (Recommended - No Installation Needed)**
+
+```bash
+# Run directly without installation (always uses latest version)
+npx fusion-mcp-cli auth login
+npx fusion-mcp-cli workspace list
+npx fusion-mcp-cli server list
+
+# Or create an alias for convenience
+alias fmcp="npx fusion-mcp-cli"
+fmcp --version
+```
+
+#### **Option B: Install Globally**
+
 ```bash
 # Install globally from npm
 npm install -g fusion-mcp-cli
@@ -95,6 +110,10 @@ fmcp workspace list
 # Use a workspace
 fmcp workspace use <workspace-id>
 ```
+
+**Note:** If you get permission errors on macOS/Linux, either:
+- Use `npx fusion-mcp-cli` instead (no installation needed)
+- Or configure npm to use your home directory: [npm docs](https://docs.npmjs.com/resolving-eacces-permissions-errors-when-installing-packages-globally)
 
 ### **3. Create Your First Custom Server**
 
