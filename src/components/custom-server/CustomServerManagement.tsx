@@ -15,7 +15,6 @@ import {
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import {
   Download,
-  ExternalLink,
   Trash2,
   Copy,
   Check,
@@ -28,6 +27,12 @@ import {
   History as HistoryIcon,
   Terminal,
 } from "lucide-react";
+import {
+  Tooltip,
+  TooltipContent,
+  TooltipProvider,
+  TooltipTrigger,
+} from "@/components/ui/tooltip";
 import { EditCustomServerModal } from "./EditCustomServerModal";
 import { ChangeHistoryModal } from "./ChangeHistoryModal";
 import { CLIInstructions } from "./CLIInstructions";
@@ -251,170 +256,165 @@ export function CustomServerManagement() {
           );
 
           return (
-            <Card
-              key={server.id}
-              className="bg-slate-800/50 border-slate-700 hover:border-slate-600 transition-all duration-300 group overflow-hidden"
-            >
-              <CardContent className="p-0">
-                {/* Header with Gradient */}
-                <div className="bg-gradient-to-r from-indigo-600 to-purple-600 p-4 text-white">
-                  <div className="flex items-center gap-3">
-                    <div className="w-10 h-10 rounded-lg bg-white/20 flex items-center justify-center text-lg">
-                      {server.icon || "🔧"}
-                    </div>
-                    <div className="flex-1 min-w-0">
-                      <h3 className="font-semibold text-sm truncate">
-                        {server.name}
-                      </h3>
-                      <p className="text-white/80 text-xs truncate">
-                        {server.category}
+            <TooltipProvider key={server.id}>
+              <Card className="group relative bg-gradient-to-br from-slate-900/90 to-slate-800/90 border border-slate-700/50 hover:border-slate-600/80 transition-all duration-300 overflow-hidden backdrop-blur-sm hover:shadow-lg hover:shadow-blue-500/10">
+                {/* Gradient overlay on hover */}
+                <div className="absolute inset-0 bg-gradient-to-br from-blue-500/0 to-cyan-500/0 group-hover:from-blue-500/5 group-hover:to-cyan-500/5 transition-all duration-300 pointer-events-none" />
+                
+                {/* Floating action buttons on bottom left border */}
+                <div className="absolute bottom-0 left-0 right-0 flex gap-1 px-3 py-2 border-t border-slate-700/0 group-hover:border-slate-700/80 bg-slate-900/0 group-hover:bg-slate-900/80 backdrop-blur-sm opacity-0 group-hover:opacity-100 transition-all duration-200 z-10">
+                  <Tooltip>
+                    <TooltipTrigger asChild>
+                      <Button
+                        size="icon"
+                        variant="ghost"
+                        onClick={() => handleDownload(server.id)}
+                        className="h-7 w-7 hover:bg-blue-600/90 hover:text-white transition-all"
+                      >
+                        <Download className="h-3.5 w-3.5" />
+                      </Button>
+                    </TooltipTrigger>
+                    <TooltipContent side="top" className="bg-slate-900 border-slate-600 text-white">
+                      <p className="text-xs font-medium">Download</p>
+                    </TooltipContent>
+                  </Tooltip>
+
+                  <Tooltip>
+                    <TooltipTrigger asChild>
+                      <Button
+                        size="icon"
+                        variant="ghost"
+                        onClick={() => copyMcpConfig(server)}
+                        className="h-7 w-7 hover:bg-purple-600/90 hover:text-white transition-all"
+                      >
+                        {copiedConfig === server.id ? (
+                          <Check className="h-3.5 w-3.5 text-green-400" />
+                        ) : (
+                          <Copy className="h-3.5 w-3.5" />
+                        )}
+                      </Button>
+                    </TooltipTrigger>
+                    <TooltipContent side="top" className="bg-slate-900 border-slate-600 text-white">
+                      <p className="text-xs font-medium">
+                        {copiedConfig === server.id ? "Copied!" : "Copy Config"}
                       </p>
-                    </div>
-                    <Badge
-                      variant="secondary"
-                      className="text-xs px-2 py-1 bg-green-500/20 text-green-300 border-green-400/50"
-                    >
-                      📦
-                    </Badge>
-                  </div>
+                    </TooltipContent>
+                  </Tooltip>
+
+                  <Tooltip>
+                    <TooltipTrigger asChild>
+                      <Button
+                        size="icon"
+                        variant="ghost"
+                        onClick={() => handleEdit(server)}
+                        className="h-7 w-7 hover:bg-cyan-600/90 hover:text-white transition-all"
+                      >
+                        <Edit className="h-3.5 w-3.5" />
+                      </Button>
+                    </TooltipTrigger>
+                    <TooltipContent side="top" className="bg-slate-900 border-slate-600 text-white">
+                      <p className="text-xs font-medium">Edit Server</p>
+                    </TooltipContent>
+                  </Tooltip>
+
+                  <Tooltip>
+                    <TooltipTrigger asChild>
+                      <Button
+                        size="icon"
+                        variant="ghost"
+                        onClick={() => openServerDetails(server)}
+                        className="h-7 w-7 hover:bg-green-600/90 hover:text-white transition-all"
+                      >
+                        <Eye className="h-3.5 w-3.5" />
+                      </Button>
+                    </TooltipTrigger>
+                    <TooltipContent side="top" className="bg-slate-900 border-slate-600 text-white">
+                      <p className="text-xs font-medium">View Details</p>
+                    </TooltipContent>
+                  </Tooltip>
+
+                  <Tooltip>
+                    <TooltipTrigger asChild>
+                      <Button
+                        size="icon"
+                        variant="ghost"
+                        onClick={() => handleDelete(server.id)}
+                        className="h-7 w-7 hover:bg-red-600/90 hover:text-white transition-all"
+                      >
+                        <Trash2 className="h-3.5 w-3.5" />
+                      </Button>
+                    </TooltipTrigger>
+                    <TooltipContent side="top" className="bg-slate-900 border-slate-600 text-white">
+                      <p className="text-xs font-medium">Delete Server</p>
+                    </TooltipContent>
+                  </Tooltip>
                 </div>
 
-                <div className="p-4 space-y-4">
+                <CardContent className="p-4 relative">
+                  {/* Header with icon and title */}
+                  <div className="flex items-start gap-3 mb-3">
+                    <div className="relative">
+                      <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-blue-500 to-cyan-500 flex items-center justify-center shadow-lg shadow-blue-500/20 group-hover:shadow-blue-500/40 transition-all duration-300 text-lg">
+                        {server.icon || "🔧"}
+                      </div>
+                      <div className="absolute inset-0 rounded-xl bg-blue-500/20 group-hover:animate-ping" />
+                    </div>
+                    <div className="flex-1 min-w-0 pt-0.5">
+                      <h3 className="font-semibold text-white text-sm line-clamp-1 group-hover:text-blue-300 transition-colors">
+                        {server.name}
+                      </h3>
+                      <div className="flex items-center gap-2 mt-0.5">
+                        <Badge variant="secondary" className="text-[10px] bg-slate-700/50 text-slate-300 border-0 px-1.5 py-0">
+                          {server.category || "Custom"}
+                        </Badge>
+                        <div className="flex items-center gap-1 text-[10px] text-slate-500">
+                          <div className="w-1 h-1 rounded-full bg-green-500 animate-pulse" />
+                          Local
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+
                   {/* Description */}
-                  <p className="text-slate-300 text-xs leading-relaxed line-clamp-2">
+                  <p className="text-slate-400 text-xs mb-3 line-clamp-2 leading-relaxed">
                     {server.description}
                   </p>
 
-                  {/* Quick Stats */}
-                  <div className="grid grid-cols-2 gap-2 p-3 bg-slate-700/20 rounded-lg">
-                    <div className="text-center">
-                      <div className="text-lg font-bold text-blue-400">
-                        {server.selectedServers.length}
+                  {/* Compact stats with icons */}
+                  <div className="flex items-center gap-3 mb-3">
+                    <div className="flex items-center gap-1.5 text-xs text-slate-400">
+                      <div className="w-6 h-6 rounded-lg bg-blue-500/10 border border-blue-500/20 flex items-center justify-center">
+                        <Layers className="h-3 w-3 text-blue-400" />
                       </div>
-                      <div className="text-xs text-slate-400">Servers</div>
+                      <span className="font-semibold text-white text-sm">{server.selectedServers.length}</span>
+                      <span className="text-[10px]">Servers</span>
                     </div>
-                    <div className="text-center">
-                      <div className="text-lg font-bold text-purple-400">
-                        {totalTools}
+
+                    <div className="flex items-center gap-1.5 text-xs text-slate-400">
+                      <div className="w-6 h-6 rounded-lg bg-cyan-500/10 border border-cyan-500/20 flex items-center justify-center">
+                        <Zap className="h-3 w-3 text-cyan-400" />
                       </div>
-                      <div className="text-xs text-slate-400">Tools</div>
+                      <span className="font-semibold text-white text-sm">{totalTools}</span>
+                      <span className="text-[10px]">Tools</span>
                     </div>
                   </div>
 
-                  {/* Source Servers Preview */}
-                  {/* <div className="space-y-2">
-                    <div className="text-xs text-slate-400">Combines:</div>
-                    <div className="flex flex-wrap gap-1">
-                      {server.selectedServers
-                        .slice(0, 2)
-                        .map((sourceServer, idx) => (
-                          <Badge
-                            key={idx}
-                            variant="outline"
-                            className="text-xs px-2 py-1 border-slate-600 text-slate-300"
-                          >
-                            {sourceServer.serverName}
-                          </Badge>
-                        ))}
-                      {server.selectedServers.length > 2 && (
-                        <Badge
-                          variant="outline"
-                          className="text-xs px-2 py-1 border-slate-600 text-slate-400"
-                        >
-                          +{server.selectedServers.length - 2} more
-                        </Badge>
-                      )}
+                  {/* Footer with date and status */}
+                  <div className="flex items-center justify-between pt-2.5 mb-2 border-t border-slate-700/50">
+                    <div className="text-[10px] text-slate-500">
+                      {new Date(server.createdAt).toLocaleDateString('en-US', { 
+                        month: 'short', 
+                        day: 'numeric',
+                        year: 'numeric'
+                      })}
                     </div>
-                  </div> */}
-
-                  {/* Action Buttons */}
-                  <div className="space-y-2">
-                    {/* Primary Actions */}
-                    <div className="grid grid-cols-2 gap-2">
-                      <Button
-                        size="sm"
-                        onClick={() => handleDownload(server.id)}
-                        className="bg-blue-600 hover:bg-blue-700"
-                      >
-                        <Download className="w-3 h-3 mr-2" />
-                        Download
-                      </Button>
-                      <Button
-                        size="sm"
-                        variant="outline"
-                        onClick={() => openServerDetails(server)}
-                      >
-                        <Eye className="w-3 h-3 mr-2" />
-                        Details
-                      </Button>
-                    </div>
-
-                    {/* Secondary Actions - Copy Config and Edit */}
-                    <div className="grid grid-cols-2 gap-2">
-                      <Button
-                        size="sm"
-                        variant="outline"
-                        onClick={() => copyMcpConfig(server)}
-                        className="text-xs"
-                      >
-                        {copiedConfig === server.id ? (
-                          <>
-                            <Check className="w-3 h-3 mr-2" />
-                            Copied!
-                          </>
-                        ) : (
-                          <>
-                            <Copy className="w-3 h-3 mr-2" />
-                            Config
-                          </>
-                        )}
-                      </Button>
-                      <Button
-                        size="sm"
-                        variant="outline"
-                        onClick={() => handleEdit(server)}
-                        className="text-xs border-blue-500/50 text-blue-400 hover:bg-blue-500/10"
-                      >
-                        <Edit className="w-3 h-3 mr-2" />
-                        Edit
-                      </Button>
-                    </div>
-
-                    {/* Management Actions */}
-                    <div className="grid grid-cols-2 gap-1">
-                      <Button
-                        size="sm"
-                        variant="outline"
-                        onClick={() => window.open(server.serverUrl, "_blank")}
-                        className="text-xs"
-                      >
-                        <ExternalLink className="w-3 h-3 mr-1" />
-                        Open
-                      </Button>
-                      <Button
-                        size="sm"
-                        variant="destructive"
-                        onClick={() => handleDelete(server.id)}
-                        className="text-xs"
-                      >
-                        <Trash2 className="w-3 h-3 mr-1" />
-                        Delete
-                      </Button>
+                    <div className="text-[10px] text-slate-500 uppercase tracking-wider">
+                      Local
                     </div>
                   </div>
-
-                  {/* Footer */}
-                  <div className="flex justify-between items-center pt-2 border-t border-slate-700 text-xs text-slate-500">
-                    <span>
-                      {new Date(server.createdAt).toLocaleDateString()}
-                    </span>
-                    <span className="capitalize">
-                      {server.deploymentConfig.type}
-                    </span>
-                  </div>
-                </div>
-              </CardContent>
-            </Card>
+                </CardContent>
+              </Card>
+            </TooltipProvider>
           );
         })}
       </div>

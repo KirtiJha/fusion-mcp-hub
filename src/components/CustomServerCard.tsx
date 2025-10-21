@@ -10,10 +10,22 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog";
-import { Download, Server, Calendar, Settings, Copy } from "lucide-react";
+import { 
+  Download, 
+  Copy, 
+  ExternalLink,
+  Layers,
+  Zap
+} from "lucide-react";
 import { motion } from "framer-motion";
 import { CopyToWorkspaceDialog } from "@/components/workspace";
 import { useWorkspaceContext } from "@/contexts/WorkspaceContext";
+import {
+  Tooltip,
+  TooltipContent,
+  TooltipProvider,
+  TooltipTrigger,
+} from "@/components/ui/tooltip";
 
 interface CustomServer {
   _id?: string;
@@ -109,98 +121,150 @@ export function CustomServerCard({
 
   return (
     <>
-      <motion.div
-        initial={{ opacity: 0, y: 20 }}
-        animate={{ opacity: 1, y: 0 }}
-        transition={{ duration: 0.3, delay: index * 0.1 }}
-        whileHover={{ y: -4 }}
-        className="group cursor-pointer"
-        onClick={() => onCardClick(server.id)}
-      >
-        <Card className="h-full bg-slate-800/50 border-slate-700 hover:border-slate-600 transition-all duration-300 hover:shadow-lg hover:shadow-blue-500/10">
-          <CardContent className="p-6">
-            {/* Header */}
-            <div className="flex items-start mb-4">
-              <div className="flex items-center space-x-3 flex-1 min-w-0">
-                <div className="w-12 h-12 rounded-lg flex items-center justify-center text-white bg-indigo-600">
-                  <Server className="h-6 w-6" />
+      <TooltipProvider>
+        <motion.div
+          initial={{ opacity: 0, y: 20 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.3, delay: index * 0.1 }}
+          className="group relative"
+        >
+          <Card className="relative h-full bg-gradient-to-br from-slate-900/90 to-slate-800/90 border border-slate-700/50 hover:border-slate-600/80 transition-all duration-300 overflow-hidden backdrop-blur-sm">
+            {/* Gradient overlay on hover */}
+            <div className="absolute inset-0 bg-gradient-to-br from-blue-500/0 to-cyan-500/0 group-hover:from-blue-500/5 group-hover:to-cyan-500/5 transition-all duration-300 pointer-events-none" />
+            
+            {/* Floating action buttons on bottom left border */}
+            <div className="absolute bottom-0 left-0 right-0 flex gap-1 px-3 py-2 border-t border-slate-700/0 group-hover:border-slate-700/80 bg-slate-900/0 group-hover:bg-slate-900/80 backdrop-blur-sm opacity-0 group-hover:opacity-100 transition-all duration-200 z-10">
+              <Tooltip>
+                <TooltipTrigger asChild>
+                  <Button
+                    size="icon"
+                    variant="ghost"
+                    onClick={handleDownload}
+                    className="h-7 w-7 hover:bg-blue-600/90 hover:text-white transition-all"
+                  >
+                    <Download className="h-3.5 w-3.5" />
+                  </Button>
+                </TooltipTrigger>
+                <TooltipContent side="top" className="bg-slate-900 border-slate-600 text-white">
+                  <p className="text-xs font-medium">Download</p>
+                </TooltipContent>
+              </Tooltip>
+
+              <Tooltip>
+                <TooltipTrigger asChild>
+                  <Button
+                    size="icon"
+                    variant="ghost"
+                    onClick={handleCopy}
+                    className="h-7 w-7 hover:bg-purple-600/90 hover:text-white transition-all"
+                  >
+                    <Copy className="h-3.5 w-3.5" />
+                  </Button>
+                </TooltipTrigger>
+                <TooltipContent side="top" className="bg-slate-900 border-slate-600 text-white">
+                  <p className="text-xs font-medium">Copy to Workspace</p>
+                </TooltipContent>
+              </Tooltip>
+
+              <Tooltip>
+                <TooltipTrigger asChild>
+                  <Button
+                    size="icon"
+                    variant="ghost"
+                    onClick={handleViewDetails}
+                    className="h-7 w-7 hover:bg-cyan-600/90 hover:text-white transition-all"
+                  >
+                    <ExternalLink className="h-3.5 w-3.5" />
+                  </Button>
+                </TooltipTrigger>
+                <TooltipContent side="top" className="bg-slate-900 border-slate-600 text-white">
+                  <p className="text-xs font-medium">View Details</p>
+                </TooltipContent>
+              </Tooltip>
+            </div>
+
+            <CardContent className="p-4 relative cursor-pointer" onClick={() => onCardClick(server.id)}>
+              {/* Header with icon and title */}
+              <div className="flex items-start gap-3 mb-3">
+                <div className="relative">
+                  <div className="w-11 h-11 rounded-xl bg-gradient-to-br from-blue-500 to-cyan-500 flex items-center justify-center shadow-lg shadow-blue-500/20 group-hover:shadow-blue-500/40 transition-all duration-300">
+                    <Layers className="h-5 w-5 text-white" />
+                  </div>
+                  {/* Pulse animation on hover */}
+                  <div className="absolute inset-0 rounded-xl bg-blue-500/20 group-hover:animate-ping" />
                 </div>
-                <div className="flex-1 min-w-0">
-                  <h3 className="font-semibold text-white text-sm line-clamp-1 group-hover:text-blue-400 transition-colors">
+                <div className="flex-1 min-w-0 pt-0.5">
+                  <h3 className="font-semibold text-white text-base line-clamp-1 group-hover:text-blue-300 transition-colors">
                     {server.name}
                   </h3>
-                  <p className="text-xs text-slate-400 mt-1">Custom Server</p>
+                  <Badge variant="secondary" className="mt-1 text-[10px] bg-slate-700/50 text-slate-300 border-0">
+                    Custom
+                  </Badge>
                 </div>
               </div>
-            </div>
 
-            {/* Description */}
-            <p className="text-slate-300 text-sm mb-4 line-clamp-2">
-              {server.description}
-            </p>
+              {/* Description */}
+              <p className="text-slate-400 text-xs mb-3 line-clamp-2 leading-relaxed">
+                {server.description}
+              </p>
 
-            {/* Stats */}
-            <div className="grid grid-cols-2 gap-3 mb-4">
-              <div
-                className="text-center p-2 bg-slate-700/30 rounded-lg cursor-pointer hover:bg-slate-700/50 transition-colors"
-                onClick={handleSourceServersClick}
-              >
-                <div className="text-lg font-semibold text-blue-400">
-                  {totalServers}
+              {/* Compact stats with icons */}
+              <div className="flex items-center gap-4 mb-3">
+                <Tooltip>
+                  <TooltipTrigger asChild>
+                    <button
+                      onClick={handleSourceServersClick}
+                      className="flex items-center gap-1.5 text-xs text-slate-400 hover:text-blue-400 transition-colors group/stat"
+                    >
+                      <div className="w-7 h-7 rounded-lg bg-blue-500/10 border border-blue-500/20 flex items-center justify-center group-hover/stat:bg-blue-500/20 transition-colors">
+                        <Layers className="h-3.5 w-3.5 text-blue-400" />
+                      </div>
+                      <span className="font-semibold text-white">{totalServers}</span>
+                      <span className="hidden sm:inline">Servers</span>
+                    </button>
+                  </TooltipTrigger>
+                  <TooltipContent side="bottom" className="bg-slate-800 border-slate-700">
+                    <p className="text-xs">Source Servers</p>
+                  </TooltipContent>
+                </Tooltip>
+
+                <Tooltip>
+                  <TooltipTrigger asChild>
+                    <button
+                      onClick={handleToolsClick}
+                      className="flex items-center gap-1.5 text-xs text-slate-400 hover:text-cyan-400 transition-colors group/stat"
+                    >
+                      <div className="w-7 h-7 rounded-lg bg-cyan-500/10 border border-cyan-500/20 flex items-center justify-center group-hover/stat:bg-cyan-500/20 transition-colors">
+                        <Zap className="h-3.5 w-3.5 text-cyan-400" />
+                      </div>
+                      <span className="font-semibold text-white">{totalTools}</span>
+                      <span className="hidden sm:inline">Tools</span>
+                    </button>
+                  </TooltipTrigger>
+                  <TooltipContent side="bottom" className="bg-slate-800 border-slate-700">
+                    <p className="text-xs">Total Tools</p>
+                  </TooltipContent>
+                </Tooltip>
+              </div>
+
+              {/* Footer with date and status indicator */}
+              <div className="flex items-center justify-between pt-2.5 mb-2 border-t border-slate-700/50">
+                <div className="flex items-center gap-1.5 text-[10px] text-slate-500">
+                  <div className="w-1 h-1 rounded-full bg-green-500 animate-pulse" />
+                  {new Date(server.createdAt).toLocaleDateString('en-US', { 
+                    month: 'short', 
+                    day: 'numeric',
+                    year: 'numeric'
+                  })}
                 </div>
-                <div className="text-xs text-slate-400">Source Servers</div>
-              </div>
-              <div
-                className="text-center p-2 bg-slate-700/30 rounded-lg cursor-pointer hover:bg-slate-700/50 transition-colors"
-                onClick={handleToolsClick}
-              >
-                <div className="text-lg font-semibold text-purple-400">
-                  {totalTools}
+                <div className="text-[10px] text-slate-500 uppercase tracking-wider">
+                  Local
                 </div>
-                <div className="text-xs text-slate-400">Total Tools</div>
               </div>
-            </div>
-
-            {/* Footer */}
-            <div className="flex items-center justify-between pt-2 border-t border-slate-700">
-              <div className="flex items-center text-xs text-slate-400">
-                <Calendar className="h-3 w-3 mr-1" />
-                {new Date(server.createdAt).toLocaleDateString()}
-              </div>
-
-              <div className="flex space-x-2">
-                <Button
-                  size="sm"
-                  variant="ghost"
-                  onClick={handleCopy}
-                  className="h-8 w-8 p-0 hover:bg-slate-700"
-                  title="Copy to workspace"
-                >
-                  <Copy className="h-3 w-3" />
-                </Button>
-                <Button
-                  size="sm"
-                  variant="ghost"
-                  onClick={handleDownload}
-                  className="h-8 w-8 p-0 hover:bg-slate-700"
-                  title="Download package"
-                >
-                  <Download className="h-3 w-3" />
-                </Button>
-                <Button
-                  size="sm"
-                  variant="ghost"
-                  onClick={handleViewDetails}
-                  className="h-8 w-8 p-0 hover:bg-slate-700"
-                  title="View details"
-                >
-                  <Settings className="h-3 w-3" />
-                </Button>
-              </div>
-            </div>
-          </CardContent>
-        </Card>
-      </motion.div>
+            </CardContent>
+          </Card>
+        </motion.div>
+      </TooltipProvider>
 
       {/* Copy to Workspace Dialog */}
       <CopyToWorkspaceDialog

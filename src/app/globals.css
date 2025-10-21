@@ -206,3 +206,321 @@ h6 {
     width: 0%;
   }
 }
+
+/* ============================================
+   LAPTOP-OPTIMIZED LAYOUT STYLES
+   Global adjustments for better laptop screen fit
+   ============================================ */
+
+/* Remove top padding from main containers to eliminate gap after navigation */
+.min-h-screen.pt-16,
+.min-h-screen.pt-20,
+.min-h-screen.pt-24 {
+  padding-top: 0 !important;
+}
+
+/* Compact hero sections across all pages */
+.hero-section,
+[class*="hero"] {
+  padding-top: 3rem !important;
+  padding-bottom: 3rem !important;
+}
+
+/* Scale down large headings globally */
+h1.text-6xl,
+h1.text-5xl,
+.text-6xl,
+.text-5xl {
+  font-size: 2.25rem !important; /* 36px instead of 60px/48px */
+  line-height: 2.5rem !important;
+}
+
+h1.sm\:text-6xl,
+h1.sm\:text-7xl {
+  font-size: 2.5rem !important; /* 40px */
+  line-height: 2.75rem !important;
+}
+
+h2.text-4xl,
+h2.text-5xl,
+.text-4xl {
+  font-size: 1.875rem !important; /* 30px instead of 36px/48px */
+  line-height: 2.25rem !important;
+}
+
+h2.text-3xl,
+.text-3xl {
+  font-size: 1.5rem !important; /* 24px instead of 30px */
+  line-height: 2rem !important;
+}
+
+h3.text-2xl,
+.text-2xl {
+  font-size: 1.25rem !important; /* 20px instead of 24px */
+  line-height: 1.75rem !important;
+}
+
+h3.text-xl,
+h4.text-xl,
+.text-xl {
+  font-size: 1.125rem !important; /* 18px instead of 20px */
+  line-height: 1.75rem !important;
+}
+
+h4.text-lg,
+.text-lg {
+  font-size: 1rem !important; /* 16px instead of 18px */
+  line-height: 1.5rem !important;
+}
+
+.text-base {
+  font-size: 0.875rem !important; /* 14px instead of 16px */
+  line-height: 1.5rem !important;
+}
+
+/* Compact spacing for sections */
+.py-20,
+.py-24,
+.py-32 {
+  padding-top: 2.5rem !important;
+  padding-bottom: 2.5rem !important;
+}
+
+.py-16 {
+  padding-top: 2rem !important;
+  padding-bottom: 2rem !important;
+}
+
+.py-12 {
+  padding-top: 2rem !important;
+  padding-bottom: 2rem !important;
+}
+
+.mb-20,
+.mb-24,
+.mb-32 {
+  margin-bottom: 3rem !important;
+}
+
+.mb-16 {
+  margin-bottom: 2.5rem !important;
+}
+
+.mb-12 {
+  margin-bottom: 2rem !important;
+}
+
+.mb-8 {
+  margin-bottom: 1.5rem !important;
+}
+
+.mb-6 {
+  margin-bottom: 1rem !important;
+}
+
+/* Compact spacing between elements */
+.space-y-8 > * + * {
+  margin-top: 1.5rem !important;
+}
+
+.space-y-6 > * + * {
+  margin-top: 1.25rem !important;
+}
+
+.space-y-4 > * + * {
+  margin-top: 1rem !important;
+}
+
+.gap-8 {
+  gap: 1.5rem !important;
+}
+
+.gap-6 {
+  gap: 1.25rem !important;
+}
+
+/* Reduce padding in cards and containers */
+.p-8,
+.p-10 {
+  padding: 1.25rem !important;
+}
+
+.p-6 {
+  padding: 1rem !important;
+}
+
+.px-8 {
+  padding-left: 1.25rem !important;
+  padding-right: 1.25rem !important;
+}
+
+.px-6 {
+  padding-left: 1rem !important;
+  padding-right: 1rem !important;
+}
+
+.py-8 {
+  padding-top: 1.25rem !important;
+  padding-bottom: 1.25rem !important;
+}
+
+.py-6 {
+  padding-top: 1rem !important;
+  padding-bottom: 1rem !important;
+}
+
+/* Scale down icons */
+.w-8.h-8,
+.w-10.h-10,
+.w-12.h-12 {
+  width: 1.5rem !important;
+  height: 1.5rem !important;
+}
+
+.w-6.h-6 {
+  width: 1.25rem !important;
+  height: 1.25rem !important;
+}
+
+/* Compact buttons */
+button.px-8,
+a.px-8,
+.px-8.py-4,
+button.px-6,
+a.px-6 {
+  padding-left: 1.25rem !important;
+  padding-right: 1.25rem !important;
+  padding-top: 0.625rem !important;
+  padding-bottom: 0.625rem !important;
+}
+
+/* Reduce border radius for a more compact look */
+.rounded-3xl {
+  border-radius: 1rem !important;
+}
+
+.rounded-2xl {
+  border-radius: 0.75rem !important;
+}
+
+/* Compact grid gaps */
+.grid.gap-8 {
+  gap: 1.5rem !important;
+}
+
+.grid.gap-6 {
+  gap: 1.25rem !important;
+}
+
+/* Adjust max-widths for better laptop fit */
+.max-w-7xl {
+  max-width: 75rem !important; /* Keep container width */
+}
+
+/* Responsive adjustments - maintain compact on larger screens */
+@media (min-width: 640px) {
+  h1.sm\:text-6xl,
+  h1.sm\:text-7xl {
+    font-size: 2.5rem !important;
+    line-height: 2.75rem !important;
+  }
+  
+  h2.sm\:text-4xl,
+  h2.sm\:text-5xl {
+    font-size: 1.875rem !important;
+    line-height: 2.25rem !important;
+  }
+}
+
+@media (min-width: 768px) {
+  h1.md\:text-6xl,
+  h1.md\:text-7xl {
+    font-size: 2.75rem !important;
+    line-height: 3rem !important;
+  }
+}
+
+/* Specific page adjustments */
+/* Hero sections - ensure no gap */
+.relative.overflow-hidden {
+  margin-top: 0 !important;
+}
+
+/* Navigation spacing fix */
+nav + div,
+nav + main {
+  padding-top: 0 !important;
+  margin-top: 0 !important;
+}
+
+/* ============================================
+   REUSABLE LAPTOP-OPTIMIZED COMPONENTS
+   ============================================ */
+
+/* Hero Section Utility Class */
+.laptop-hero {
+  padding: 3rem 1.5rem !important;
+}
+
+/* Section Container Utility */
+.laptop-section {
+  padding: 2.5rem 1.5rem !important;
+}
+
+/* Card Utility */
+.laptop-card {
+  padding: 1.25rem !important;
+  border-radius: 0.75rem !important;
+}
+
+/* Button Utility */
+.laptop-btn {
+  padding: 0.625rem 1.25rem !important;
+  font-size: 0.875rem !important;
+}
+
+/* Icon Utility */
+.laptop-icon {
+  width: 1.25rem !important;
+  height: 1.25rem !important;
+}
+
+.laptop-icon-lg {
+  width: 1.5rem !important;
+  height: 1.5rem !important;
+}
+
+/* Grid Utility */
+.laptop-grid {
+  gap: 1.25rem !important;
+}
+
+/* Text Utilities */
+.laptop-heading-1 {
+  font-size: 2.25rem !important;
+  line-height: 2.5rem !important;
+  margin-bottom: 1rem !important;
+}
+
+.laptop-heading-2 {
+  font-size: 1.75rem !important;
+  line-height: 2.25rem !important;
+  margin-bottom: 0.75rem !important;
+}
+
+.laptop-heading-3 {
+  font-size: 1.25rem !important;
+  line-height: 1.75rem !important;
+  margin-bottom: 0.5rem !important;
+}
+
+.laptop-text {
+  font-size: 0.875rem !important;
+  line-height: 1.5rem !important;
+}
+
+.laptop-text-sm {
+  font-size: 0.75rem !important;
+  line-height: 1.25rem !important;
+}
+
