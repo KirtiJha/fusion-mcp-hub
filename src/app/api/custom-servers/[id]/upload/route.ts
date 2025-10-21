@@ -47,6 +47,8 @@ export async function POST(
     // 2. Parse multipart form data
     const formData = await request.formData();
     const file = formData.get("file") as File;
+    const versionBump = (formData.get("versionBump") as string) || "patch"; // major, minor, or patch
+    const changeMessage = (formData.get("message") as string) || null;
 
     if (!file) {
       return NextResponse.json(
@@ -192,12 +194,23 @@ export async function POST(
       );
     }
 
-    // 13. Increment version
+    // 13. Increment version based on bump type
     const currentVersion = existingServer.version || "1.0.0";
     const versionParts = currentVersion.split(".").map(Number);
-    const newVersion = `${versionParts[0]}.${versionParts[1]}.${
-      versionParts[2] + 1
-    }`;
+    
+    let newVersion: string;
+    switch (versionBump) {
+      case "major":
+        newVersion = `${versionParts[0] + 1}.0.0`;
+        break;
+      case "minor":
+        newVersion = `${versionParts[0]}.${versionParts[1] + 1}.0`;
+        break;
+      case "patch":
+      default:
+        newVersion = `${versionParts[0]}.${versionParts[1]}.${versionParts[2] + 1}`;
+        break;
+    }
 
     // 14. Prepare update data
     const updateData = {
@@ -210,6 +223,7 @@ export async function POST(
     };
 
     // 15. Create version history entry
+    const defaultMessage = `Uploaded via CLI - Version ${currentVersion} → ${newVersion}`;
     const versionEntry = {
       version: existingServer.version,
       packageJson: existingServer.packageJson,
@@ -217,7 +231,7 @@ export async function POST(
       timestamp: existingServer.updatedAt || new Date(),
       changeType: "upload" as const,
       changedBy: auth.userEmail || "unknown",
-      changes: `Uploaded via CLI - Version ${currentVersion} → ${newVersion}`,
+      changes: changeMessage || defaultMessage,
     };
 
     // 16. Update server in database

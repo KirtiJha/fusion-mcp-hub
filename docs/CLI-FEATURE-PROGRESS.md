@@ -1,8 +1,8 @@
 # CLI Feature Implementation - Progress Tracker
 
-**Last Updated**: October 18, 2025  
+**Last Updated**: October 21, 2025  
 **Projects**: Fusion MCP Hub (Backend) + Fusion MCP CLI  
-**Status**: Phase 1 & 2 Complete ✅ | Phase 3 In Progress
+**Status**: Phase 1, 2 & 3 Complete ✅ | Testing Phase In Progress
 
 ---
 
@@ -23,6 +23,7 @@
 ## Overview
 
 The CLI feature provides a command-line interface for managing custom MCP servers, enabling developers to:
+
 - Pull servers to local environment
 - Edit server code locally
 - Push changes back to the platform
@@ -83,19 +84,16 @@ The CLI feature provides a command-line interface for managing custom MCP server
   - SHA-256 hashing for secure storage
   - Optional expiration dates
   - User association (userId, userEmail)
-  
 - ✅ Settings page UI
   - Navigation integration
   - Footer component
   - Token generation interface
   - Token management (list, revoke)
   - Copy to clipboard functionality
-  
 - ✅ Token endpoints
   - `POST /api/tokens/generate` - Create new token
   - `GET /api/tokens` - List user tokens
   - `DELETE /api/tokens/:id` - Revoke token
-  
 - ✅ Dual authentication system
   - `verifyApiToken()` middleware
   - Falls back to NextAuth session
@@ -123,6 +121,7 @@ The CLI feature provides a command-line interface for managing custom MCP server
 **Response Format Standardization**
 
 All endpoints now return:
+
 ```json
 {
   "success": true,
@@ -134,16 +133,18 @@ All endpoints now return:
 #### 2.3 CLI Commands Implementation ✅
 
 **Workspace Commands**
-- ✅ `fusion-mcp workspace list` - Shows all workspaces with current indicator
-- ✅ `fusion-mcp workspace use <id>` - Switch active workspace
-- ✅ `fusion-mcp workspace current` - Display current workspace
+
+- ✅ `fmcp workspace list` - Shows all workspaces with current indicator
+- ✅ `fmcp workspace use <id>` - Switch active workspace
+- ✅ `fmcp workspace current` - Display current workspace
 
 **Server Commands**
-- ✅ `fusion-mcp server list` - Shows servers with full IDs by default
-- ✅ `fusion-mcp server list --short-id` - Shows truncated IDs (8 chars)
-- ✅ `fusion-mcp server info <id>` - Display server details
-- ✅ `fusion-mcp server history <id>` - View change history with both UI and CLI formats
-- ✅ `fusion-mcp server rollback <id> <version>` - Rollback to specific version
+
+- ✅ `fmcp server list` - Shows servers with full IDs by default
+- ✅ `fmcp server list --short-id` - Shows truncated IDs (8 chars)
+- ✅ `fmcp server info <id>` - Display server details
+- ✅ `fmcp server history <id>` - View change history with both UI and CLI formats
+- ✅ `fmcp server rollback <id> <version>` - Rollback to specific version
 
 ---
 
@@ -156,12 +157,14 @@ All endpoints now return:
 #### 3.1 Server Pull (Download) ✅
 
 **Backend**
+
 - ✅ Download endpoint returns binary ZIP directly
 - ✅ Generates ZIP from database fields (code, packageJson, config)
 - ✅ Handles authentication with dual auth
 - ✅ Error handling for missing servers
 
 **CLI**
+
 - ✅ Direct binary download (no JSON parsing)
 - ✅ Stream to temporary file
 - ✅ Extract to `./servers/<server-name>/`
@@ -169,6 +172,7 @@ All endpoints now return:
 - ✅ Display success message with location
 
 **Metadata File**
+
 ```json
 {
   "serverId": "custom-1760718900979-jkr6ryxtu",
@@ -181,6 +185,7 @@ All endpoints now return:
 #### 3.2 Server Push (Upload) ✅
 
 **Backend**
+
 - ✅ Upload endpoint (`POST /api/custom-servers/:id/upload`)
 - ✅ Multipart form-data file handling
 - ✅ ZIP validation and extraction
@@ -194,6 +199,7 @@ All endpoints now return:
 - ✅ Correct field names (`id`, `userEmail`)
 
 **CLI**
+
 - ✅ ZIP creation from local directory
 - ✅ Nested directory detection (handles extraction artifacts)
 - ✅ Package.json validation before upload
@@ -206,13 +212,16 @@ All endpoints now return:
 
 Issue: Pull extracts to `servers/name/name/` structure  
 Solution: Push detects and uses correct directory for ZIP creation
+
 ```typescript
 // Check if package.json is in subdirectory
 if (!hasPackageJson && subdirs.length === 1) {
   const nestedDir = path.join(serverDir, subdirs[0].name);
-  const hasNestedPackageJson = nestedEntries.some(e => e.name === 'package.json');
+  const hasNestedPackageJson = nestedEntries.some(
+    (e) => e.name === "package.json"
+  );
   if (hasNestedPackageJson) {
-    serverDir = nestedDir;  // Use nested directory
+    serverDir = nestedDir; // Use nested directory
   }
 }
 ```
@@ -222,6 +231,7 @@ if (!hasPackageJson && subdirs.length === 1) {
 **Version History Format**
 
 Upload creates entries with:
+
 ```json
 {
   "version": "1.0.0",
@@ -233,6 +243,7 @@ Upload creates entries with:
 ```
 
 UI creates entries with:
+
 ```json
 {
   "version": "1.0.0",
@@ -246,6 +257,7 @@ UI creates entries with:
 **Frontend Compatibility**
 
 ChangeHistoryModal now handles both formats:
+
 - Interface supports both field names (optional)
 - Display code uses fallbacks: `entry.modifiedByEmail || entry.changedBy`
 - Date handling: `entry.modifiedAt || entry.timestamp`
@@ -254,29 +266,35 @@ ChangeHistoryModal now handles both formats:
 #### 3.4 Bug Fixes Applied ✅
 
 1. **Next.js 15 Async Params** ✅
+
    - Changed: `{ params }: { params: { id: string } }`
    - To: `{ params }: { params: Promise<{ id: string }> }`
    - Added: `const { id } = await params;`
 
 2. **MongoDB Collection Name** ✅
+
    - Fixed: `"customServers"` → `"custom_servers"`
    - Reason: Database uses underscores, not camelCase
 
 3. **MongoDB Field Names** ✅
+
    - Fixed: `_id: new ObjectId(serverId)` → `id: serverId`
    - Fixed: `userId: auth.userId` → `userEmail: auth.userEmail`
    - Reason: Custom servers use custom `id` field and `userEmail`
 
 4. **ZIP Validation** ✅
+
    - Issue: "Invalid package: package.json not found"
    - Root Cause: Files extracted to nested subdirectory
    - Fix: Detect and use nested directory if package.json is there
 
 5. **Frontend Display** ✅
+
    - Fixed: `setServers(data.servers)` → `setServers(data.data || data.servers)`
    - Reason: Backend now returns standardized format
 
 6. **History Modal Display** ✅
+
    - Fixed: "Invalid Date" display
    - Fixed: Blank "Modified by" field
    - Fixed: "NaN Days Since Created"
@@ -289,11 +307,57 @@ ChangeHistoryModal now handles both formats:
 
 ---
 
+### Phase 4: CLI Rebranding ✅ COMPLETE
+
+**Duration**: Day 1 (October 21, 2025)  
+**Goal**: Rename CLI from `fusion-mcp` to `fmcp` for better UX  
+**Status**: ✅ 100% Complete
+
+#### 4.1 Command Rename ✅
+
+**CLI Package Changes**
+
+- ✅ `package.json` - Changed bin from `"fusion-mcp"` to `"fmcp"`
+- ✅ `src/index.ts` - Changed program name to `"fmcp"`
+- ✅ `src/commands/auth.ts` - Updated help messages
+- ✅ `src/commands/workspace.ts` - Updated error messages
+
+**Documentation Updates**
+
+- ✅ `README.md` - All command examples updated
+- ✅ `IMPLEMENTATION.md` - Command references updated
+- ✅ `CLI-FILE-OPERATIONS.md` - Workflow examples updated
+- ✅ `docs/CLI-FEATURE-PROGRESS.md` - All diagrams and examples updated
+
+**New Commands**
+
+```bash
+# Old format (deprecated)
+fusion-mcp auth login
+fusion-mcp workspace list
+fusion-mcp server pull <id>
+
+# New format (active)
+fmcp auth login
+fmcp workspace list
+fmcp server pull <id>
+```
+
+**Benefits**
+
+- ✅ Shorter, more user-friendly command
+- ✅ Faster to type
+- ✅ Better developer experience
+- ✅ Consistent with industry standards (npm, git, etc.)
+
+---
+
 ## Completed Features
 
 ### ✅ Backend (MCP Hub)
 
 #### Authentication & Security
+
 - [x] API token generation with `mcp_` prefix
 - [x] SHA-256 token hashing for security
 - [x] Token expiration support
@@ -302,6 +366,7 @@ ChangeHistoryModal now handles both formats:
 - [x] Backward compatibility maintained
 
 #### UI Components
+
 - [x] Settings page with navigation
 - [x] Footer component
 - [x] Token management interface
@@ -311,6 +376,7 @@ ChangeHistoryModal now handles both formats:
 - [x] History modal supporting both formats
 
 #### API Endpoints
+
 - [x] `POST /api/tokens/generate`
 - [x] `GET /api/tokens`
 - [x] `DELETE /api/tokens/:id`
@@ -324,6 +390,7 @@ ChangeHistoryModal now handles both formats:
 - [x] `POST /api/custom-servers/:id/rollback` (dual auth)
 
 #### File Operations
+
 - [x] Binary ZIP download generation
 - [x] Multipart file upload handling
 - [x] ZIP validation and extraction
@@ -333,24 +400,28 @@ ChangeHistoryModal now handles both formats:
 - [x] Version auto-increment
 - [x] Change history recording
 
-### ✅ CLI (fusion-mcp-cli)
+### ✅ CLI (fmcp)
+
+**Note**: CLI was rebranded from `fusion-mcp` to `fmcp` on October 21, 2025
 
 #### Core Commands
-- [x] `auth login` - API token authentication
-- [x] `auth logout` - Clear credentials
-- [x] `auth status` - Check authentication
-- [x] `workspace list` - Show all workspaces
-- [x] `workspace use <id>` - Switch workspace
-- [x] `workspace current` - Display current workspace
-- [x] `server list` - List servers (with --short-id flag)
-- [x] `server info <id>` - Show server details
-- [x] `server pull <id>` - Download server to local
-- [x] `server push <id>` - Upload local changes
-- [x] `server status <id>` - Check sync status
-- [x] `server history <id>` - View change history
-- [x] `server rollback <id> <version>` - Rollback version
+
+- [x] `fmcp auth login` - API token authentication
+- [x] `fmcp auth logout` - Clear credentials
+- [x] `fmcp auth status` - Check authentication
+- [x] `fmcp workspace list` - Show all workspaces
+- [x] `fmcp workspace use <id>` - Switch workspace
+- [x] `fmcp workspace current` - Display current workspace
+- [x] `fmcp server list` - List servers (with --short-id flag)
+- [x] `fmcp server info <id>` - Show server details
+- [x] `fmcp server pull <id>` - Download server to local
+- [x] `fmcp server push <id>` - Upload local changes
+- [x] `fmcp server status <id>` - Check sync status
+- [x] `fmcp server history <id>` - View change history
+- [x] `fmcp server rollback <id> <version>` - Rollback version
 
 #### File Operations
+
 - [x] Direct binary download
 - [x] ZIP extraction to local directory
 - [x] Metadata file creation
@@ -360,6 +431,7 @@ ChangeHistoryModal now handles both formats:
 - [x] Multipart upload
 
 #### User Experience
+
 - [x] Colored output (chalk)
 - [x] Loading spinners (ora)
 - [x] Formatted tables (console-table-printer)
@@ -371,23 +443,31 @@ ChangeHistoryModal now handles both formats:
 
 ## In Progress
 
-### 🔄 Testing & Validation
+### 🧪 Testing & Validation Phase
 
-**Current Focus**: Comprehensive testing of completed features
+**Current Focus**: Comprehensive testing and validation of all completed features
 
-- [x] Test authentication flow
-- [x] Test workspace operations
-- [x] Test server list/info
-- [x] Test pull (download) operation
-- [x] Test push (upload) operation
-- [x] Test version increment
-- [x] Test change history
-- [x] Test nested directory handling
-- [ ] **Test server status command** - NEXT
-- [ ] **Test rollback after upload** - NEXT
-- [ ] **Test multiple consecutive pushes** - NEXT
-- [ ] **Test error scenarios** - NEXT
-- [ ] **Test large file uploads** - NEXT
+**Completed Tests** ✅
+
+- [x] Test authentication flow - Token generation, login, validation
+- [x] Test workspace operations - List, switch, display current
+- [x] Test server list/info - Full IDs, short IDs, server details
+- [x] Test pull (download) operation - Binary download, extraction, metadata
+- [x] Test push (upload) operation - ZIP creation, upload, version increment
+- [x] Test version increment - Proper semver bumping (1.0.0 → 1.0.1)
+- [x] Test change history - Both UI and CLI formats displayed correctly
+- [x] Test nested directory handling - Package.json detection and path correction
+- [x] Test CLI command rename - `fmcp` commands working correctly
+
+**Pending Tests** 🔄
+
+- [ ] **Test server status command** - Verify local vs remote comparison
+- [ ] **Test rollback after upload** - Rollback to previous versions after multiple pushes
+- [ ] **Test multiple consecutive pushes** - Version incrementing correctly (1.0.1 → 1.0.2 → 1.0.3)
+- [ ] **Test error scenarios** - Invalid ZIP, auth failures, network errors, missing files
+- [ ] **Test large file uploads** - Files >10MB, progress indicators
+- [ ] **Test concurrent operations** - Multiple simultaneous push/pull operations
+- [ ] **Test edge cases** - Empty servers, special characters in names, long descriptions
 
 **Testing Document**: See [TESTING-CLI-UPLOAD.md](./TESTING-CLI-UPLOAD.md)
 
@@ -395,9 +475,53 @@ ChangeHistoryModal now handles both formats:
 
 ## Pending Features
 
-### Phase 4: Advanced Features 🔜
+### Phase 5: Advanced Features 🔜
 
-#### 4.1 Enhanced Diff & Merge (Future)
+### Phase 5: Advanced Features � IN PROGRESS
+
+#### 5.1 Enhanced Version Control ✅ COMPLETE
+
+**Priority**: HIGH  
+**Status**: ✅ Implemented (October 21, 2025)
+
+- [x] Automated version bumping (major/minor/patch)
+- [x] Custom change messages for uploads
+- [ ] Compare any two versions
+- [ ] Tags for stable releases
+- [ ] Branch-like development (named versions)
+
+**Implementation**:
+```bash
+# Patch bump (1.0.0 -> 1.0.1) - default
+fmcp server push <id>
+
+# Minor bump (1.0.0 -> 1.1.0)
+fmcp server push <id> --minor
+
+# Major bump (1.0.0 -> 2.0.0)
+fmcp server push <id> --major
+
+# With custom message
+fmcp server push <id> --major -m "Breaking changes: New API structure"
+```
+
+#### 5.2 Performance Optimizations ⚡ PARTIAL
+
+**Priority**: MEDIUM  
+**Status**: Partial Implementation
+
+- [x] Progress bars for uploads (with percentage and file size)
+- [ ] Delta uploads (only changed files)
+- [ ] Compression optimization
+- [ ] Parallel file processing
+- [ ] Caching for faster operations
+
+**Implementation**:
+- Upload progress now shows: "Uploading ServerName (2.45 MB) - 67%"
+- Real-time progress callback during file upload
+- File size display in human-readable format
+
+#### 5.3 Enhanced Diff & Merge (Future)
 
 **Priority**: MEDIUM  
 **Timeline**: Week 4-5
@@ -409,11 +533,12 @@ ChangeHistoryModal now handles both formats:
 - [ ] Merge conflict markers
 
 **Potential Tools**:
+
 - diff-match-patch for text diffing
 - merge for three-way merges
 - blessed for TUI interface
 
-#### 4.2 Collaboration Features (Future)
+#### 5.2 Collaboration Features (Future)
 
 **Priority**: LOW  
 **Timeline**: Week 6+
@@ -424,7 +549,7 @@ ChangeHistoryModal now handles both formats:
 - [ ] Review/approval workflow
 - [ ] Merge requests
 
-#### 4.3 Performance Optimizations (Future)
+#### 5.3 Performance Optimizations (Future)
 
 **Priority**: LOW  
 **Timeline**: Ongoing
@@ -435,7 +560,7 @@ ChangeHistoryModal now handles both formats:
 - [ ] Caching for faster operations
 - [ ] Progress bars for large uploads
 
-#### 4.4 Enhanced Version Control (Future)
+#### 5.4 Enhanced Version Control (Future)
 
 **Priority**: MEDIUM  
 **Timeline**: Week 5-6
@@ -485,8 +610,8 @@ ChangeHistoryModal now handles both formats:
        v
 ┌──────────────────────┐
 │   CLI Login          │
-│   fusion-mcp auth    │
-│   login              │
+│   fmcp auth login    │
+│                      │
 └──────┬───────────────┘
        │
        │ 4. Stores in config
@@ -541,8 +666,9 @@ ChangeHistoryModal now handles both formats:
 ### File Operations Flow
 
 **Pull (Download)**
+
 ```
-CLI: fusion-mcp server pull <id>
+CLI: fmcp server pull <id>
   │
   ├─> GET /api/custom-servers/:id/download
   │   └─> Generate ZIP from DB fields
@@ -557,8 +683,9 @@ CLI: fusion-mcp server pull <id>
 ```
 
 **Push (Upload)**
+
 ```
-CLI: fusion-mcp server push <id>
+CLI: fmcp server push <id>
   │
   ├─> Check for .fusion-mcp-metadata.json
   │
@@ -582,6 +709,7 @@ CLI: fusion-mcp server push <id>
 ### Database Schema
 
 **api_tokens Collection**
+
 ```json
 {
   "id": "token_1697123456789_abc123",
@@ -596,6 +724,7 @@ CLI: fusion-mcp server push <id>
 ```
 
 **custom_servers Collection**
+
 ```json
 {
   "id": "custom-1760718900979-jkr6ryxtu",
@@ -636,29 +765,34 @@ CLI: fusion-mcp server push <id>
 ### ✅ Completed Tests
 
 1. **Authentication Flow** ✅
+
    - Token generation via Web UI
    - CLI login with API token
    - Auth status verification
    - Token validation in API calls
 
 2. **Workspace Operations** ✅
+
    - List workspaces
    - Switch workspace
    - Display current workspace
 
 3. **Server List Operations** ✅
+
    - List all servers
    - Full ID display (default)
    - Short ID display (--short-id flag)
    - Empty state handling
 
 4. **Server Pull (Download)** ✅
+
    - Binary ZIP download
    - File extraction
    - Metadata creation
    - Success confirmation
 
 5. **Server Push (Upload)** ✅
+
    - ZIP creation from local files
    - Nested directory detection
    - Package.json validation
@@ -677,16 +811,19 @@ CLI: fusion-mcp server push <id>
 ### 🔄 In Progress Tests
 
 7. **Server Status** - NEXT
+
    - Local vs remote comparison
    - File change detection
    - Sync state display
 
 8. **Rollback After Upload** - NEXT
+
    - Multiple version pushes
    - Rollback to previous version
    - Verify files restored
 
 9. **Error Scenarios** - NEXT
+
    - Invalid ZIP upload
    - Missing package.json
    - Unauthorized access
@@ -701,18 +838,18 @@ CLI: fusion-mcp server push <id>
 
 **Last Test Run**: October 18, 2025
 
-| Test Case | Status | Notes |
-|-----------|--------|-------|
-| Token Generation | ✅ Pass | Format: mcp_[64-hex] |
-| CLI Login | ✅ Pass | Stores in config correctly |
-| Workspace List | ✅ Pass | Shows 2 workspaces |
-| Server List | ✅ Pass | Shows 4 servers, full IDs |
-| Server Pull | ✅ Pass | Downloaded to ./servers/ |
-| Server Push | ✅ Pass | Version 1.0.0 → 1.0.1 |
-| History Display | ✅ Pass | Both UI and CLI formats |
+| Test Case           | Status  | Notes                         |
+| ------------------- | ------- | ----------------------------- |
+| Token Generation    | ✅ Pass | Format: mcp\_[64-hex]         |
+| CLI Login           | ✅ Pass | Stores in config correctly    |
+| Workspace List      | ✅ Pass | Shows 2 workspaces            |
+| Server List         | ✅ Pass | Shows 4 servers, full IDs     |
+| Server Pull         | ✅ Pass | Downloaded to ./servers/      |
+| Server Push         | ✅ Pass | Version 1.0.0 → 1.0.1         |
+| History Display     | ✅ Pass | Both UI and CLI formats       |
 | Nested Dir Handling | ✅ Pass | Detects and uses correct path |
-| Database Updates | ✅ Pass | Correct collection/fields |
-| Frontend Display | ✅ Pass | Shows uploaded server |
+| Database Updates    | ✅ Pass | Correct collection/fields     |
+| Frontend Display    | ✅ Pass | Shows uploaded server         |
 
 ---
 
@@ -721,26 +858,32 @@ CLI: fusion-mcp server push <id>
 ### 🐛 Resolved Issues
 
 1. **Next.js 15 Async Params** ✅ FIXED
+
    - Error: "Route used `params.id`. `params` should be awaited"
    - Fix: Changed params type to Promise and await before use
 
 2. **MongoDB Collection Name** ✅ FIXED
+
    - Error: Collection "customServers" not found
    - Fix: Changed to "custom_servers" (underscore)
 
 3. **MongoDB ObjectId vs Custom ID** ✅ FIXED
+
    - Error: "input must be a 24 character hex string"
    - Fix: Use `id` field instead of `_id`
 
 4. **User Identifier Mismatch** ✅ FIXED
+
    - Error: "Server not found"
    - Fix: Use `userEmail` instead of `userId`
 
 5. **Package.json Not Found** ✅ FIXED
+
    - Error: "Invalid package: package.json not found"
    - Fix: Detect nested directory from extraction
 
 6. **Frontend Not Showing Servers** ✅ FIXED
+
    - Error: UI blank despite API returning data
    - Fix: Check `data.data || data.servers`
 
@@ -759,6 +902,7 @@ CLI: fusion-mcp server push <id>
 ### Immediate (Week 4)
 
 1. **Complete Remaining Tests**
+
    - [ ] Test server status command functionality
    - [ ] Test rollback feature with multiple versions
    - [ ] Test error scenarios (invalid ZIP, auth failures, etc.)
@@ -766,6 +910,7 @@ CLI: fusion-mcp server push <id>
    - [ ] Test concurrent push operations
 
 2. **Documentation Updates**
+
    - [ ] Update TESTING-CLI-UPLOAD.md with actual test results
    - [ ] Create troubleshooting guide from encountered issues
    - [ ] Document all CLI commands with examples
@@ -780,12 +925,14 @@ CLI: fusion-mcp server push <id>
 ### Short Term (Week 5-6)
 
 4. **Enhanced Features**
+
    - [ ] Better diff visualization in status command
    - [ ] Interactive conflict resolution
    - [ ] Automated version bumping options (--major, --minor)
    - [ ] Batch operations (push multiple servers)
 
 5. **Performance**
+
    - [ ] Implement delta uploads (only changed files)
    - [ ] Add compression optimization
    - [ ] Add caching for faster repeated operations
@@ -800,12 +947,14 @@ CLI: fusion-mcp server push <id>
 ### Long Term (Month 2+)
 
 7. **Collaboration**
+
    - [ ] Server sharing between users
    - [ ] Team workspace integration
    - [ ] Review/approval workflows
    - [ ] Comment threads on changes
 
 8. **CI/CD Integration**
+
    - [ ] GitHub Actions for automated testing
    - [ ] Automated deployments
    - [ ] Version tagging
@@ -824,12 +973,14 @@ CLI: fusion-mcp server push <id>
 ### Backend (MCP Hub)
 
 **Authentication & Tokens**
+
 - `src/lib/auth/token-utils.ts` - Token verification middleware
 - `src/app/api/tokens/generate/route.ts` - Token generation
 - `src/app/api/tokens/route.ts` - Token list/delete
 - `src/components/settings/TokenManagement.tsx` - Token UI
 
 **Custom Server APIs**
+
 - `src/app/api/custom-servers/route.ts` - List servers
 - `src/app/api/custom-servers/[id]/route.ts` - Get/update/delete
 - `src/app/api/custom-servers/[id]/download/route.ts` - Download ZIP
@@ -837,6 +988,7 @@ CLI: fusion-mcp server push <id>
 - `src/app/api/custom-servers/[id]/rollback/route.ts` - Rollback version
 
 **UI Components**
+
 - `src/components/custom-server/CustomServerManagement.tsx` - Server list
 - `src/components/custom-server/ChangeHistoryModal.tsx` - History display
 - `src/app/settings/page.tsx` - Settings page
@@ -846,16 +998,19 @@ CLI: fusion-mcp server push <id>
 ### CLI (fusion-mcp-cli)
 
 **Commands**
+
 - `src/commands/auth.ts` - Authentication commands
 - `src/commands/workspace.ts` - Workspace commands
 - `src/commands/server.ts` - Server commands
 
 **Utilities**
+
 - `src/utils/config.ts` - Configuration management
 - `src/utils/file.ts` - File operations (download, extract, ZIP)
 - `src/api/client.ts` - API client with axios
 
 **Entry Point**
+
 - `src/index.ts` - CLI entry point with commander
 
 ### Documentation
@@ -918,13 +1073,35 @@ CLI: fusion-mcp server push <id>
 
 ## Changelog
 
+### October 21, 2025 - Part 2
+
+- ✅ **Enhanced Version Control**: Implemented automated version bumping
+  - Added `--major`, `--minor`, `--patch` flags to `fmcp server push`
+  - Backend now accepts `versionBump` parameter
+  - Custom change messages with `-m` flag
+- ✅ **Performance Optimization**: Added upload progress indicators
+  - Real-time progress percentage during uploads
+  - File size display in MB
+  - Progress callback integration with axios
+- ✅ **Phase 5 Features Started**: Core version control and performance features
+
+### October 21, 2025 - Part 1
+
+- ✅ **CLI Rebranding**: Renamed command from `fusion-mcp` to `fmcp`
+- ✅ Updated all documentation files with new command name
+- ✅ Updated package.json bin configuration
+- ✅ Updated all error and help messages
+- ✅ Phase 4 completed (CLI Rebranding)
+
 ### October 18, 2025
+
 - ✅ Fixed history modal display issues (date, email, days calculation)
 - ✅ Added support for both history entry formats (UI and CLI)
 - ✅ Completed comprehensive testing of pull/push workflow
 - ✅ Created this progress tracking document
 
 ### October 17, 2025
+
 - ✅ Completed server push (upload) implementation
 - ✅ Fixed Next.js 15 async params compatibility
 - ✅ Fixed MongoDB collection and field name issues
@@ -934,17 +1111,20 @@ CLI: fusion-mcp server push <id>
 - ✅ Created change history entries for uploads
 
 ### October 16, 2025
+
 - ✅ Completed server pull (download) implementation
 - ✅ Implemented dual authentication system
 - ✅ Created Settings page with token management
 - ✅ Moved token endpoints from /api/auth/tokens to /api/tokens
 
 ### October 15, 2025
+
 - ✅ Implemented API token generation and storage
 - ✅ Created CLI authentication flow
 - ✅ Built workspace management commands
 
 ### October 14, 2025
+
 - ✅ Created CLI package structure
 - ✅ Implemented basic command framework
 - ✅ Set up configuration management
