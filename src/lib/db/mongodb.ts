@@ -68,7 +68,7 @@ export async function getRatingsCollection() {
 
 export async function getCustomServersCollection() {
   const db = await getDatabase();
-  return db.collection("custom_mcp_servers");
+  return db.collection("custom_servers");
 }
 
 export async function getAnalyticsCollection() {

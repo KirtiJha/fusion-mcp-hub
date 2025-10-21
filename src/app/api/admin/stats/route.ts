@@ -23,25 +23,42 @@ export async function GET() {
       totalProfiles,
       recentUsers,
       activeUsers,
-      serversPerCategory,
     ] = await Promise.all([
       db.collection("users").countDocuments(),
       db.collection("mcp_servers").countDocuments(),
-      db.collection("custom_mcp_servers").countDocuments(),
+      db.collection("custom_servers").countDocuments(),
       db.collection("project_profiles").countDocuments(),
       db.collection("users").find().sort({ createdAt: -1 }).limit(7).toArray(),
       db.collection("users").countDocuments({
         lastLogin: { $gte: new Date(Date.now() - 7 * 24 * 60 * 60 * 1000) },
       }),
-      db
-        .collection("custom_mcp_servers")
-        .aggregate([
-          { $group: { _id: "$userId", count: { $sum: 1 } } },
-          { $sort: { count: -1 } },
-          { $limit: 10 },
-        ])
-        .toArray(),
     ]);
+
+    // Get top contributors with user details (using lookup/join)
+    const topContributors = await db
+      .collection("custom_servers")
+      .aggregate([
+        { $group: { _id: "$userEmail", count: { $sum: 1 } } },
+        { $sort: { count: -1 } },
+        { $limit: 10 },
+        {
+          $lookup: {
+            from: "users",
+            localField: "_id",
+            foreignField: "email",
+            as: "userInfo",
+          },
+        },
+        {
+          $project: {
+            email: "$_id",
+            count: 1,
+            name: { $arrayElemAt: ["$userInfo.name", 0] },
+            userId: { $arrayElemAt: ["$userInfo._id", 0] },
+          },
+        },
+      ])
+      .toArray();
 
     // Get user growth over last 30 days
     const thirtyDaysAgo = new Date(Date.now() - 30 * 24 * 60 * 60 * 1000);
@@ -63,7 +80,7 @@ export async function GET() {
 
     // Get custom server activity over last 30 days
     const serverActivity = await db
-      .collection("custom_mcp_servers")
+      .collection("custom_servers")
       .aggregate([
         { $match: { createdAt: { $gte: thirtyDaysAgo } } },
         {
@@ -118,8 +135,10 @@ export async function GET() {
             provider: item._id || "unknown",
             count: item.count,
           })),
-          topContributors: serversPerCategory.map((item) => ({
-            userId: item._id,
+          topContributors: topContributors.map((item) => ({
+            userId: item.userId?.toString() || item.email,
+            email: item.email,
+            name: item.name || "Unknown User",
             count: item.count,
           })),
         },

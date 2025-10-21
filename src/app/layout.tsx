@@ -5,6 +5,7 @@ import { MCPProvider } from "@/contexts/MCPContext";
 import { ServersProvider } from "@/contexts/ServersContext";
 import { WorkspaceProvider } from "@/contexts/WorkspaceContext";
 import { GlobalLoadingIndicator } from "@/components/GlobalLoadingIndicator";
+import { FeedbackButton } from "@/components/FeedbackButton";
 import { Toaster } from "sonner";
 import NextAuthSessionProvider from "@/components/SessionProvider";
 import { auth } from "@/auth";
@@ -74,6 +75,7 @@ export default async function RootLayout({
                 <MCPProvider>{children}</MCPProvider>
               </ServersProvider>
             </WorkspaceProvider>
+            <FeedbackButton />
           </div>
           <Toaster />
         </NextAuthSessionProvider>

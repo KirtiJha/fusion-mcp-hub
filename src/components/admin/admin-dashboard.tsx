@@ -18,7 +18,9 @@ import {
   BarChart3,
   Calendar,
   PieChart,
+  MessageSquare,
 } from "lucide-react";
+import { FeedbackTab } from "@/components/admin/FeedbackTab";
 import { Input } from "@/components/ui/input";
 import {
   Select,
@@ -58,7 +60,7 @@ interface AdminStats {
     userGrowth: { date: string; count: number }[];
     serverActivity: { date: string; count: number }[];
     providerDistribution: { provider: string; count: number }[];
-    topContributors: { userId: string; count: number }[];
+    topContributors: { userId: string; email: string; name: string; count: number }[];
   };
   recent: { users: User[] };
 }
@@ -251,6 +253,13 @@ export function AdminDashboard() {
               User Management
             </TabsTrigger>
             <TabsTrigger
+              value="feedback"
+              className="data-[state=active]:bg-slate-700"
+            >
+              <MessageSquare className="w-4 h-4 mr-2" />
+              Feedback
+            </TabsTrigger>
+            <TabsTrigger
               value="analytics"
               className="data-[state=active]:bg-slate-700"
             >
@@ -391,6 +400,10 @@ export function AdminDashboard() {
             </Card>
           </TabsContent>
 
+          <TabsContent value="feedback" className="space-y-6">
+            <FeedbackTab />
+          </TabsContent>
+
           <TabsContent value="analytics" className="space-y-6">
             <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
               <Card className="bg-slate-800/30 border-slate-700 backdrop-blur-sm">
@@ -415,7 +428,7 @@ export function AdminDashboard() {
                             <div
                               className="bg-gradient-to-r from-blue-500 to-purple-500 h-full flex items-center justify-end pr-2 text-white text-xs font-medium"
                               style={{
-                                width: `\${Math.min((item.count / Math.max(...stats.charts.userGrowth.map(d => d.count), 1)) * 100, 100)}%`,
+                                width: `${Math.min((item.count / Math.max(...stats.charts.userGrowth.map(d => d.count), 1)) * 100, 100)}%`,
                                 minWidth: item.count > 0 ? "40px" : "0",
                               }}
                             >
@@ -453,7 +466,7 @@ export function AdminDashboard() {
                               <div
                                 className="bg-gradient-to-r from-green-500 to-emerald-500 h-full flex items-center justify-end pr-2 text-white text-xs font-medium"
                                 style={{
-                                  width: `\${Math.min((item.count / Math.max(...stats.charts.serverActivity.map(d => d.count), 1)) * 100, 100)}%`,
+                                  width: `${Math.min((item.count / Math.max(...stats.charts.serverActivity.map(d => d.count), 1)) * 100, 100)}%`,
                                   minWidth: item.count > 0 ? "40px" : "0",
                                 }}
                               >
@@ -521,7 +534,6 @@ export function AdminDashboard() {
                       stats.charts.topContributors
                         .slice(0, 5)
                         .map((item, index) => {
-                          const user = users.find((u) => u._id === item.userId);
                           return (
                             <div
                               key={index}
@@ -533,10 +545,10 @@ export function AdminDashboard() {
                                 </div>
                                 <div>
                                   <div className="text-sm font-medium text-white">
-                                    {user?.name || "Unknown User"}
+                                    {item.name}
                                   </div>
                                   <div className="text-xs text-slate-400">
-                                    {user?.email || "No email"}
+                                    {item.email}
                                   </div>
                                 </div>
                               </div>
@@ -587,7 +599,7 @@ export function AdminDashboard() {
                       </div>
                       <div className="flex items-center space-x-3">
                         <Badge
-                          className={`\${providerColors[user.provider] || "bg-gray-500"} text-white border-0`}
+                          className={`${providerColors[user.provider] || "bg-gray-500/20 text-gray-400 border-gray-500/50"}`}
                         >
                           {user.provider}
                         </Badge>
