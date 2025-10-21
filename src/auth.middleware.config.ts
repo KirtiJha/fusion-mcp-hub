@@ -4,44 +4,22 @@ import Google from "next-auth/providers/google";
 
 // Edge-compatible auth config for middleware (no MongoDB/crypto)
 const providers: Provider[] = [
-  // IBM W3 SSO Provider
-  {
-    id: "ibmw3id",
-    name: "IBM W3ID",
-    type: "oauth",
-    authorization: process.env.AUTHORIZATION_BASE_URL,
-    token: process.env.TOKEN_URL,
-    userinfo: process.env.USERINFO_URL,
-    clientId: process.env.OIDC_CLIENT_ID,
-    clientSecret: process.env.OIDC_CLIENT_SECRET,
-    issuer: process.env.ISSUER_URL,
-    profile(profile) {
-      return {
-        id: profile.sub,
-        name: profile.name,
-        email: profile.email,
-        image: profile.uid,
-      };
-    },
-    allowDangerousEmailAccountLinking: true,
-  },
-  // GitHub Enterprise Provider
+  // GitHub Provider (Public GitHub)
   {
     id: "github",
-    name: "GitHub Enterprise",
+    name: "GitHub",
     type: "oauth",
     authorization: {
-      url: `${process.env.GITHUB_URL}/login/oauth/authorize`,
+      url: "https://github.com/login/oauth/authorize",
       params: {
-        scope: "read:user user:email read:org repo",
-        redirect_uri: `${process.env.NEXTAUTH_URL}/api/auth/callback/github`,
+        scope: "read:user user:email",
       },
     },
     token: {
-      url: `${process.env.GITHUB_URL}/login/oauth/access_token`,
+      url: "https://github.com/login/oauth/access_token",
     },
     userinfo: {
-      url: `${process.env.GITHUB_URL}/api/v3/user`,
+      url: "https://api.github.com/user",
     },
     clientId: process.env.GITHUB_ID,
     clientSecret: process.env.GITHUB_SECRET,

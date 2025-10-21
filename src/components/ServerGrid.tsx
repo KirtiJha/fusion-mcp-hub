@@ -1,4 +1,4 @@
-'use client';
+"use client";
 
 import { useRouter } from "next/navigation";
 import { useState, useEffect } from "react";
@@ -26,11 +26,14 @@ interface ServerGridProps {
   initialSession: Session | null;
 }
 
-export function ServerGrid({ initialServers, initialSession }: ServerGridProps) {
+export function ServerGrid({
+  initialServers,
+  initialSession,
+}: ServerGridProps) {
   const router = useRouter();
   const { currentWorkspace } = useWorkspaceContext();
   const [isLoaded, setIsLoaded] = useState(false);
-  
+
   const {
     customServers,
     isLoading: customLoading,
@@ -55,7 +58,11 @@ export function ServerGrid({ initialServers, initialSession }: ServerGridProps) 
     <>
       {/* Unauthenticated Section */}
       {!initialSession && initialServers.length > 0 && (
-        <section className={`max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12 relative min-h-[600px] transition-opacity duration-500 ${isLoaded ? 'opacity-100' : 'opacity-0'}`}>
+        <section
+          className={`max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12 relative min-h-[600px] transition-opacity duration-500 ${
+            isLoaded ? "opacity-100" : "opacity-0"
+          }`}
+        >
           <div className="mb-8">
             <h2 className="text-2xl font-bold text-white mb-2">
               Featured MCP Servers
@@ -86,11 +93,12 @@ export function ServerGrid({ initialServers, initialSession }: ServerGridProps) 
                     Unlock the Full Experience
                   </h3>
                   <p className="text-slate-300">
-                    Sign in to browse servers, create custom configurations, and collaborate with your team
+                    Sign in to browse servers, create custom configurations, and
+                    collaborate with your team
                   </p>
                 </div>
                 <Link href="/api/auth/signin">
-                  <Button 
+                  <Button
                     size="lg"
                     className="bg-gradient-to-r from-blue-500 to-purple-500 hover:from-blue-600 hover:to-purple-600 text-white font-semibold px-8 py-6 text-lg shadow-xl hover:shadow-purple-500/25 transition-all duration-300"
                   >
@@ -120,7 +128,9 @@ export function ServerGrid({ initialServers, initialSession }: ServerGridProps) 
               </div>
               <div className="flex items-center gap-3">
                 <AddServerFromGitHubModal />
-                {initialSession?.user?.role === "admin" && <AddServerFromJSONModal />}
+                {initialSession?.user?.role === "admin" && (
+                  <AddServerFromJSONModal />
+                )}
               </div>
             </div>
 
