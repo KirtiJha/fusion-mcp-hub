@@ -1,6 +1,6 @@
 "use client";
 
-import { motion } from "framer-motion";
+import { MotionDiv } from "@/lib/motion";
 
 interface ServerDetailTabsProps {
   activeTab: "overview" | "tools" | "installation" | "testing";
@@ -36,7 +36,7 @@ export default function ServerDetailTabs({
             >
               {tab.label}
               {activeTab === tab.id && (
-                <motion.div
+                <MotionDiv
                   layoutId="activeTab"
                   className="absolute bottom-0 left-0 right-0 h-1 bg-gradient-to-r from-blue-500 to-purple-500 rounded-full shadow-lg"
                   initial={false}

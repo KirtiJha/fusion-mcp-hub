@@ -1,6 +1,6 @@
 "use client";
 
-import { motion } from "framer-motion";
+import { MotionDiv } from "@/lib/motion";
 import { useState } from "react";
 import { Globe, Zap, Monitor } from "lucide-react";
 import type { MCPServer, MCPServerDocument } from "@/types/community";
@@ -46,7 +46,7 @@ export default function MCPServerCard({
   };
 
   return (
-    <motion.div
+    <MotionDiv
       initial={{ opacity: 0, y: 20 }}
       animate={{ opacity: 1, y: 0 }}
       transition={{ duration: 0.4, delay: index * 0.05 }}
@@ -148,12 +148,12 @@ export default function MCPServerCard({
         </div>
 
         {/* Hover Effect Overlay */}
-        <motion.div
+        <MotionDiv
           className="absolute inset-0 bg-gradient-to-r from-blue-500/5 to-purple-500/5 rounded-2xl opacity-0 group-hover:opacity-100 transition-opacity duration-300 pointer-events-none"
           initial={false}
           animate={{ opacity: isHovered ? 1 : 0 }}
         />
       </div>
-    </motion.div>
+    </MotionDiv>
   );
 }

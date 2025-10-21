@@ -1,6 +1,6 @@
 'use client'
 
-import { motion } from 'framer-motion'
+import { MotionDiv,MotionButton } from '@/lib/motion';
 import { 
   Download, 
   Terminal, 
@@ -75,14 +75,14 @@ export function GetStarted() {
 
       <div className="max-w-7xl mx-auto px-4 relative z-10">
         {/* Header */}
-        <motion.div
+        <MotionDiv
           initial={{ opacity: 0, y: 30 }}
           whileInView={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.8 }}
           viewport={{ once: true }}
           className="text-center mb-20"
         >
-          <motion.div
+          <MotionDiv
             initial={{ opacity: 0, scale: 0.8 }}
             whileInView={{ opacity: 1, scale: 1 }}
             transition={{ duration: 0.6 }}
@@ -91,7 +91,7 @@ export function GetStarted() {
           >
             <Rocket className="w-5 h-5 text-green-400 mr-2" />
             <span className="text-gray-300 font-medium">Quick Setup</span>
-          </motion.div>
+          </MotionDiv>
           
           <h2 className="text-4xl sm:text-5xl font-bold text-white mb-6">
             Get Started in
@@ -103,12 +103,12 @@ export function GetStarted() {
             Follow these simple steps to set up and start using our MCP servers 
             for enhanced Salesforce development workflows.
           </p>
-        </motion.div>
+        </MotionDiv>
 
         {/* Steps Grid */}
         <div className="grid grid-cols-1 lg:grid-cols-2 xl:grid-cols-4 gap-8 mb-20">
           {steps.map((step, index) => (
-            <motion.div
+            <MotionDiv
               key={step.title}
               initial={{ opacity: 0, y: 40 }}
               whileInView={{ opacity: 1, y: 0 }}
@@ -133,13 +133,13 @@ export function GetStarted() {
                 {/* Content */}
                 <div className="relative z-10 p-8">
                   {/* Icon */}
-                  <motion.div
+                  <MotionDiv
                     whileHover={{ scale: 1.1, rotate: 5 }}
                     transition={{ duration: 0.3 }}
                     className={`inline-flex p-4 rounded-2xl bg-gradient-to-r ${step.color} mb-6 shadow-2xl`}
                   >
                     <step.icon className="w-8 h-8 text-white" />
-                  </motion.div>
+                  </MotionDiv>
                   
                   {/* Title */}
                   <h3 className="text-xl font-bold text-white mb-4 group-hover:text-white transition-colors">
@@ -158,19 +158,19 @@ export function GetStarted() {
                 </div>
 
                 {/* Hover Overlay */}
-                <motion.div
+                <MotionDiv
                   initial={{ opacity: 0 }}
                   whileHover={{ opacity: 1 }}
                   transition={{ duration: 0.3 }}
                   className={`absolute inset-0 bg-gradient-to-br ${step.color} opacity-5 pointer-events-none rounded-2xl`}
                 />
               </div>
-            </motion.div>
+            </MotionDiv>
           ))}
         </div>
 
         {/* Benefits Section */}
-        <motion.div
+        <MotionDiv
           initial={{ opacity: 0, y: 30 }}
           whileInView={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.8, delay: 0.3 }}
@@ -178,7 +178,7 @@ export function GetStarted() {
           className="text-center"
         >
           <div className="glass-effect rounded-3xl shadow-2xl backdrop-blur-xl p-12">
-            <motion.div
+            <MotionDiv
               initial={{ opacity: 0, scale: 0.8 }}
               whileInView={{ opacity: 1, scale: 1 }}
               transition={{ duration: 0.6 }}
@@ -187,7 +187,7 @@ export function GetStarted() {
             >
               <Sparkles className="w-5 h-5 text-green-400 mr-2" />
               <span className="text-gray-300 font-medium">What You&apos;ll Get</span>
-            </motion.div>
+            </MotionDiv>
             
             <h3 className="text-3xl font-bold text-white mb-8">
               Everything You Need for
@@ -198,7 +198,7 @@ export function GetStarted() {
             
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 max-w-4xl mx-auto mb-12">
               {benefits.map((benefit, index) => (
-                <motion.div
+                <MotionDiv
                   key={benefit}
                   initial={{ opacity: 0, x: -20 }}
                   whileInView={{ opacity: 1, x: 0 }}
@@ -208,63 +208,63 @@ export function GetStarted() {
                 >
                   <CheckCircle className="w-5 h-5 text-green-400 flex-shrink-0" />
                   <span className="text-gray-300 font-medium">{benefit}</span>
-                </motion.div>
+                </MotionDiv>
               ))}
             </div>
 
             {/* CTA Buttons */}
             <div className="flex flex-col sm:flex-row gap-4 justify-center mb-12">
-              <motion.button
+              <MotionButton
                 whileHover={{ scale: 1.05 }}
                 whileTap={{ scale: 0.95 }}
                 className="inline-flex items-center px-8 py-4 bg-gradient-to-r from-blue-500 to-purple-600 text-white font-bold rounded-2xl shadow-2xl hover:shadow-blue-500/25 transition-all duration-300 group"
               >
                 <Download className="w-5 h-5 mr-2" />
                 <span>Download Now</span>
-                <motion.div
+                <MotionDiv
                   whileHover={{ x: 5 }}
                   transition={{ duration: 0.2 }}
                 >
                   <ArrowRight className="w-5 h-5 ml-2" />
-                </motion.div>
-              </motion.button>
+                </MotionDiv>
+              </MotionButton>
               
-              <motion.button
+              <MotionButton
                 whileHover={{ scale: 1.05 }}
                 whileTap={{ scale: 0.95 }}
                 className="inline-flex items-center px-8 py-4 glass-effect text-gray-200 rounded-2xl shadow-lg hover:shadow-blue-500/10 transition-all duration-300 font-bold group"
               >
                 <BookOpen className="w-5 h-5 mr-2" />
                 <span>View Documentation</span>
-              </motion.button>
+              </MotionButton>
             </div>
 
             {/* Stats */}
             <div className="grid grid-cols-3 gap-8 max-w-md mx-auto">
-              <motion.div
+              <MotionDiv
                 whileHover={{ scale: 1.05 }}
                 className="text-center"
               >
                 <div className="text-3xl font-bold text-gradient bg-gradient-to-r from-blue-400 to-cyan-400 bg-clip-text text-transparent">3</div>
                 <div className="text-sm text-gray-400">MCP Servers</div>
-              </motion.div>
-              <motion.div
+              </MotionDiv>
+              <MotionDiv
                 whileHover={{ scale: 1.05 }}
                 className="text-center"
               >
                 <div className="text-3xl font-bold text-gradient bg-gradient-to-r from-green-400 to-emerald-400 bg-clip-text text-transparent">59+</div>
                 <div className="text-sm text-gray-400">Tools</div>
-              </motion.div>
-              <motion.div
+              </MotionDiv>
+              <MotionDiv
                 whileHover={{ scale: 1.05 }}
                 className="text-center"
               >
                 <div className="text-3xl font-bold text-gradient bg-gradient-to-r from-purple-400 to-pink-400 bg-clip-text text-transparent">100%</div>
                 <div className="text-sm text-gray-400">Open Source</div>
-              </motion.div>
+              </MotionDiv>
             </div>
           </div>
-        </motion.div>
+        </MotionDiv>
       </div>
     </section>
   )

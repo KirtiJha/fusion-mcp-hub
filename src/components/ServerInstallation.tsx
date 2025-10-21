@@ -1,6 +1,6 @@
 "use client";
 
-import { motion } from "framer-motion";
+import { MotionDiv } from "@/lib/motion";
 import { Copy, Check, Package } from "lucide-react";
 import { useState } from "react";
 import type { MCPServer } from "@/types/community";
@@ -69,7 +69,7 @@ export default function ServerInstallation({
   };
 
   return (
-    <motion.div
+    <MotionDiv
       initial={{ opacity: 0, y: 20 }}
       animate={{ opacity: 1, y: 0 }}
       className="max-w-6xl mx-auto px-6 py-8"
@@ -88,7 +88,7 @@ export default function ServerInstallation({
           </div>
 
           {installSteps.map((step, index) => (
-            <motion.div
+            <MotionDiv
               key={index}
               initial={{ opacity: 0, y: 20 }}
               animate={{ opacity: 1, y: 0 }}
@@ -127,7 +127,7 @@ export default function ServerInstallation({
                   </div>
                 </div>
               </div>
-            </motion.div>
+            </MotionDiv>
           ))}
         </div>
 
@@ -186,6 +186,6 @@ export default function ServerInstallation({
           </div>
         </div>
       </div>
-    </motion.div>
+    </MotionDiv>
   );
 }

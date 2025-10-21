@@ -1,6 +1,5 @@
 "use client";
 
-import { motion } from "framer-motion";
 import { useState } from "react";
 import {
   Code,
@@ -13,6 +12,7 @@ import {
 } from "lucide-react";
 import { Logo } from "@/components/Logo";
 import type { MCPServer } from "@/types/community";
+import { MotionDiv, MotionP, MotionA } from "@/lib/motion";
 
 interface HeroProps {
   servers?: MCPServer[];
@@ -34,7 +34,7 @@ export function Hero({ servers = [], isLoading = false }: HeroProps) {
       <div className="relative z-10 max-w-6xl mx-auto px-4 py-20">
         <div className="w-full">
           {/* Badge */}
-          <motion.div
+          <MotionDiv
             initial={{ opacity: 0, scale: 0.8, y: 20 }}
             animate={{ opacity: 1, scale: 1, y: 0 }}
             transition={{ duration: 0.8, ease: "easeOut" }}
@@ -47,10 +47,10 @@ export function Hero({ servers = [], isLoading = false }: HeroProps) {
               </span>
               <div className="ml-2 w-1.5 h-1.5 bg-green-400 rounded-full animate-pulse"></div>
             </div>
-          </motion.div>
+          </MotionDiv>
 
           {/* Main Heading */}
-          <motion.div
+          <MotionDiv
             initial={{ opacity: 0, y: 30 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 1, delay: 0.2, ease: "easeOut" }}
@@ -68,10 +68,10 @@ export function Hero({ servers = [], isLoading = false }: HeroProps) {
                 </h1>
               </div>
             </div>
-          </motion.div>
+          </MotionDiv>
 
           {/* Subtitle */}
-          <motion.p
+          <MotionP
             initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.8, delay: 0.5 }}
@@ -87,10 +87,10 @@ export function Hero({ servers = [], isLoading = false }: HeroProps) {
               ready-to-use packages
             </span>{" "}
             to extend your AI tools with specialized capabilities.
-          </motion.p>
+          </MotionP>
 
           {/* Feature Pills */}
-          <motion.div
+          <MotionDiv
             initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.8, delay: 0.7 }}
@@ -102,7 +102,7 @@ export function Hero({ servers = [], isLoading = false }: HeroProps) {
               { icon: Bot, label: "Dev Tools", color: "purple" },
               { icon: Zap, label: "Business Tools", color: "green" },
             ].map((feature, index) => (
-              <motion.div
+              <MotionDiv
                 key={feature.label}
                 initial={{ opacity: 0, scale: 0.8 }}
                 animate={{ opacity: 1, scale: 1 }}
@@ -117,18 +117,18 @@ export function Hero({ servers = [], isLoading = false }: HeroProps) {
                     {feature.label}
                   </span>
                 </div>
-              </motion.div>
+              </MotionDiv>
             ))}
-          </motion.div>
+          </MotionDiv>
 
           {/* CTA Buttons */}
-          <motion.div
+          <MotionDiv
             initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.8, delay: 1 }}
             className="flex flex-col sm:flex-row gap-3 justify-center items-center mb-12"
           >
-            <motion.a
+            <MotionA
               href="/composition"
               whileHover={{ scale: 1.05 }}
               whileTap={{ scale: 0.95 }}
@@ -143,9 +143,9 @@ export function Hero({ servers = [], isLoading = false }: HeroProps) {
               <div className="relative text-xs text-blue-100 mt-1 text-center">
                 AI-Powered Workflow Builder
               </div>
-            </motion.a>
+            </MotionA>
 
-            <motion.a
+            <MotionA
               href="/servers"
               whileHover={{ scale: 1.05 }}
               whileTap={{ scale: 0.95 }}
@@ -155,11 +155,11 @@ export function Hero({ servers = [], isLoading = false }: HeroProps) {
                 <Code className="w-4 h-4 mr-2 text-green-400" />
                 Browse Servers
               </div>
-            </motion.a>
-          </motion.div>
+            </MotionA>
+          </MotionDiv>
 
           {/* Stats */}
-          <motion.div
+          <MotionDiv
             initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.8, delay: 1.2 }}
@@ -189,11 +189,11 @@ export function Hero({ servers = [], isLoading = false }: HeroProps) {
                 </div>
               </div>
             </div>
-          </motion.div>
+          </MotionDiv>
 
           {/* Quick Start Instructions - Hidden */}
           {false && (
-            <motion.div
+            <MotionDiv
               initial={{ opacity: 0, y: 30 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.8, delay: 1.4 }}
@@ -223,7 +223,7 @@ export function Hero({ servers = [], isLoading = false }: HeroProps) {
                 </div>
 
                 {isQuickStartExpanded && (
-                  <motion.div
+                  <MotionDiv
                     initial={{ opacity: 0, height: 0 }}
                     animate={{ opacity: 1, height: "auto" }}
                     exit={{ opacity: 0, height: 0 }}
@@ -339,10 +339,10 @@ export function Hero({ servers = [], isLoading = false }: HeroProps) {
                         Developer (3002), or Business (3001).
                       </div>
                     </div>
-                  </motion.div>
+                  </MotionDiv>
                 )}
               </div>
-            </motion.div>
+            </MotionDiv>
           )}
         </div>
       </div>

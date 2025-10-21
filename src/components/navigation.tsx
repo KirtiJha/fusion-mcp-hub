@@ -212,7 +212,7 @@ export function Navigation() {
                       switchWorkspace(workspace?.id || null);
                     }}
                   />
-                  <Link href="/workspaces">
+                  <Link href="/workspaces" prefetch={true}>
                     <Button
                       variant={isActive("/workspaces") ? "default" : "ghost"}
                       size="sm"
@@ -239,7 +239,7 @@ export function Navigation() {
                   orientation="vertical"
                   className="h-6 bg-slate-700/50 mx-2"
                 />
-                <Link href="/admin">
+                <Link href="/admin" prefetch={true}>
                   <Button
                     variant={isActive("/admin") ? "default" : "ghost"}
                     size="sm"

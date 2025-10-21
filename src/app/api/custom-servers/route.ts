@@ -5,6 +5,9 @@ import { SelectedServer, SelectedTool } from "@/types/custom-server";
 import { auth } from "@/auth";
 import { verifyApiToken } from "@/lib/auth/token-utils";
 
+// Enable caching for GET requests
+export const revalidate = 30; // Revalidate every 30 seconds (custom servers change more frequently)
+
 interface CustomServerRequest {
   name: string;
   description: string;
@@ -58,20 +61,41 @@ export async function GET(request: NextRequest) {
     }
 
     // Filter custom servers by userEmail and optionally by workspaceId
+    // Only select needed fields to reduce payload size
     const customServers = await db
       .collection("custom_servers")
       .find(filter)
+      .project({
+        _id: 1,
+        id: 1,
+        name: 1,
+        description: 1,
+        category: 1,
+        icon: 1,
+        color: 1,
+        createdAt: 1,
+        selectedServers: 1,
+        deploymentConfig: 1,
+        workspaceId: 1,
+      })
       .toArray();
 
     console.log(
       `Found ${customServers.length} custom servers for user ${userEmail}`
     );
 
-    return NextResponse.json({
-      success: true,
-      data: customServers,
-      count: customServers.length,
-    });
+    return NextResponse.json(
+      {
+        success: true,
+        data: customServers,
+        count: customServers.length,
+      },
+      {
+        headers: {
+          'Cache-Control': 'private, s-maxage=30, stale-while-revalidate=60',
+        },
+      }
+    );
   } catch (error) {
     console.error("Error fetching custom servers:", error);
     return NextResponse.json(

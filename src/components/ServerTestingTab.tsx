@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { motion } from "framer-motion";
+import { MotionDiv } from "@/lib/motion";
 import { Wifi, WifiOff } from "lucide-react";
 import type { MCPServer } from "@/types/community";
 import ToolTestingInterface from "./ToolTestingInterface";
@@ -28,7 +28,7 @@ export default function ServerTestingTab({ server }: ServerTestingTabProps) {
   };
 
   return (
-    <motion.div
+    <MotionDiv
       initial={{ opacity: 0, y: 20 }}
       animate={{ opacity: 1, y: 0 }}
       className="max-w-6xl mx-auto px-6 py-8"
@@ -95,6 +95,6 @@ export default function ServerTestingTab({ server }: ServerTestingTabProps) {
       )}
 
       <ToolTestingInterface server={server} />
-    </motion.div>
+    </MotionDiv>
   );
 }

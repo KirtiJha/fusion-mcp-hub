@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useState } from "react";
-import { motion } from "framer-motion";
+import { MotionDiv } from "@/lib/motion";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
 import {
@@ -89,7 +89,7 @@ export default function RegisterPage() {
 
       {/* Main Content */}
       <div className="relative z-10 w-full max-w-md mx-auto px-4 py-8">
-        <motion.div
+        <MotionDiv
           initial={{ opacity: 0, y: 20 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.5 }}
@@ -97,14 +97,14 @@ export default function RegisterPage() {
         >
           {/* Header */}
           <div className="text-center mb-8">
-            <motion.div
+            <MotionDiv
               className="flex items-center justify-center mb-6"
               initial={{ scale: 0 }}
               animate={{ scale: 1 }}
               transition={{ type: "spring", stiffness: 200 }}
             >
               <Logo size="lg" animated={true} />
-            </motion.div>
+            </MotionDiv>
             <h1 className="text-3xl font-bold mb-2">Create Account</h1>
             <p className="text-gray-400 text-sm">
               Join Fusion MCP Hub and start building
@@ -224,7 +224,7 @@ export default function RegisterPage() {
           </form>
 
           {/* Security Notice */}
-          <motion.div
+          <MotionDiv
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             transition={{ delay: 0.3 }}
@@ -242,7 +242,7 @@ export default function RegisterPage() {
                 </p>
               </div>
             </div>
-          </motion.div>
+          </MotionDiv>
 
           {/* Sign In Link */}
           <div className="mt-6 text-center">
@@ -256,7 +256,7 @@ export default function RegisterPage() {
               </Link>
             </p>
           </div>
-        </motion.div>
+        </MotionDiv>
       </div>
     </div>
   );

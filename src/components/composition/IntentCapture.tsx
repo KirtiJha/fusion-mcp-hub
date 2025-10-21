@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { motion } from "framer-motion";
+import { MotionDiv } from "@/lib/motion";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
@@ -123,7 +123,7 @@ export function IntentCapture({
   if (isAnalyzing) {
     return (
       <div className="space-y-6">
-        <motion.div
+        <MotionDiv
           initial={{ opacity: 0, scale: 0.95 }}
           animate={{ opacity: 1, scale: 1 }}
           className="flex items-center justify-center min-h-[600px]"
@@ -149,7 +149,7 @@ export function IntentCapture({
                 </div>
 
                 <div className="w-full space-y-3 mt-4">
-                  <motion.div
+                  <MotionDiv
                     initial={{ opacity: 0, x: -10 }}
                     animate={{ opacity: 1, x: 0 }}
                     transition={{ delay: 0.2 }}
@@ -157,8 +157,8 @@ export function IntentCapture({
                   >
                     <Loader2 className="w-4 h-4 mr-2 text-purple-400 animate-spin" />
                     Understanding workflow intent
-                  </motion.div>
-                  <motion.div
+                  </MotionDiv>
+                  <MotionDiv
                     initial={{ opacity: 0, x: -10 }}
                     animate={{ opacity: 1, x: 0 }}
                     transition={{ delay: 0.4 }}
@@ -166,8 +166,8 @@ export function IntentCapture({
                   >
                     <div className="w-4 h-4 mr-2 rounded-full border-2 border-slate-600" />
                     Identifying required servers
-                  </motion.div>
-                  <motion.div
+                  </MotionDiv>
+                  <MotionDiv
                     initial={{ opacity: 0, x: -10 }}
                     animate={{ opacity: 1, x: 0 }}
                     transition={{ delay: 0.6 }}
@@ -175,8 +175,8 @@ export function IntentCapture({
                   >
                     <div className="w-4 h-4 mr-2 rounded-full border-2 border-slate-600" />
                     Selecting optimal tools
-                  </motion.div>
-                  <motion.div
+                  </MotionDiv>
+                  <MotionDiv
                     initial={{ opacity: 0, x: -10 }}
                     animate={{ opacity: 1, x: 0 }}
                     transition={{ delay: 0.8 }}
@@ -184,7 +184,7 @@ export function IntentCapture({
                   >
                     <div className="w-4 h-4 mr-2 rounded-full border-2 border-slate-600" />
                     Generating workflow steps
-                  </motion.div>
+                  </MotionDiv>
                 </div>
 
                 <div className="flex items-center gap-2 text-xs text-slate-500 mt-4">
@@ -194,7 +194,7 @@ export function IntentCapture({
               </div>
             </CardContent>
           </Card>
-        </motion.div>
+        </MotionDiv>
       </div>
     );
   }
@@ -255,14 +255,14 @@ export function IntentCapture({
 
           {/* Validation Message */}
           {isTooShort && (
-            <motion.div
+            <MotionDiv
               initial={{ opacity: 0, y: -10 }}
               animate={{ opacity: 1, y: 0 }}
               className="flex items-center gap-2 text-sm text-yellow-400 bg-yellow-500/10 px-3 py-2 rounded-lg"
             >
               <AlertCircle className="w-4 h-4" />
               Please provide at least 10 characters for better analysis
-            </motion.div>
+            </MotionDiv>
           )}
 
           {/* Quick Prompts */}
@@ -314,7 +314,7 @@ export function IntentCapture({
 
       {/* Example Workflows */}
       {showExamples && (
-        <motion.div
+        <MotionDiv
           initial={{ opacity: 0, y: 20 }}
           animate={{ opacity: 1, y: 0 }}
           className="space-y-4"
@@ -328,7 +328,7 @@ export function IntentCapture({
 
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
             {EXAMPLE_WORKFLOWS.map((example, index) => (
-              <motion.div
+              <MotionDiv
                 key={index}
                 initial={{ opacity: 0, y: 20 }}
                 animate={{ opacity: 1, y: 0 }}
@@ -378,10 +378,10 @@ export function IntentCapture({
                     </div>
                   </CardContent>
                 </Card>
-              </motion.div>
+              </MotionDiv>
             ))}
           </div>
-        </motion.div>
+        </MotionDiv>
       )}
     </div>
   );

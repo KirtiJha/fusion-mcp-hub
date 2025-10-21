@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, useMemo } from "react";
-import { motion } from "framer-motion";
+import { MotionDiv } from "@/lib/motion";
 import {
   Dialog,
   DialogContent,
@@ -150,7 +150,7 @@ export function ToolSelector({
                 const isSelected = selectedTools.has(tool.name);
 
                 return (
-                  <motion.div
+                  <MotionDiv
                     key={tool.name}
                     initial={{ opacity: 0, y: 10 }}
                     animate={{ opacity: 1, y: 0 }}
@@ -205,7 +205,7 @@ export function ToolSelector({
                         )}
                       </div>
                     </label>
-                  </motion.div>
+                  </MotionDiv>
                 );
               })}
             </div>

@@ -1,6 +1,5 @@
 "use client";
 
-import { motion } from "framer-motion";
 import {
   Github,
   ExternalLink,
@@ -13,6 +12,7 @@ import {
   ArrowUp,
 } from "lucide-react";
 import { Logo } from "@/components/Logo";
+import { MotionDiv, MotionButton } from "@/lib/motion";
 
 export function Footer() {
   const scrollToTop = () => {
@@ -68,7 +68,7 @@ export function Footer() {
           <div className="grid grid-cols-1 lg:grid-cols-4 gap-6 mb-6">
             {/* Brand section */}
             <div className="lg:col-span-1">
-              <motion.div
+              <MotionDiv
                 initial={{ opacity: 0, y: 20 }}
                 whileInView={{ opacity: 1, y: 0 }}
                 transition={{ duration: 0.6 }}
@@ -94,22 +94,22 @@ export function Footer() {
                     { icon: Database, color: "text-green-400" },
                     { icon: Bot, color: "text-purple-400" },
                   ].map((item, index) => (
-                    <motion.div
+                    <MotionDiv
                       key={index}
                       whileHover={{ scale: 1.1, rotate: 5 }}
                       className={`w-8 h-8 rounded-lg bg-gradient-to-br from-slate-700/40 to-slate-800/40 backdrop-blur-sm shadow-lg flex items-center justify-center cursor-pointer ${item.color}`}
                     >
                       <item.icon className="w-4 h-4" />
-                    </motion.div>
+                    </MotionDiv>
                   ))}
                 </div>
-              </motion.div>
+              </MotionDiv>
             </div>
 
             {/* Links sections */}
             <div className="lg:col-span-3 grid grid-cols-1 md:grid-cols-3 gap-6">
               {/* Product links */}
-              <motion.div
+              <MotionDiv
                 initial={{ opacity: 0, y: 20 }}
                 whileInView={{ opacity: 1, y: 0 }}
                 transition={{ duration: 0.6, delay: 0.1 }}
@@ -130,10 +130,10 @@ export function Footer() {
                     </li>
                   ))}
                 </ul>
-              </motion.div>
+              </MotionDiv>
 
               {/* Resources links */}
-              <motion.div
+              <MotionDiv
                 initial={{ opacity: 0, y: 20 }}
                 whileInView={{ opacity: 1, y: 0 }}
                 transition={{ duration: 0.6, delay: 0.2 }}
@@ -160,10 +160,10 @@ export function Footer() {
                     </li>
                   ))}
                 </ul>
-              </motion.div>
+              </MotionDiv>
 
               {/* Technologies links */}
-              <motion.div
+              <MotionDiv
                 initial={{ opacity: 0, y: 20 }}
                 whileInView={{ opacity: 1, y: 0 }}
                 transition={{ duration: 0.6, delay: 0.3 }}
@@ -189,7 +189,7 @@ export function Footer() {
                     </li>
                   ))}
                 </ul>
-              </motion.div>
+              </MotionDiv>
             </div>
           </div>
 
@@ -197,7 +197,7 @@ export function Footer() {
           <div className="border-t border-slate-700/30 pt-4">
             <div className="flex flex-col md:flex-row justify-between items-center space-y-3 md:space-y-0">
               {/* Copyright */}
-              <motion.div
+              <MotionDiv
                 initial={{ opacity: 0 }}
                 whileInView={{ opacity: 1 }}
                 transition={{ duration: 0.6, delay: 0.4 }}
@@ -209,10 +209,10 @@ export function Footer() {
                   Built with <Heart className="w-3 h-3 mx-1 text-red-400" /> for
                   developers.
                 </span>
-              </motion.div>
+              </MotionDiv>
 
               {/* Scroll to top button */}
-              <motion.button
+              <MotionButton
                 initial={{ opacity: 0 }}
                 whileInView={{ opacity: 1 }}
                 transition={{ duration: 0.6, delay: 0.5 }}
@@ -224,7 +224,7 @@ export function Footer() {
               >
                 <ArrowUp className="w-4 h-4" />
                 <span className="text-sm">Back to top</span>
-              </motion.button>
+              </MotionButton>
             </div>
           </div>
         </div>

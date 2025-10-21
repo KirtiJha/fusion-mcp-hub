@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { motion } from "framer-motion";
+import { MotionDiv } from "@/lib/motion";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
@@ -191,7 +191,7 @@ export function WorkflowPreview({
               return (
                 <div key={server.serverId} className="space-y-3">
                   {/* Server card */}
-                  <motion.div
+                  <MotionDiv
                     initial={{ opacity: 0, y: 10 }}
                     animate={{ opacity: 1, y: 0 }}
                     transition={{ delay: index * 0.1 }}
@@ -246,7 +246,7 @@ export function WorkflowPreview({
 
                     {/* Expanded tools */}
                     {isExpanded && (
-                      <motion.div
+                      <MotionDiv
                         initial={{ opacity: 0, height: 0 }}
                         animate={{ opacity: 1, height: "auto" }}
                         exit={{ opacity: 0, height: 0 }}
@@ -267,9 +267,9 @@ export function WorkflowPreview({
                             </div>
                           ))}
                         </div>
-                      </motion.div>
+                      </MotionDiv>
                     )}
-                  </motion.div>
+                  </MotionDiv>
 
                   {/* Connection arrow */}
                   {index < servers.length - 1 && showConnections && (

@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, useCallback } from "react";
-import { motion, AnimatePresence } from "framer-motion";
+import { MotionDiv,MotionButton,AnimatePresence } from "@/lib/motion";
 import {
   Play,
   Copy,
@@ -97,7 +97,7 @@ function ResponseDisplay({ response, onCopy, copied }: ResponseDisplayProps) {
   const [expanded, setExpanded] = useState(true);
 
   return (
-    <motion.div
+    <MotionDiv
       initial={{ opacity: 0, y: 10 }}
       animate={{ opacity: 1, y: 0 }}
       className={`rounded-xl glass-effect ${
@@ -150,7 +150,7 @@ function ResponseDisplay({ response, onCopy, copied }: ResponseDisplayProps) {
 
       <AnimatePresence>
         {expanded && (
-          <motion.div
+          <MotionDiv
             initial={{ height: 0, opacity: 0 }}
             animate={{ height: "auto", opacity: 1 }}
             exit={{ height: 0, opacity: 0 }}
@@ -163,10 +163,10 @@ function ResponseDisplay({ response, onCopy, copied }: ResponseDisplayProps) {
                 </pre>
               </div>
             </div>
-          </motion.div>
+          </MotionDiv>
         )}
       </AnimatePresence>
-    </motion.div>
+    </MotionDiv>
   );
 }
 
@@ -393,7 +393,7 @@ export default function ToolTestingInterface({
             </div>
           ) : (
             filteredTools.map((tool, index) => (
-              <motion.button
+              <MotionButton
                 key={`${tool.name}-${index}`}
                 initial={{ opacity: 0, x: -20 }}
                 animate={{ opacity: 1, x: 0 }}
@@ -427,7 +427,7 @@ export default function ToolTestingInterface({
                 <div className="text-xs text-slate-400 line-clamp-2">
                   {tool.description}
                 </div>
-              </motion.button>
+              </MotionButton>
             ))
           )}
         </div>
@@ -499,7 +499,7 @@ export default function ToolTestingInterface({
                 </div>
               )}
 
-              <motion.button
+              <MotionButton
                 whileHover={{ scale: isExecuting ? 1 : 1.02 }}
                 whileTap={{ scale: isExecuting ? 1 : 0.98 }}
                 onClick={handleExecuteTool}
@@ -521,7 +521,7 @@ export default function ToolTestingInterface({
                     Execute Tool
                   </>
                 )}
-              </motion.button>
+              </MotionButton>
             </div>
 
             {/* Execution Results */}

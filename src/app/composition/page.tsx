@@ -2,7 +2,7 @@
 
 import { useState, useEffect, useMemo } from "react";
 import { useSession } from "next-auth/react";
-import { motion, AnimatePresence } from "framer-motion";
+import { MotionDiv,AnimatePresence } from "@/lib/motion";
 import {
   Card,
   CardContent,
@@ -803,7 +803,7 @@ export default function SmartCompositionPage() {
         {/* Hero Section */}
         <section className="pt-24 pb-12">
           <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-            <motion.div
+            <MotionDiv
               initial={{ opacity: 0, y: 20 }}
               animate={{ opacity: 1, y: 0 }}
               className="text-center mb-12"
@@ -824,10 +824,10 @@ export default function SmartCompositionPage() {
                 MCP servers. Get AI-powered recommendations, conflict detection,
                 and ready-to-use templates.
               </p>
-            </motion.div>
+            </MotionDiv>
 
             {/* Quick Stats */}
-            <motion.div
+            <MotionDiv
               initial={{ opacity: 0, y: 20 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ delay: 0.2 }}
@@ -867,7 +867,7 @@ export default function SmartCompositionPage() {
                   <div className="text-sm text-slate-400">Powered</div>
                 </CardContent>
               </Card>
-            </motion.div>
+            </MotionDiv>
           </div>
         </section>
 
@@ -1371,14 +1371,14 @@ export default function SmartCompositionPage() {
             {/* Template Preview Modal */}
             <AnimatePresence>
               {showPreview && selectedTemplate && (
-                <motion.div
+                <MotionDiv
                   initial={{ opacity: 0 }}
                   animate={{ opacity: 1 }}
                   exit={{ opacity: 0 }}
                   className="fixed inset-0 bg-black/50 backdrop-blur-sm z-50 flex items-center justify-center p-4"
                   onClick={() => setShowPreview(false)}
                 >
-                  <motion.div
+                  <MotionDiv
                     initial={{ scale: 0.95, opacity: 0 }}
                     animate={{ scale: 1, opacity: 1 }}
                     exit={{ scale: 0.95, opacity: 0 }}
@@ -1394,8 +1394,8 @@ export default function SmartCompositionPage() {
                         }}
                       />
                     </div>
-                  </motion.div>
-                </motion.div>
+                  </MotionDiv>
+                </MotionDiv>
               )}
             </AnimatePresence>
           </div>

@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useState } from "react";
-import { motion, AnimatePresence } from "framer-motion";
+import { MotionDiv,MotionButton,AnimatePresence } from "@/lib/motion";
 import {
   Globe,
   Zap,
@@ -58,7 +58,7 @@ export default function ConnectionModeSelector({
       {/* Mode Selector */}
       <div className="flex gap-2">
         {httpMode?.enabled && (
-          <motion.button
+          <MotionButton
             onClick={() => handleModeChange("http")}
             className={`flex items-center gap-2 px-4 py-2 rounded-lg text-sm font-medium transition-all ${
               selectedMode === "http"
@@ -73,11 +73,11 @@ export default function ConnectionModeSelector({
             <span className="text-xs bg-green-500/20 text-green-400 px-1.5 py-0.5 rounded">
               Recommended
             </span>
-          </motion.button>
+          </MotionButton>
         )}
 
         {wsMode?.enabled && (
-          <motion.button
+          <MotionButton
             onClick={() => handleModeChange("websocket")}
             className={`flex items-center gap-2 px-4 py-2 rounded-lg text-sm font-medium transition-all ${
               selectedMode === "websocket"
@@ -92,13 +92,13 @@ export default function ConnectionModeSelector({
             <span className="text-xs bg-blue-500/20 text-blue-400 px-1.5 py-0.5 rounded">
               Legacy
             </span>
-          </motion.button>
+          </MotionButton>
         )}
       </div>
 
       {/* Connection Details */}
       <AnimatePresence mode="wait">
-        <motion.div
+        <MotionDiv
           key={selectedMode}
           initial={{ opacity: 0, y: 10 }}
           animate={{ opacity: 1, y: 0 }}
@@ -147,7 +147,7 @@ export default function ConnectionModeSelector({
                     <code className="flex-1 text-sm text-slate-200 font-mono">
                       {currentMode.endpoint}
                     </code>
-                    <motion.button
+                    <MotionButton
                       onClick={() =>
                         copyToClipboard(currentMode.endpoint || "", "endpoint")
                       }
@@ -160,7 +160,7 @@ export default function ConnectionModeSelector({
                       ) : (
                         <Copy className="w-4 h-4" />
                       )}
-                    </motion.button>
+                    </MotionButton>
                   </div>
                 </div>
 
@@ -174,7 +174,7 @@ export default function ConnectionModeSelector({
                       <code className="flex-1 text-sm text-slate-200 font-mono">
                         {wsMode.bridge}
                       </code>
-                      <motion.button
+                      <MotionButton
                         onClick={() =>
                           copyToClipboard(wsMode.bridge!, "bridge")
                         }
@@ -187,7 +187,7 @@ export default function ConnectionModeSelector({
                         ) : (
                           <Copy className="w-4 h-4" />
                         )}
-                      </motion.button>
+                      </MotionButton>
                     </div>
                   </div>
                 )}
@@ -196,7 +196,7 @@ export default function ConnectionModeSelector({
                 <div className="flex gap-2 pt-2">
                   {selectedMode === "http" && (
                     <>
-                      <motion.button
+                      <MotionButton
                         onClick={() =>
                           window.open(
                             `${currentMode.endpoint}/health`,
@@ -210,9 +210,9 @@ export default function ConnectionModeSelector({
                         <Play className="w-4 h-4" />
                         Test Health
                         <ExternalLink className="w-3 h-3" />
-                      </motion.button>
+                      </MotionButton>
 
-                      <motion.button
+                      <MotionButton
                         onClick={() =>
                           window.open(`${currentMode.endpoint}/tools`, "_blank")
                         }
@@ -223,12 +223,12 @@ export default function ConnectionModeSelector({
                         <Settings className="w-4 h-4" />
                         View Tools
                         <ExternalLink className="w-3 h-3" />
-                      </motion.button>
+                      </MotionButton>
                     </>
                   )}
 
                   {selectedMode === "websocket" && (
-                    <motion.button
+                    <MotionButton
                       onClick={() =>
                         copyToClipboard(`node ${wsMode?.bridge}`, "command")
                       }
@@ -240,7 +240,7 @@ export default function ConnectionModeSelector({
                       {copiedItem === "command"
                         ? "Copied!"
                         : "Copy Start Command"}
-                    </motion.button>
+                    </MotionButton>
                   )}
                 </div>
               </div>
@@ -255,7 +255,7 @@ export default function ConnectionModeSelector({
                     <span className="text-xs text-slate-400 font-mono">
                       JSON
                     </span>
-                    <motion.button
+                    <MotionButton
                       onClick={() =>
                         copyToClipboard(getClaudeConfig(), "config")
                       }
@@ -268,7 +268,7 @@ export default function ConnectionModeSelector({
                       ) : (
                         <Copy className="w-4 h-4" />
                       )}
-                    </motion.button>
+                    </MotionButton>
                   </div>
                   <pre className="p-3 text-xs text-slate-200 font-mono overflow-x-auto">
                     <code>{getClaudeConfig()}</code>
@@ -277,7 +277,7 @@ export default function ConnectionModeSelector({
               </div>
             </div>
           )}
-        </motion.div>
+        </MotionDiv>
       </AnimatePresence>
     </div>
   );

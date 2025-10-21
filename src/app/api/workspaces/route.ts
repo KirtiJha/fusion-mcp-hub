@@ -4,6 +4,9 @@ import { WorkspaceService } from "@/services/workspaceService";
 import { CreateWorkspaceRequest } from "@/types/workspace";
 import { verifyApiToken } from "@/lib/auth/token-utils";
 
+// Enable caching for GET requests
+export const revalidate = 60; // Revalidate every minute (workspaces change less frequently)
+
 /**
  * GET /api/workspaces
  * List all workspaces for the authenticated user
@@ -22,10 +25,17 @@ export async function GET(request: NextRequest) {
         isEmail: !!tokenVerification.userEmail,
       });
 
-      return NextResponse.json({
-        success: true,
-        data: workspaces,
-      });
+      return NextResponse.json(
+        {
+          success: true,
+          data: workspaces,
+        },
+        {
+          headers: {
+            'Cache-Control': 'private, s-maxage=60, stale-while-revalidate=120',
+          },
+        }
+      );
     }
 
     // Fall back to session authentication (for web UI)
@@ -53,7 +63,11 @@ export async function GET(request: NextRequest) {
       isEmail: !!session.user.email,
     });
 
-    return NextResponse.json(workspaces);
+    return NextResponse.json(workspaces, {
+      headers: {
+        'Cache-Control': 'private, s-maxage=60, stale-while-revalidate=120',
+      },
+    });
   } catch (error) {
     console.error("Error listing workspaces:", error);
     return NextResponse.json(

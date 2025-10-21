@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { motion } from "framer-motion";
+import { MotionDiv } from "@/lib/motion";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
@@ -209,7 +209,7 @@ export function WorkflowAnalysisResults({
   if (isGenerating) {
     return (
       <div className="space-y-6">
-        <motion.div
+        <MotionDiv
           initial={{ opacity: 0, scale: 0.95 }}
           animate={{ opacity: 1, scale: 1 }}
           className="flex items-center justify-center min-h-[600px]"
@@ -234,7 +234,7 @@ export function WorkflowAnalysisResults({
                 </div>
 
                 <div className="w-full space-y-3 mt-4">
-                  <motion.div
+                  <MotionDiv
                     initial={{ opacity: 0, x: -10 }}
                     animate={{ opacity: 1, x: 0 }}
                     transition={{ delay: 0.2 }}
@@ -242,8 +242,8 @@ export function WorkflowAnalysisResults({
                   >
                     <CheckCircle className="w-4 h-4 mr-2 text-green-400" />
                     Analyzing workflow requirements
-                  </motion.div>
-                  <motion.div
+                  </MotionDiv>
+                  <MotionDiv
                     initial={{ opacity: 0, x: -10 }}
                     animate={{ opacity: 1, x: 0 }}
                     transition={{ delay: 0.4 }}
@@ -251,8 +251,8 @@ export function WorkflowAnalysisResults({
                   >
                     <Loader2 className="w-4 h-4 mr-2 text-blue-400 animate-spin" />
                     Generating server code
-                  </motion.div>
-                  <motion.div
+                  </MotionDiv>
+                  <MotionDiv
                     initial={{ opacity: 0, x: -10 }}
                     animate={{ opacity: 1, x: 0 }}
                     transition={{ delay: 0.6 }}
@@ -260,8 +260,8 @@ export function WorkflowAnalysisResults({
                   >
                     <div className="w-4 h-4 mr-2 rounded-full border-2 border-slate-600" />
                     Creating configuration files
-                  </motion.div>
-                  <motion.div
+                  </MotionDiv>
+                  <MotionDiv
                     initial={{ opacity: 0, x: -10 }}
                     animate={{ opacity: 1, x: 0 }}
                     transition={{ delay: 0.8 }}
@@ -269,7 +269,7 @@ export function WorkflowAnalysisResults({
                   >
                     <div className="w-4 h-4 mr-2 rounded-full border-2 border-slate-600" />
                     Packaging server
-                  </motion.div>
+                  </MotionDiv>
                 </div>
 
                 <div className="flex items-center gap-2 text-xs text-slate-500 mt-4">
@@ -279,7 +279,7 @@ export function WorkflowAnalysisResults({
               </div>
             </CardContent>
           </Card>
-        </motion.div>
+        </MotionDiv>
       </div>
     );
   }
@@ -427,7 +427,7 @@ export function WorkflowAnalysisResults({
         <CardContent>
           <div className="space-y-3">
             {recommendations.map((rec, index) => (
-              <motion.div
+              <MotionDiv
                 key={rec.serverId}
                 initial={{ opacity: 0, x: -20 }}
                 animate={{ opacity: 1, x: 0 }}
@@ -555,7 +555,7 @@ export function WorkflowAnalysisResults({
                     </div>
                   </CardContent>
                 </Card>
-              </motion.div>
+              </MotionDiv>
             ))}
           </div>
         </CardContent>

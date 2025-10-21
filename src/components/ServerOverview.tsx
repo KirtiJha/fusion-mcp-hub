@@ -1,6 +1,6 @@
 "use client";
 
-import { motion } from "framer-motion";
+import { MotionDiv } from "@/lib/motion";
 import { Zap } from "lucide-react";
 import type { MCPServer } from "@/types/community";
 
@@ -24,7 +24,7 @@ export default function ServerOverview({ server }: ServerOverviewProps) {
   ];
 
   return (
-    <motion.div
+    <MotionDiv
       initial={{ opacity: 0, y: 20 }}
       animate={{ opacity: 1, y: 0 }}
       className="max-w-6xl mx-auto px-6 py-8"
@@ -56,7 +56,7 @@ export default function ServerOverview({ server }: ServerOverviewProps) {
             </h2>
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
               {features.map((feature, index) => (
-                <motion.div
+                <MotionDiv
                   key={feature.title}
                   initial={{ opacity: 0, y: 20 }}
                   animate={{ opacity: 1, y: 0 }}
@@ -76,7 +76,7 @@ export default function ServerOverview({ server }: ServerOverviewProps) {
                       </p>
                     </div>
                   </div>
-                </motion.div>
+                </MotionDiv>
               ))}
             </div>
           </div>
@@ -114,6 +114,6 @@ export default function ServerOverview({ server }: ServerOverviewProps) {
           </div> */}
         </div>
       </div>
-    </motion.div>
+    </MotionDiv>
   );
 }

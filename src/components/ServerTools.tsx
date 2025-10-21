@@ -1,6 +1,6 @@
 "use client";
 
-import { motion, AnimatePresence } from "framer-motion";
+import { MotionDiv,AnimatePresence } from "@/lib/motion";
 import {
   Search,
   Filter,
@@ -87,7 +87,7 @@ export default function ServerTools({ server }: ServerToolsProps) {
         );
 
   return (
-    <motion.div
+    <MotionDiv
       initial={{ opacity: 0, y: 20 }}
       animate={{ opacity: 1, y: 0 }}
       className="max-w-6xl mx-auto px-6 py-8"
@@ -132,7 +132,7 @@ export default function ServerTools({ server }: ServerToolsProps) {
       {/* Tools List */}
       <div className="space-y-2">
         {filteredTools.map((tool: Tool, index: number) => (
-          <motion.div
+          <MotionDiv
             key={tool.name}
             initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
@@ -171,7 +171,7 @@ export default function ServerTools({ server }: ServerToolsProps) {
             {/* Expanded Content */}
             <AnimatePresence>
               {expandedTool === tool.name && (
-                <motion.div
+                <MotionDiv
                   initial={{ height: 0, opacity: 0 }}
                   animate={{ height: "auto", opacity: 1 }}
                   exit={{ height: 0, opacity: 0 }}
@@ -367,10 +367,10 @@ export default function ServerTools({ server }: ServerToolsProps) {
                       </div>
                     </div>
                   </div>
-                </motion.div>
+                </MotionDiv>
               )}
             </AnimatePresence>
-          </motion.div>
+          </MotionDiv>
         ))}
       </div>
 
@@ -382,6 +382,6 @@ export default function ServerTools({ server }: ServerToolsProps) {
           </div>
         </div>
       )}
-    </motion.div>
+    </MotionDiv>
   );
 }

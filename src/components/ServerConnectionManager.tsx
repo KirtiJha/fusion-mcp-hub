@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { motion, AnimatePresence } from "framer-motion";
+import { MotionDiv,AnimatePresence } from "@/lib/motion";
 import {
   Wifi,
   WifiOff,
@@ -129,7 +129,7 @@ export default function ServerConnectionManager({
       {/* Connection Form */}
       <AnimatePresence>
         {showConnectionForm && (
-          <motion.div
+          <MotionDiv
             initial={{ opacity: 0, height: 0 }}
             animate={{ opacity: 1, height: "auto" }}
             exit={{ opacity: 0, height: 0 }}
@@ -218,7 +218,7 @@ export default function ServerConnectionManager({
                 </div>
               </div>
             </div>
-          </motion.div>
+          </MotionDiv>
         )}
       </AnimatePresence>
 

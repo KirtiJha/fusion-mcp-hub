@@ -2,6 +2,9 @@ import { NextRequest, NextResponse } from "next/server";
 import { serverService } from "@/services/server-service";
 import { ServerFilters } from "@/types/community";
 
+// Enable caching for this route
+export const revalidate = 300; // Revalidate every 5 minutes
+
 export async function GET(request: NextRequest) {
   try {
     const { searchParams } = new URL(request.url);
@@ -18,12 +21,19 @@ export async function GET(request: NextRequest) {
 
     const result = await serverService.getAllServers(filters);
 
-    return NextResponse.json({
-      success: true,
-      data: result.servers,
-      pagination: result.pagination,
-      count: result.servers.length,
-    });
+    return NextResponse.json(
+      {
+        success: true,
+        data: result.servers,
+        pagination: result.pagination,
+        count: result.servers.length,
+      },
+      {
+        headers: {
+          'Cache-Control': 'public, s-maxage=300, stale-while-revalidate=600',
+        },
+      }
+    );
   } catch (error) {
     console.error("API Error:", error);
     return NextResponse.json(

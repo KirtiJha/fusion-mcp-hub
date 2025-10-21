@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, useMemo } from "react";
-import { motion, AnimatePresence } from "framer-motion";
+import { MotionDiv,AnimatePresence } from "@/lib/motion";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -185,7 +185,7 @@ export function ServerSelection({
         {/* Filters */}
         <AnimatePresence>
           {showFilters && (
-            <motion.div
+            <MotionDiv
               initial={{ opacity: 0, height: 0 }}
               animate={{ opacity: 1, height: "auto" }}
               exit={{ opacity: 0, height: 0 }}
@@ -219,7 +219,7 @@ export function ServerSelection({
                   </label>
                 ))}
               </div>
-            </motion.div>
+            </MotionDiv>
           )}
         </AnimatePresence>
       </div>
@@ -367,7 +367,7 @@ export function ServerSelection({
           const isSelected = isServerSelected(server.id);
 
           return (
-            <motion.div
+            <MotionDiv
               key={server.id}
               initial={{ opacity: 0, y: 20 }}
               animate={{ opacity: 1, y: 0 }}
@@ -456,7 +456,7 @@ export function ServerSelection({
                   </div>
                 </CardContent>
               </Card>
-            </motion.div>
+            </MotionDiv>
           );
         })}
       </div>

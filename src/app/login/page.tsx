@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useState, useEffect } from "react";
-import { motion } from "framer-motion";
+import { MotionDiv,MotionP,MotionButton } from "@/lib/motion";
 import {
   Github,
   Shield,
@@ -61,7 +61,7 @@ const TypewriterText: React.FC<TypewriterTextProps> = ({ phrases }) => {
   }, [text, isDeleting, currentPhrase, phrases]);
 
   return (
-    <motion.div
+    <MotionDiv
       initial={{ opacity: 0, y: 10 }}
       animate={{ opacity: 1, y: 0 }}
       transition={{ duration: 0.5 }}
@@ -85,7 +85,7 @@ const TypewriterText: React.FC<TypewriterTextProps> = ({ phrases }) => {
           </span>
         </div>
       </div>
-    </motion.div>
+    </MotionDiv>
   );
 };
 
@@ -111,7 +111,7 @@ const SignInButton: React.FC<{
       : "bg-gray-800/70 hover:bg-gray-800";
 
   return (
-    <motion.button
+    <MotionButton
       className={`w-full ${gradientClass} text-white p-5 rounded-xl shadow-2xl transition-all duration-300 group border border-gray-700/30`}
       onClick={handleSignIn}
       whileHover={{ scale: 1.02, y: -2 }}
@@ -129,7 +129,7 @@ const SignInButton: React.FC<{
         </div>
         <ArrowRight className="w-5 h-5 group-hover:translate-x-1 transition-transform" />
       </div>
-    </motion.button>
+    </MotionButton>
   );
 };
 
@@ -204,7 +204,7 @@ export default function LoginPage() {
       <div className="relative z-10 w-full max-w-6xl mx-auto px-4 py-8">
         <div className="grid lg:grid-cols-2 gap-12 items-center">
           {/* Left Side - Branding and Features */}
-          <motion.div
+          <MotionDiv
             initial={{ opacity: 0, x: -50 }}
             animate={{ opacity: 1, x: 0 }}
             transition={{ duration: 0.8 }}
@@ -212,7 +212,7 @@ export default function LoginPage() {
           >
             {/* Logo and Title */}
             <div className="text-center lg:text-left">
-              <motion.div
+              <MotionDiv
                 className="flex items-center justify-center lg:justify-start space-x-3 mb-6"
                 initial={{ opacity: 0, scale: 0.8 }}
                 animate={{ opacity: 1, scale: 1 }}
@@ -222,9 +222,9 @@ export default function LoginPage() {
                 <h1 className="text-4xl lg:text-5xl font-extrabold bg-clip-text text-transparent bg-gradient-to-r from-blue-400 to-purple-500">
                   Fusion MCP Hub
                 </h1>
-              </motion.div>
+              </MotionDiv>
 
-              <motion.p
+              <MotionP
                 className="text-lg text-gray-300 mb-8 max-w-lg mx-auto lg:mx-0 leading-relaxed"
                 initial={{ opacity: 0, y: 10 }}
                 animate={{ opacity: 1, y: 0 }}
@@ -240,10 +240,10 @@ export default function LoginPage() {
                   enterprise-grade security
                 </span>
                 .
-              </motion.p>
+              </MotionP>
 
               {/* Typewriter Animation */}
-              <motion.div
+              <MotionDiv
                 className="relative mb-8 w-full max-w-md mx-auto lg:mx-0"
                 initial={{ opacity: 0, scale: 0.9 }}
                 animate={{ opacity: 1, scale: 1 }}
@@ -253,13 +253,13 @@ export default function LoginPage() {
                 <div className="backdrop-blur-md bg-black/40 rounded-xl border border-gray-800/50 shadow-2xl hover:shadow-blue-500/10 transition-shadow duration-500">
                   <TypewriterText phrases={phrases} />
                 </div>
-              </motion.div>
+              </MotionDiv>
             </div>
 
             {/* Features */}
             <div className="space-y-4">
               {features.map((feature, index) => (
-                <motion.div
+                <MotionDiv
                   key={index}
                   initial={{ opacity: 0, x: -20 }}
                   animate={{ opacity: 1, x: 0 }}
@@ -274,13 +274,13 @@ export default function LoginPage() {
                   {/* Hover gradient effect */}
                   <div className="absolute inset-0 bg-gradient-to-r from-blue-500/0 via-purple-500/0 to-pink-500/0 group-hover:from-blue-500/5 group-hover:via-purple-500/5 group-hover:to-pink-500/5 transition-all duration-500"></div>
 
-                  <motion.div
+                  <MotionDiv
                     className="flex-shrink-0 p-3 bg-gray-800/70 rounded-xl group-hover:bg-gray-800/90 transition-colors relative z-10"
                     whileHover={{ rotate: [0, -10, 10, 0], scale: 1.1 }}
                     transition={{ duration: 0.5 }}
                   >
                     {feature.icon}
-                  </motion.div>
+                  </MotionDiv>
                   <div className="relative z-10">
                     <h3 className="font-semibold text-white mb-1 group-hover:text-blue-300 transition-colors">
                       {feature.title}
@@ -289,13 +289,13 @@ export default function LoginPage() {
                       {feature.description}
                     </p>
                   </div>
-                </motion.div>
+                </MotionDiv>
               ))}
             </div>
-          </motion.div>
+          </MotionDiv>
 
           {/* Right Side - Login Form */}
-          <motion.div
+          <MotionDiv
             initial={{ opacity: 0, x: 50 }}
             animate={{ opacity: 1, x: 0 }}
             transition={{ duration: 0.8, delay: 0.2 }}
@@ -307,7 +307,7 @@ export default function LoginPage() {
 
               {/* Login Header */}
               <div className="text-center mb-8 relative z-10">
-                <motion.div
+                <MotionDiv
                   className="flex items-center justify-center space-x-2 mb-4"
                   initial={{ scale: 0 }}
                   animate={{ scale: 1 }}
@@ -319,7 +319,7 @@ export default function LoginPage() {
                   <div className="p-3 bg-gradient-to-br from-blue-500/20 to-cyan-500/20 rounded-xl">
                     <Lock className="w-6 h-6 text-blue-400" />
                   </div>
-                </motion.div>
+                </MotionDiv>
                 <motion.h2
                   className="text-3xl font-bold text-white mb-3"
                   initial={{ opacity: 0, y: 20 }}
@@ -328,14 +328,14 @@ export default function LoginPage() {
                 >
                   Welcome Back
                 </motion.h2>
-                <motion.p
+                <MotionP
                   className="text-gray-400 text-sm"
                   initial={{ opacity: 0 }}
                   animate={{ opacity: 1 }}
                   transition={{ delay: 0.5 }}
                 >
                   Sign in to access your MCP Hub dashboard and start building
-                </motion.p>
+                </MotionP>
               </div>
 
               {/* Login Buttons */}
@@ -343,7 +343,7 @@ export default function LoginPage() {
                 {!showEmailLogin ? (
                   <>
                     {/* OAuth Providers */}
-                    <motion.div
+                    <MotionDiv
                       initial={{ opacity: 0, y: 20 }}
                       animate={{ opacity: 1, y: 0 }}
                       transition={{ delay: 0.6 }}
@@ -355,9 +355,9 @@ export default function LoginPage() {
                         description="Enterprise GitHub authentication"
                         variant="primary"
                       />
-                    </motion.div>
+                    </MotionDiv>
 
-                    <motion.div
+                    <MotionDiv
                       initial={{ opacity: 0, y: 20 }}
                       animate={{ opacity: 1, y: 0 }}
                       transition={{ delay: 0.65 }}
@@ -373,9 +373,9 @@ export default function LoginPage() {
                         description="IBM W3 SSO authentication"
                         variant="secondary"
                       />
-                    </motion.div>
+                    </MotionDiv>
 
-                    <motion.div
+                    <MotionDiv
                       initial={{ opacity: 0, y: 20 }}
                       animate={{ opacity: 1, y: 0 }}
                       transition={{ delay: 0.7 }}
@@ -387,10 +387,10 @@ export default function LoginPage() {
                         description="Google OAuth authentication"
                         variant="secondary"
                       />
-                    </motion.div>
+                    </MotionDiv>
 
                     {/* Divider */}
-                    <motion.div
+                    <MotionDiv
                       initial={{ opacity: 0 }}
                       animate={{ opacity: 1 }}
                       transition={{ delay: 0.75 }}
@@ -404,10 +404,10 @@ export default function LoginPage() {
                           OR
                         </span>
                       </div>
-                    </motion.div>
+                    </MotionDiv>
 
                     {/* Email/Password Button */}
-                    <motion.div
+                    <MotionDiv
                       initial={{ opacity: 0, y: 20 }}
                       animate={{ opacity: 1, y: 0 }}
                       transition={{ delay: 0.8 }}
@@ -420,7 +420,7 @@ export default function LoginPage() {
                         variant="secondary"
                         onClick={() => setShowEmailLogin(true)}
                       />
-                    </motion.div>
+                    </MotionDiv>
                   </>
                 ) : (
                   /* Email/Password Form */
@@ -524,7 +524,7 @@ export default function LoginPage() {
 
               {/* Registration Link */}
               {!showEmailLogin && (
-                <motion.div
+                <MotionDiv
                   initial={{ opacity: 0 }}
                   animate={{ opacity: 1 }}
                   transition={{ delay: 0.85 }}
@@ -539,11 +539,11 @@ export default function LoginPage() {
                       Register
                     </Link>
                   </p>
-                </motion.div>
+                </MotionDiv>
               )}
 
               {/* Security Notice */}
-              <motion.div
+              <MotionDiv
                 initial={{ opacity: 0 }}
                 animate={{ opacity: 1 }}
                 transition={{ delay: 0.8 }}
@@ -561,10 +561,10 @@ export default function LoginPage() {
                     </p>
                   </div>
                 </div>
-              </motion.div>
+              </MotionDiv>
 
               {/* Additional Info */}
-              <motion.div
+              <MotionDiv
                 initial={{ opacity: 0 }}
                 animate={{ opacity: 1 }}
                 transition={{ delay: 1 }}
@@ -575,9 +575,9 @@ export default function LoginPage() {
                   <span>Powered by Model Context Protocol</span>
                   <Sparkles className="w-3 h-3" />
                 </div>
-              </motion.div>
+              </MotionDiv>
             </div>
-          </motion.div>
+          </MotionDiv>
         </div>
       </div>
     </div>

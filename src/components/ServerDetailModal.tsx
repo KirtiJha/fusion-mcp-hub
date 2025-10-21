@@ -1,6 +1,6 @@
 "use client";
 
-import { motion, AnimatePresence } from "framer-motion";
+import { MotionDiv,AnimatePresence } from "@/lib/motion";
 import { useState } from "react";
 import {
   X,
@@ -134,14 +134,14 @@ export default function ServerDetailModal({
   return (
     <AnimatePresence>
       {isOpen && (
-        <motion.div
+        <MotionDiv
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
           exit={{ opacity: 0 }}
           className="fixed inset-0 z-50 bg-black/80 backdrop-blur-sm"
           onClick={onClose}
         >
-          <motion.div
+          <MotionDiv
             initial={{ x: "100%" }}
             animate={{ x: 0 }}
             exit={{ x: "100%" }}
@@ -311,7 +311,7 @@ export default function ServerDetailModal({
                     </h2>
                     <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                       {server.features.map((feature: string, i: number) => (
-                        <motion.div
+                        <MotionDiv
                           key={i}
                           initial={{ opacity: 0, x: -20 }}
                           animate={{ opacity: 1, x: 0 }}
@@ -320,7 +320,7 @@ export default function ServerDetailModal({
                         >
                           <div className="w-2 h-2 bg-blue-400 rounded-full flex-shrink-0"></div>
                           <span className="text-slate-300">{feature}</span>
-                        </motion.div>
+                        </MotionDiv>
                       ))}
                     </div>
                   </div>
@@ -332,7 +332,7 @@ export default function ServerDetailModal({
                     </h2>
                     <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                       {server.useCases.map((useCase: string, i: number) => (
-                        <motion.div
+                        <MotionDiv
                           key={i}
                           initial={{ opacity: 0, x: -20 }}
                           animate={{ opacity: 1, x: 0 }}
@@ -341,7 +341,7 @@ export default function ServerDetailModal({
                         >
                           <div className="w-2 h-2 bg-green-400 rounded-full flex-shrink-0"></div>
                           <span className="text-slate-300">{useCase}</span>
-                        </motion.div>
+                        </MotionDiv>
                       ))}
                     </div>
                   </div>
@@ -371,7 +371,7 @@ export default function ServerDetailModal({
                       </h3>
                       <div className="grid gap-4">
                         {tools.map((tool, i) => (
-                          <motion.div
+                          <MotionDiv
                             key={i}
                             initial={{ opacity: 0, y: 20 }}
                             animate={{ opacity: 1, y: 0 }}
@@ -420,7 +420,7 @@ export default function ServerDetailModal({
                                 </code>
                               </div>
                             )}
-                          </motion.div>
+                          </MotionDiv>
                         ))}
                       </div>
                     </div>
@@ -450,7 +450,7 @@ export default function ServerDetailModal({
                   <div className="space-y-6">
                     {server.setupInstructions.map(
                       (step: SetupStep, i: number) => (
-                        <motion.div
+                        <MotionDiv
                           key={i}
                           initial={{ opacity: 0, x: -20 }}
                           animate={{ opacity: 1, x: 0 }}
@@ -492,7 +492,7 @@ export default function ServerDetailModal({
                           {i < server.setupInstructions.length - 1 && (
                             <div className="absolute left-5 top-10 w-px h-12 bg-slate-700"></div>
                           )}
-                        </motion.div>
+                        </MotionDiv>
                       )
                     )}
                   </div>
@@ -515,8 +515,8 @@ export default function ServerDetailModal({
                 </div>
               )}
             </div>
-          </motion.div>
-        </motion.div>
+          </MotionDiv>
+        </MotionDiv>
       )}
     </AnimatePresence>
   );

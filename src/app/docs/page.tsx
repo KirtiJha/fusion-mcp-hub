@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { motion, AnimatePresence } from "framer-motion";
+import { MotionDiv,AnimatePresence } from "@/lib/motion";
 import {
   Book,
   Zap,
@@ -743,7 +743,7 @@ POST /api/test-tool`,
           <div className="relative overflow-hidden border-b border-slate-800">
             <div className="absolute inset-0 bg-gradient-to-br from-blue-500/10 via-purple-500/5 to-pink-500/10" />
             <div className="relative max-w-7xl mx-auto px-6 py-12">
-              <motion.div
+              <MotionDiv
                 initial={{ opacity: 0, y: 20 }}
                 animate={{ opacity: 1, y: 0 }}
                 transition={{ duration: 0.6 }}
@@ -776,7 +776,7 @@ POST /api/test-tool`,
                     Try Composition
                   </Link>
                 </div>
-              </motion.div>
+              </MotionDiv>
             </div>
           </div>
 
@@ -789,7 +789,7 @@ POST /api/test-tool`,
                 const isActive = activeSection === section.id;
 
                 return (
-                  <motion.div
+                  <MotionDiv
                     key={section.id}
                     initial={{ opacity: 0, y: 20 }}
                     whileInView={{ opacity: 1, y: 0 }}
@@ -828,7 +828,7 @@ POST /api/test-tool`,
 
                     <AnimatePresence>
                       {isActive && (
-                        <motion.div
+                        <MotionDiv
                           initial={{ height: 0, opacity: 0 }}
                           animate={{ height: "auto", opacity: 1 }}
                           exit={{ height: 0, opacity: 0 }}
@@ -866,7 +866,7 @@ POST /api/test-tool`,
 
                                   <AnimatePresence>
                                     {isSubsectionActive && (
-                                      <motion.div
+                                      <MotionDiv
                                         initial={{ height: 0, opacity: 0 }}
                                         animate={{ height: "auto", opacity: 1 }}
                                         exit={{ height: 0, opacity: 0 }}
@@ -924,23 +924,23 @@ POST /api/test-tool`,
                                               </div>
                                             )}
                                         </div>
-                                      </motion.div>
+                                      </MotionDiv>
                                     )}
                                   </AnimatePresence>
                                 </div>
                               );
                             })}
                           </div>
-                        </motion.div>
+                        </MotionDiv>
                       )}
                     </AnimatePresence>
-                  </motion.div>
+                  </MotionDiv>
                 );
               })}
             </div>
 
             {/* Resources Section */}
-            <motion.div
+            <MotionDiv
               initial={{ opacity: 0, y: 20 }}
               whileInView={{ opacity: 1, y: 0 }}
               viewport={{ once: true }}
@@ -976,10 +976,10 @@ POST /api/test-tool`,
                   );
                 })}
               </div>
-            </motion.div>
+            </MotionDiv>
 
             {/* Quick Links */}
-            <motion.div
+            <MotionDiv
               initial={{ opacity: 0, y: 20 }}
               whileInView={{ opacity: 1, y: 0 }}
               viewport={{ once: true }}
@@ -1006,7 +1006,7 @@ POST /api/test-tool`,
                   Join Community
                 </Link>
               </div>
-            </motion.div>
+            </MotionDiv>
           </div>
         </div>{" "}
         {/* Close relative z-10 div */}

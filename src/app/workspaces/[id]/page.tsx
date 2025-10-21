@@ -26,6 +26,7 @@ import { Footer } from "@/components/Footer";
 import { MemberList } from "@/components/workspace/MemberList";
 import { InviteMemberDialog } from "@/components/workspace/InviteMemberDialog";
 import { ActivityFeed } from "@/components/workspace/ActivityFeed";
+import { MemberListSkeleton } from "@/components/skeletons/MemberListSkeleton";
 import {
   Workspace,
   WorkspaceMember,
@@ -305,14 +306,18 @@ export default function WorkspaceDetailPage() {
                     members, create a team workspace.
                   </div>
                 )}
-                <MemberList
-                  members={members}
-                  currentUserId={session?.user?.id || ""}
-                  currentUserRole={currentMember?.role || "viewer"}
-                  onRemoveMember={async (memberId) => {
-                    handleMemberRemoved(memberId);
-                  }}
-                />
+                {membersLoading ? (
+                  <MemberListSkeleton count={5} />
+                ) : (
+                  <MemberList
+                    members={members}
+                    currentUserId={session?.user?.id || ""}
+                    currentUserRole={currentMember?.role || "viewer"}
+                    onRemoveMember={async (memberId) => {
+                      handleMemberRemoved(memberId);
+                    }}
+                  />
+                )}
               </CardContent>
             </Card>
           </TabsContent>

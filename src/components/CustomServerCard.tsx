@@ -11,7 +11,7 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog";
 import { Download, Copy, ExternalLink, Layers, Zap } from "lucide-react";
-import { motion } from "framer-motion";
+import { MotionDiv } from "@/lib/motion";
 import { CopyToWorkspaceDialog } from "@/components/workspace";
 import { useWorkspaceContext } from "@/contexts/WorkspaceContext";
 import {
@@ -116,7 +116,7 @@ export function CustomServerCard({
   return (
     <>
       <TooltipProvider>
-        <motion.div
+        <MotionDiv
           initial={{ opacity: 0, y: 20 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.3, delay: index * 0.1 }}
@@ -282,7 +282,7 @@ export function CustomServerCard({
               </div>
             </CardContent>
           </Card>
-        </motion.div>
+        </MotionDiv>
       </TooltipProvider>
 
       {/* Copy to Workspace Dialog */}

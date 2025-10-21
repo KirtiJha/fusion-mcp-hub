@@ -1,7 +1,7 @@
 "use client";
 
 import React from "react";
-import { motion } from "framer-motion";
+import { MotionDiv } from "@/lib/motion";
 import { AlertCircle, ArrowLeft, Shield } from "lucide-react";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
@@ -53,14 +53,14 @@ export default function AuthErrorPage() {
 
       {/* Main Content */}
       <div className="relative z-10 w-full max-w-md mx-auto px-4">
-        <motion.div
+        <MotionDiv
           initial={{ opacity: 0, y: 20 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.6 }}
           className="bg-gray-900/50 backdrop-blur-xl rounded-2xl border border-gray-800/50 p-8 shadow-2xl text-center"
         >
           {/* Error Icon */}
-          <motion.div
+          <MotionDiv
             initial={{ scale: 0 }}
             animate={{ scale: 1 }}
             transition={{ delay: 0.2, type: "spring", stiffness: 200 }}
@@ -69,10 +69,10 @@ export default function AuthErrorPage() {
             <div className="p-4 bg-red-500/10 rounded-full border border-red-500/20">
               <AlertCircle className="w-12 h-12 text-red-400" />
             </div>
-          </motion.div>
+          </MotionDiv>
 
           {/* Error Message */}
-          <motion.div
+          <MotionDiv
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             transition={{ delay: 0.4 }}
@@ -82,10 +82,10 @@ export default function AuthErrorPage() {
               {errorInfo.title}
             </h1>
             <p className="text-gray-300 leading-relaxed">{errorInfo.message}</p>
-          </motion.div>
+          </MotionDiv>
 
           {/* Security Notice */}
-          <motion.div
+          <MotionDiv
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             transition={{ delay: 0.6 }}
@@ -98,10 +98,10 @@ export default function AuthErrorPage() {
                 account and data.
               </span>
             </div>
-          </motion.div>
+          </MotionDiv>
 
           {/* Back to Login Button */}
-          <motion.div
+          <MotionDiv
             initial={{ opacity: 0, y: 10 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ delay: 0.8 }}
@@ -113,11 +113,11 @@ export default function AuthErrorPage() {
               <ArrowLeft className="w-4 h-4 group-hover:-translate-x-1 transition-transform" />
               <span>Back to Login</span>
             </Link>
-          </motion.div>
+          </MotionDiv>
 
           {/* Debug Info (only in development) */}
           {process.env.NODE_ENV === "development" && error && (
-            <motion.div
+            <MotionDiv
               initial={{ opacity: 0 }}
               animate={{ opacity: 1 }}
               transition={{ delay: 1 }}
@@ -126,9 +126,9 @@ export default function AuthErrorPage() {
               <p className="text-xs text-gray-400 font-mono">
                 Error Code: {error}
               </p>
-            </motion.div>
+            </MotionDiv>
           )}
-        </motion.div>
+        </MotionDiv>
       </div>
     </div>
   );

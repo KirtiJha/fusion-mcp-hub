@@ -2,7 +2,7 @@
 
 import React from "react";
 import Link from "next/link";
-import { motion } from "framer-motion";
+import { MotionDiv } from "@/lib/motion";
 import {
   Zap,
   CheckCircle,
@@ -135,7 +135,7 @@ export default function AboutPage() {
           <div className="relative overflow-hidden border-b border-slate-800">
             <div className="absolute inset-0 bg-gradient-to-br from-blue-500/10 via-purple-500/5 to-pink-500/10" />
             <div className="relative max-w-7xl mx-auto px-6 py-24 sm:py-32">
-              <motion.div
+              <MotionDiv
                 initial={{ opacity: 0, y: 20 }}
                 animate={{ opacity: 1, y: 0 }}
                 transition={{ duration: 0.6 }}
@@ -158,10 +158,10 @@ export default function AboutPage() {
                   hub that unifies AI agents, enterprise tools, and custom
                   integrations.
                 </p>
-              </motion.div>
+              </MotionDiv>
 
               {/* Stats */}
-              <motion.div
+              <MotionDiv
                 initial={{ opacity: 0, y: 20 }}
                 animate={{ opacity: 1, y: 0 }}
                 transition={{ duration: 0.6, delay: 0.2 }}
@@ -183,13 +183,13 @@ export default function AboutPage() {
                     <div className="text-gray-400 text-sm">{stat.label}</div>
                   </div>
                 ))}
-              </motion.div>
+              </MotionDiv>
             </div>
           </div>
 
           {/* Mission Section */}
           <div className="max-w-7xl mx-auto px-6 py-20">
-            <motion.div
+            <MotionDiv
               initial={{ opacity: 0, y: 20 }}
               whileInView={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.6 }}
@@ -206,12 +206,12 @@ export default function AboutPage() {
                 provides both a visual web interface and a powerful CLI tool for
                 developers who need AI-powered workflows.
               </p>
-            </motion.div>
+            </MotionDiv>
 
             {/* Features Grid */}
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8 mb-20">
               {features.map((feature, index) => (
-                <motion.div
+                <MotionDiv
                   key={index}
                   initial={{ opacity: 0, y: 20 }}
                   whileInView={{ opacity: 1, y: 0 }}
@@ -226,12 +226,12 @@ export default function AboutPage() {
                     {feature.title}
                   </h3>
                   <p className="text-gray-400">{feature.description}</p>
-                </motion.div>
+                </MotionDiv>
               ))}
             </div>
 
             {/* Capabilities Section */}
-            <motion.div
+            <MotionDiv
               initial={{ opacity: 0, y: 20 }}
               whileInView={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.6 }}
@@ -264,10 +264,10 @@ export default function AboutPage() {
                   </div>
                 ))}
               </div>
-            </motion.div>
+            </MotionDiv>
 
             {/* CLI Features Section */}
-            <motion.div
+            <MotionDiv
               initial={{ opacity: 0, y: 20 }}
               whileInView={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.6 }}
@@ -289,7 +289,7 @@ export default function AboutPage() {
                 {cliFeatures.map((feature, index) => {
                   const Icon = feature.icon;
                   return (
-                    <motion.div
+                    <MotionDiv
                       key={index}
                       initial={{ opacity: 0, y: 20 }}
                       whileInView={{ opacity: 1, y: 0 }}
@@ -308,7 +308,7 @@ export default function AboutPage() {
                       <p className="text-gray-400 text-sm">
                         {feature.description}
                       </p>
-                    </motion.div>
+                    </MotionDiv>
                   );
                 })}
               </div>
@@ -345,10 +345,10 @@ export default function AboutPage() {
                   </div>
                 </div>
               </div>
-            </motion.div>
+            </MotionDiv>
 
             {/* How It Works */}
-            <motion.div
+            <MotionDiv
               initial={{ opacity: 0, y: 20 }}
               whileInView={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.6 }}
@@ -396,10 +396,10 @@ export default function AboutPage() {
                   </p>
                 </div>
               </div>
-            </motion.div>
+            </MotionDiv>
 
             {/* Use Cases */}
-            <motion.div
+            <MotionDiv
               initial={{ opacity: 0, y: 20 }}
               whileInView={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.6 }}
@@ -451,10 +451,10 @@ export default function AboutPage() {
                   </p>
                 </div>
               </div>
-            </motion.div>
+            </MotionDiv>
 
             {/* Technology Stack */}
-            <motion.div
+            <MotionDiv
               initial={{ opacity: 0, y: 20 }}
               whileInView={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.6 }}
@@ -490,13 +490,13 @@ export default function AboutPage() {
                   Node.js
                 </span>
               </div>
-            </motion.div>
+            </MotionDiv>
           </div>
 
           {/* Footer CTA */}
           <div className="bg-gradient-to-br from-blue-900/20 to-purple-900/20 border-t border-gray-800">
             <div className="max-w-7xl mx-auto px-6 py-16 text-center">
-              <motion.div
+              <MotionDiv
                 initial={{ opacity: 0, y: 20 }}
                 whileInView={{ opacity: 1, y: 0 }}
                 transition={{ duration: 0.6 }}
@@ -525,7 +525,7 @@ export default function AboutPage() {
                     View Documentation
                   </Link>
                 </div>
-              </motion.div>
+              </MotionDiv>
             </div>
           </div>
         </div>{" "}

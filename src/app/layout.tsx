@@ -4,8 +4,10 @@ import "./globals.css";
 import { MCPProvider } from "@/contexts/MCPContext";
 import { ServersProvider } from "@/contexts/ServersContext";
 import { WorkspaceProvider } from "@/contexts/WorkspaceContext";
+import { QueryProvider } from "@/providers/QueryProvider";
 import { GlobalLoadingIndicator } from "@/components/GlobalLoadingIndicator";
 import { FeedbackButton } from "@/components/FeedbackButton";
+import { ErrorBoundary } from "@/components/ErrorBoundary";
 import { Toaster } from "sonner";
 import NextAuthSessionProvider from "@/components/SessionProvider";
 import { auth } from "@/auth";
@@ -70,11 +72,15 @@ export default async function RootLayout({
           {/* Content wrapper with relative positioning */}
           <div className="relative z-10 min-h-screen">
             <GlobalLoadingIndicator />
-            <WorkspaceProvider>
-              <ServersProvider>
-                <MCPProvider>{children}</MCPProvider>
-              </ServersProvider>
-            </WorkspaceProvider>
+            <ErrorBoundary>
+              <QueryProvider>
+                <WorkspaceProvider>
+                  <ServersProvider>
+                    <MCPProvider>{children}</MCPProvider>
+                  </ServersProvider>
+                </WorkspaceProvider>
+              </QueryProvider>
+            </ErrorBoundary>
             <FeedbackButton />
           </div>
           <Toaster />

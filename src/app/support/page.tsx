@@ -1,6 +1,6 @@
 "use client";
 
-import { motion } from "framer-motion";
+import { MotionDiv,MotionA } from "@/lib/motion";
 import {
   Mail,
   MessageCircle,
@@ -82,7 +82,7 @@ export default function SupportPage() {
       <div className="relative overflow-hidden border-b border-slate-800">
         <div className="absolute inset-0 bg-gradient-to-br from-blue-500/10 via-purple-500/5 to-pink-500/10" />
         <div className="relative max-w-6xl mx-auto px-4 py-16">
-          <motion.div
+          <MotionDiv
             initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.6 }}
@@ -98,13 +98,13 @@ export default function SupportPage() {
             <p className="text-xl text-gray-400 max-w-3xl mx-auto">
               Get the support you need to make the most of Fusion MCP Hub
             </p>
-          </motion.div>
+          </MotionDiv>
         </div>
       </div>
 
       {/* Support Channels */}
       <div className="max-w-6xl mx-auto px-4 py-12">
-        <motion.div
+        <MotionDiv
           initial={{ opacity: 0, y: 20 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ delay: 0.2 }}
@@ -115,7 +115,7 @@ export default function SupportPage() {
           </h2>
           <div className="grid grid-cols-1 md:grid-cols-2 gap-6 mb-12">
             {supportChannels.map((channel, index) => (
-              <motion.a
+              <MotionA
                 key={index}
                 href={channel.link}
                 target={channel.external ? "_blank" : undefined}
@@ -146,13 +146,13 @@ export default function SupportPage() {
                     </div>
                   </div>
                 </div>
-              </motion.a>
+              </MotionA>
             ))}
           </div>
-        </motion.div>
+        </MotionDiv>
 
         {/* FAQ Section */}
-        <motion.div
+        <MotionDiv
           initial={{ opacity: 0, y: 20 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ delay: 0.6 }}
@@ -162,7 +162,7 @@ export default function SupportPage() {
           </h2>
           <div className="space-y-4">
             {faqs.map((faq, index) => (
-              <motion.div
+              <MotionDiv
                 key={index}
                 initial={{ opacity: 0, y: 20 }}
                 animate={{ opacity: 1, y: 0 }}
@@ -174,13 +174,13 @@ export default function SupportPage() {
                   {faq.question}
                 </h3>
                 <p className="text-gray-400 ml-7">{faq.answer}</p>
-              </motion.div>
+              </MotionDiv>
             ))}
           </div>
-        </motion.div>
+        </MotionDiv>
 
         {/* CTA Section */}
-        <motion.div
+        <MotionDiv
           initial={{ opacity: 0, y: 20 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ delay: 1 }}
@@ -200,7 +200,7 @@ export default function SupportPage() {
             <BookOpen className="w-5 h-5" />
             <span>Browse Documentation</span>
           </Link>
-        </motion.div>
+        </MotionDiv>
       </div>
     </div>
   );

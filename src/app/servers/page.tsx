@@ -1,6 +1,6 @@
 "use client";
 
-import { motion } from "framer-motion";
+import { MotionDiv } from "@/lib/motion";
 import { ArrowLeft, ExternalLink, Code, Book, Loader2 } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
@@ -44,7 +44,7 @@ export default function ServersPage() {
         {/* Content */}
         <main className="py-12 px-4">
           <div className="max-w-7xl mx-auto">
-            <motion.div
+            <MotionDiv
               initial={{ opacity: 0, y: 20 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.8 }}
@@ -57,7 +57,7 @@ export default function ServersPage() {
                 Deep dive into each Model Context Protocol server with detailed
                 documentation, setup guides, and comprehensive tool references.
               </p>
-            </motion.div>
+            </MotionDiv>
 
             {/* Loading State */}
             {isLoading && (
@@ -101,7 +101,7 @@ export default function ServersPage() {
             )}
 
             {/* Additional Resources */}
-            <motion.div
+            <MotionDiv
               initial={{ opacity: 0, y: 20 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.8, delay: 0.4 }}
@@ -164,7 +164,7 @@ export default function ServersPage() {
                   </span>
                 </a>
               </div>
-            </motion.div>
+            </MotionDiv>
           </div>
         </main>
       </div>

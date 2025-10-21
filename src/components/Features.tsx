@@ -1,6 +1,5 @@
 "use client";
 
-import { motion } from "framer-motion";
 import {
   Bot,
   Network,
@@ -14,6 +13,7 @@ import {
   Workflow,
   LucideIcon,
 } from "lucide-react";
+import { MotionDiv } from "@/lib/motion";
 
 interface Feature {
   title: string;
@@ -85,7 +85,7 @@ export default function Features() {
       <div className="absolute inset-0 bg-gradient-to-b from-gray-900 via-gray-800 to-gray-900">
         {/* Animated Grid */}
         <div className="absolute inset-0 opacity-20">
-          <motion.div
+          <MotionDiv
             animate={{
               backgroundPosition: ["0% 0%", "100% 100%"],
             }}
@@ -107,7 +107,7 @@ export default function Features() {
         {/* Floating Particles */}
         <div className="absolute inset-0">
           {[...Array(50)].map((_, i) => (
-            <motion.div
+            <MotionDiv
               key={i}
               className="absolute w-1 h-1 bg-blue-400 rounded-full"
               initial={{
@@ -131,14 +131,14 @@ export default function Features() {
 
       <div className="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         {/* Section Header */}
-        <motion.div
+        <MotionDiv
           initial={{ opacity: 0, y: 30 }}
           whileInView={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.8 }}
           viewport={{ once: true }}
           className="text-center mb-16"
         >
-          <motion.div
+          <MotionDiv
             initial={{ opacity: 0, scale: 0.5 }}
             whileInView={{ opacity: 1, scale: 1 }}
             transition={{ duration: 0.6, delay: 0.2 }}
@@ -147,7 +147,7 @@ export default function Features() {
           >
             <Puzzle className="w-4 h-4" />
             Powerful Features
-          </motion.div>
+          </MotionDiv>
 
           <h2 className="text-5xl font-bold bg-gradient-to-r from-white via-blue-100 to-purple-100 bg-clip-text text-transparent mb-6">
             Everything you need for{" "}
@@ -161,12 +161,12 @@ export default function Features() {
             suite of tools designed for seamless Model Context Protocol
             integration.
           </p>
-        </motion.div>
+        </MotionDiv>
 
         {/* Features Grid */}
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
           {features.map((feature, index) => (
-            <motion.div
+            <MotionDiv
               key={feature.title}
               initial={{ opacity: 0, y: 40 }}
               whileInView={{ opacity: 1, y: 0 }}
@@ -186,12 +186,12 @@ export default function Features() {
               ) : (
                 <FeatureCard feature={feature} />
               )}
-            </motion.div>
+            </MotionDiv>
           ))}
         </div>
 
         {/* Stats Section */}
-        <motion.div
+        <MotionDiv
           initial={{ opacity: 0, y: 30 }}
           whileInView={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.8, delay: 0.4 }}
@@ -199,7 +199,7 @@ export default function Features() {
           className="mt-20 text-center"
         >
           <div className="inline-flex items-center justify-center space-x-8 p-8 glass-effect rounded-2xl shadow-2xl backdrop-blur-xl">
-            <motion.div
+            <MotionDiv
               whileHover={{ scale: 1.05 }}
               className="flex items-center space-x-3"
             >
@@ -209,8 +209,8 @@ export default function Features() {
               <span className="text-lg font-bold text-white">
                 50+ MCP Servers
               </span>
-            </motion.div>
-            <motion.div
+            </MotionDiv>
+            <MotionDiv
               whileHover={{ scale: 1.05 }}
               className="flex items-center space-x-3"
             >
@@ -218,8 +218,8 @@ export default function Features() {
                 <GitBranch className="w-6 h-6 text-white" />
               </div>
               <span className="text-lg font-bold text-white">Open Source</span>
-            </motion.div>
-            <motion.div
+            </MotionDiv>
+            <MotionDiv
               whileHover={{ scale: 1.05 }}
               className="flex items-center space-x-3"
             >
@@ -229,9 +229,9 @@ export default function Features() {
               <span className="text-lg font-bold text-white">
                 Production Ready
               </span>
-            </motion.div>
+            </MotionDiv>
           </div>
-        </motion.div>
+        </MotionDiv>
       </div>
     </section>
   );
@@ -267,13 +267,13 @@ function FeatureCard({ feature }: { feature: Feature }) {
         {/* Content */}
         <div className="relative z-10 p-8">
           {/* Icon */}
-          <motion.div
+          <MotionDiv
             whileHover={{ scale: 1.1, rotate: 5 }}
             transition={{ duration: 0.3 }}
             className={`inline-flex p-4 rounded-2xl bg-gradient-to-r ${feature.color} mb-6 shadow-2xl`}
           >
             <feature.icon className="w-8 h-8 text-white" />
-          </motion.div>
+          </MotionDiv>
 
           {/* Title */}
           <h3 className="text-xl font-bold text-white mb-3 group-hover:text-white transition-colors">
@@ -286,7 +286,7 @@ function FeatureCard({ feature }: { feature: Feature }) {
           </p>
 
           {/* Action Link */}
-          <motion.div
+          <MotionDiv
             initial={{ opacity: 0, x: -10 }}
             whileInView={{ opacity: 1, x: 0 }}
             transition={{ delay: 0.3 }}
@@ -299,7 +299,7 @@ function FeatureCard({ feature }: { feature: Feature }) {
             <span className="font-medium">
               {feature.link ? "Try now" : "Learn more"}
             </span>
-            <motion.div whileHover={{ x: 5 }} transition={{ duration: 0.2 }}>
+            <MotionDiv whileHover={{ x: 5 }} transition={{ duration: 0.2 }}>
               <ArrowRight
                 className={`w-4 h-4 ml-2 ${
                   feature.link
@@ -307,8 +307,8 @@ function FeatureCard({ feature }: { feature: Feature }) {
                     : "group-hover/link:text-white"
                 } transition-colors`}
               />
-            </motion.div>
-          </motion.div>
+            </MotionDiv>
+          </MotionDiv>
         </div>
       </div>
     </div>
