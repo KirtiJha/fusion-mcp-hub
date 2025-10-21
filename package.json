@@ -7,7 +7,7 @@
     "dev": "next dev",
     "dev:turbo": "next dev --turbopack",
     "prebuild": "rm -rf .next",
-    "build": "next build",
+    "build": "NODE_OPTIONS='' next build",
     "build:analyze": "ANALYZE=true next build",
     "start": "npm run build && next start",
     "lint": "next lint",
