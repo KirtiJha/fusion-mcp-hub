@@ -309,10 +309,10 @@ export function ServerSelectionStep({
               return (
                 <div
                   key={server.id}
-                  className={`relative p-4 border rounded-lg cursor-pointer transition-all ${
+                  className={`relative p-4 border rounded-xl cursor-pointer transition-all ${
                     selected
                       ? "bg-purple-500/10 border-purple-500/50 ring-1 ring-purple-500/20"
-                      : "bg-slate-700/50 border-slate-600 hover:border-slate-500"
+                      : "bg-gradient-to-br from-slate-800/40 to-slate-900/40 border-slate-600 hover:from-slate-700/60 hover:to-slate-800/60 hover:border-slate-500"
                   }`}
                   onClick={() => onServerSelect(server, !selected)}
                 >

@@ -26,9 +26,11 @@ import {
   Zap,
   Edit,
   History as HistoryIcon,
+  Terminal,
 } from "lucide-react";
 import { EditCustomServerModal } from "./EditCustomServerModal";
 import { ChangeHistoryModal } from "./ChangeHistoryModal";
+import { CLIInstructions } from "./CLIInstructions";
 
 interface SelectedServer {
   serverId: string;
@@ -226,9 +228,10 @@ export function CustomServerManagement() {
           extract it, run{" "}
           <code className="bg-slate-700 px-1 rounded">
             npm install && npm start
-          </code>
-          to deploy locally. The MCP config shown below can then be used in your
-          MCP client.
+          </code>{" "}
+          to deploy locally. The MCP config can then be used in your MCP client.
+          Alternatively, use the CLI (<code className="bg-slate-700 px-1 rounded">fmcp</code>) 
+          for version control, pull/push workflows, and automated deployments.
         </AlertDescription>
       </Alert>
 
@@ -441,11 +444,15 @@ export function CustomServerManagement() {
 
           {selectedServer && (
             <Tabs defaultValue="overview" className="w-full">
-              <TabsList className="grid w-full grid-cols-4">
+              <TabsList className="grid w-full grid-cols-5">
                 <TabsTrigger value="overview">Overview</TabsTrigger>
                 <TabsTrigger value="servers">Source Servers</TabsTrigger>
                 <TabsTrigger value="tools">Tools</TabsTrigger>
                 <TabsTrigger value="config">MCP Config</TabsTrigger>
+                <TabsTrigger value="cli">
+                  <Terminal className="w-4 h-4 mr-1" />
+                  CLI Access
+                </TabsTrigger>
               </TabsList>
 
               <div className="mt-4 max-h-[60vh] overflow-y-auto">
@@ -641,6 +648,15 @@ export function CustomServerManagement() {
                       {JSON.stringify(selectedServer.mcpConfig, null, 2)}
                     </pre>
                   </div>
+                </TabsContent>
+
+                <TabsContent value="cli" className="space-y-4">
+                  <CLIInstructions
+                    serverId={selectedServer.id}
+                    serverName={selectedServer.name}
+                    version={selectedServer.version}
+                    mode="compact"
+                  />
                 </TabsContent>
               </div>
             </Tabs>

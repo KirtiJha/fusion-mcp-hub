@@ -162,93 +162,169 @@ export default function Home() {
               </AccordionTrigger>
 
               <AccordionContent className="px-8 pb-8 pt-6">
-                <div className="space-y-6">
-                  <p className="text-slate-300">
-                    Once you create a custom server, follow these simple steps
-                    to download, install, and use it locally:
-                  </p>
+                <div className="space-y-8">
+                  <div>
+                    <p className="text-slate-300 mb-6">
+                      Manage your custom servers using either the{" "}
+                      <strong className="text-white">Web UI</strong> or the{" "}
+                      <strong className="text-blue-400">Command Line Interface (CLI)</strong> for enhanced developer workflow:
+                    </p>
 
-                  <div className="grid md:grid-cols-3 gap-6">
-                    {/* Step 1 */}
-                    <div className="bg-slate-900/50 border border-slate-700/50 rounded-xl p-5">
-                      <div className="flex items-center gap-3 mb-3">
-                        <div className="w-8 h-8 bg-blue-500/20 text-blue-400 rounded-lg flex items-center justify-center font-bold">
-                          1
-                        </div>
-                        <h3 className="text-white font-semibold">
-                          Download Package
+                    {/* Two methods tabs/sections */}
+                    <div className="space-y-6">
+                      {/* Method 1: Web UI */}
+                      <div className="border border-slate-700 rounded-xl p-6 bg-slate-800/30">
+                        <h3 className="text-lg font-semibold text-white mb-4 flex items-center gap-2">
+                          <span className="px-2 py-1 bg-purple-500/20 text-purple-400 rounded text-sm">Web UI</span>
+                          Manual Download & Setup
                         </h3>
+                        <div className="grid md:grid-cols-3 gap-4">
+                          <div className="bg-slate-900/50 border border-slate-700/50 rounded-lg p-4">
+                            <div className="flex items-center gap-2 mb-2">
+                              <div className="w-6 h-6 bg-blue-500/20 text-blue-400 rounded flex items-center justify-center text-xs font-bold">
+                                1
+                              </div>
+                              <h4 className="text-white font-medium text-sm">Download</h4>
+                            </div>
+                            <p className="text-xs text-slate-400">
+                              Click <strong className="text-white">Download</strong> button to get the ZIP package
+                            </p>
+                          </div>
+                          <div className="bg-slate-900/50 border border-slate-700/50 rounded-lg p-4">
+                            <div className="flex items-center gap-2 mb-2">
+                              <div className="w-6 h-6 bg-purple-500/20 text-purple-400 rounded flex items-center justify-center text-xs font-bold">
+                                2
+                              </div>
+                              <h4 className="text-white font-medium text-sm">Install</h4>
+                            </div>
+                            <p className="text-xs text-slate-400">
+                              Extract, run <code className="bg-slate-800 px-1 rounded text-blue-400">npm install</code> and <code className="bg-slate-800 px-1 rounded text-green-400">npm start</code>
+                            </p>
+                          </div>
+                          <div className="bg-slate-900/50 border border-slate-700/50 rounded-lg p-4">
+                            <div className="flex items-center gap-2 mb-2">
+                              <div className="w-6 h-6 bg-green-500/20 text-green-400 rounded flex items-center justify-center text-xs font-bold">
+                                3
+                              </div>
+                              <h4 className="text-white font-medium text-sm">Configure</h4>
+                            </div>
+                            <p className="text-xs text-slate-400">
+                              Add to Claude Desktop config and start using
+                            </p>
+                          </div>
+                        </div>
                       </div>
-                      <p className="text-sm text-slate-400">
-                        Navigate to your custom server and click the{" "}
-                        <strong className="text-white">Download</strong> button
-                        to get the complete server package as a ZIP file.
-                      </p>
-                    </div>
 
-                    {/* Step 2 */}
-                    <div className="bg-slate-900/50 border border-slate-700/50 rounded-xl p-5">
-                      <div className="flex items-center gap-3 mb-3">
-                        <div className="w-8 h-8 bg-purple-500/20 text-purple-400 rounded-lg flex items-center justify-center font-bold">
-                          2
+                      {/* Method 2: CLI */}
+                      <div className="border-2 border-blue-500/30 rounded-xl p-6 bg-gradient-to-br from-blue-500/5 to-purple-500/5">
+                        <div className="flex items-start justify-between mb-4">
+                          <div>
+                            <h3 className="text-lg font-semibold text-white mb-2 flex items-center gap-2">
+                              <span className="px-2 py-1 bg-blue-500/20 text-blue-400 rounded text-sm font-mono">fmcp</span>
+                              Command Line Interface
+                              <span className="px-2 py-0.5 bg-green-500/20 text-green-400 rounded-full text-xs">Recommended</span>
+                            </h3>
+                            <p className="text-sm text-slate-400">
+                              Professional workflow with version control, automated updates, and local editing
+                            </p>
+                          </div>
                         </div>
-                        <h3 className="text-white font-semibold">
-                          Install & Start
-                        </h3>
-                      </div>
-                      <p className="text-sm text-slate-400">
-                        Extract the ZIP, run{" "}
-                        <code className="bg-slate-800 px-2 py-0.5 rounded text-blue-400">
-                          npm install
-                        </code>{" "}
-                        to install dependencies, then{" "}
-                        <code className="bg-slate-800 px-2 py-0.5 rounded text-green-400">
-                          npm start
-                        </code>{" "}
-                        to launch the server.
-                      </p>
-                    </div>
 
-                    {/* Step 3 */}
-                    <div className="bg-slate-900/50 border border-slate-700/50 rounded-xl p-5">
-                      <div className="flex items-center gap-3 mb-3">
-                        <div className="w-8 h-8 bg-green-500/20 text-green-400 rounded-lg flex items-center justify-center font-bold">
-                          3
+                        <div className="space-y-4">
+                          {/* Quick Start */}
+                          <div className="bg-slate-900/50 border border-slate-700/50 rounded-lg p-4">
+                            <h4 className="text-white font-medium mb-3 flex items-center gap-2">
+                              <span className="text-blue-400">⚡</span> Quick Start
+                            </h4>
+                            <div className="space-y-2">
+                              <div className="flex items-start gap-3">
+                                <span className="text-slate-500 text-sm font-mono mt-0.5">1.</span>
+                                <div className="flex-1">
+                                  <p className="text-sm text-slate-300 mb-1">Generate API token in Settings</p>
+                                  <code className="block bg-slate-800 px-3 py-2 rounded text-xs text-blue-400 border border-slate-700">
+                                    Settings → API Tokens → Generate Token
+                                  </code>
+                                </div>
+                              </div>
+                              <div className="flex items-start gap-3">
+                                <span className="text-slate-500 text-sm font-mono mt-0.5">2.</span>
+                                <div className="flex-1">
+                                  <p className="text-sm text-slate-300 mb-1">Authenticate CLI</p>
+                                  <code className="block bg-slate-800 px-3 py-2 rounded text-xs text-green-400 border border-slate-700">
+                                    fmcp auth login
+                                  </code>
+                                </div>
+                              </div>
+                              <div className="flex items-start gap-3">
+                                <span className="text-slate-500 text-sm font-mono mt-0.5">3.</span>
+                                <div className="flex-1">
+                                  <p className="text-sm text-slate-300 mb-1">Pull server to local</p>
+                                  <code className="block bg-slate-800 px-3 py-2 rounded text-xs text-purple-400 border border-slate-700">
+                                    fmcp server pull &lt;server-id&gt;
+                                  </code>
+                                </div>
+                              </div>
+                            </div>
+                          </div>
+
+                          {/* Key Features */}
+                          <div className="grid md:grid-cols-3 gap-3">
+                            <div className="bg-slate-900/30 border border-slate-700/30 rounded-lg p-3">
+                              <div className="text-blue-400 text-xs font-semibold mb-1">Version Control</div>
+                              <p className="text-xs text-slate-400">Automatic version bumping with <code className="text-blue-400">--major</code>, <code className="text-purple-400">--minor</code>, <code className="text-green-400">--patch</code></p>
+                            </div>
+                            <div className="bg-slate-900/30 border border-slate-700/30 rounded-lg p-3">
+                              <div className="text-purple-400 text-xs font-semibold mb-1">Local Development</div>
+                              <p className="text-xs text-slate-400">Edit locally with your IDE, push changes instantly</p>
+                            </div>
+                            <div className="bg-slate-900/30 border border-slate-700/30 rounded-lg p-3">
+                              <div className="text-green-400 text-xs font-semibold mb-1">History & Rollback</div>
+                              <p className="text-xs text-slate-400">View full change history and rollback anytime</p>
+                            </div>
+                          </div>
+
+                          {/* Common Commands */}
+                          <div className="bg-slate-900/50 border border-slate-700/50 rounded-lg p-4">
+                            <h4 className="text-white font-medium mb-3 text-sm">Common Commands</h4>
+                            <div className="space-y-2 text-xs">
+                              <div className="flex items-center gap-3">
+                                <code className="text-blue-400 font-mono w-32">fmcp server list</code>
+                                <span className="text-slate-400">List all servers</span>
+                              </div>
+                              <div className="flex items-center gap-3">
+                                <code className="text-purple-400 font-mono w-32">fmcp server push</code>
+                                <span className="text-slate-400">Upload local changes</span>
+                              </div>
+                              <div className="flex items-center gap-3">
+                                <code className="text-green-400 font-mono w-32">fmcp server status</code>
+                                <span className="text-slate-400">Check sync status</span>
+                              </div>
+                              <div className="flex items-center gap-3">
+                                <code className="text-orange-400 font-mono w-32">fmcp server history</code>
+                                <span className="text-slate-400">View change history</span>
+                              </div>
+                            </div>
+                          </div>
+
+                          {/* CTA */}
+                          <div className="flex items-center justify-between bg-gradient-to-r from-blue-500/10 to-purple-500/10 border border-blue-500/20 rounded-lg p-3">
+                            <span className="text-sm text-slate-300">
+                              <strong className="text-white">New to CLI?</strong> Check out the complete guide
+                            </span>
+                            <Link
+                              href="/docs"
+                              className="text-sm bg-blue-500/20 hover:bg-blue-500/30 text-blue-400 px-4 py-1.5 rounded-lg transition-colors border border-blue-500/30"
+                            >
+                              View Docs →
+                            </Link>
+                          </div>
                         </div>
-                        <h3 className="text-white font-semibold">
-                          Configure & Use
-                        </h3>
                       </div>
-                      <p className="text-sm text-slate-400">
-                        Add the server configuration to your{" "}
-                        <strong className="text-white">Claude Desktop</strong>{" "}
-                        or other MCP client config file and start using your
-                        custom tools!
-                      </p>
                     </div>
                   </div>
 
-                  {/* Additional Info */}
-                  <div className="flex items-start gap-3 bg-slate-800/30 border border-slate-700/30 rounded-lg p-4">
-                    <div className="flex-shrink-0 mt-0.5">
-                      <div className="w-5 h-5 bg-cyan-500/20 rounded flex items-center justify-center">
-                        <span className="text-cyan-400 text-xs font-bold">
-                          💡
-                        </span>
-                      </div>
-                    </div>
-                    <div className="text-sm">
-                      <p className="text-slate-300">
-                        <strong className="text-white">Pro Tip:</strong> Each
-                        custom server includes detailed setup instructions in
-                        its README file. You can also view configuration
-                        examples directly in the server&apos;s detail page.
-                      </p>
-                    </div>
-                  </div>
-
-                  {/* CTA Button */}
-                  <div className="flex items-center gap-4">
+                  {/* CTA Buttons */}
+                  <div className="flex items-center gap-4 pt-4 border-t border-slate-700/50">
                     <Button
                       onClick={() => router.push("/custom-server")}
                       className="bg-gradient-to-r from-blue-600 to-purple-600 hover:from-blue-700 hover:to-purple-700"
@@ -256,9 +332,12 @@ export default function Home() {
                       <Plus className="w-4 h-4 mr-2" />
                       Create Your Custom Server
                     </Button>
-                    <span className="text-sm text-slate-400">
-                      or browse your existing servers below
-                    </span>
+                    <Link
+                      href="/settings"
+                      className="text-sm text-blue-400 hover:text-blue-300 underline"
+                    >
+                      Generate API Token for CLI →
+                    </Link>
                   </div>
                 </div>
               </AccordionContent>

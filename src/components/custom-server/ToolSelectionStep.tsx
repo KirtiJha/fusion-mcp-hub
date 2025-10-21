@@ -209,7 +209,7 @@ export function ToolSelectionStep({
                   <AccordionItem
                     key={server.id}
                     value={server.id}
-                    className="bg-slate-700/30 border border-slate-600 rounded-lg overflow-hidden"
+                    className="bg-gradient-to-br from-slate-800/40 to-slate-900/40 border border-slate-600 rounded-xl overflow-hidden hover:from-slate-700/60 hover:to-slate-800/60 transition-all"
                   >
                     <AccordionTrigger className="px-6 py-4 hover:no-underline">
                       <div className="flex items-center justify-between w-full pr-4">
@@ -271,7 +271,7 @@ export function ToolSelectionStep({
                                 className={`p-3 rounded-lg border transition-all cursor-pointer ${
                                   isSelected
                                     ? "bg-purple-500/20 border-purple-500"
-                                    : "bg-slate-800/50 border-slate-600 hover:border-slate-500"
+                                    : "bg-gradient-to-br from-slate-800/40 to-slate-900/40 border-slate-600 hover:from-slate-700/60 hover:to-slate-800/60 hover:border-slate-500"
                                 }`}
                                 onClick={() =>
                                   handleToolSelect(server.id, tool, !isSelected)

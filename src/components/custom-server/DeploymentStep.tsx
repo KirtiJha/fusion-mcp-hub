@@ -14,8 +14,10 @@ import {
   Loader2,
   Download,
   Terminal,
+  Info,
 } from "lucide-react";
 import { CustomServerConfig } from "@/types/custom-server";
+import { CLIInstructions } from "./CLIInstructions";
 
 interface DeploymentStepProps {
   config: CustomServerConfig;
@@ -282,17 +284,39 @@ export function DeploymentStep({
               )}
 
               {deploymentResult.success && deploymentResult.downloadUrl && (
-                <div className="flex flex-wrap gap-3">
-                  <Button
-                    variant="outline"
-                    className="flex items-center gap-2"
-                    onClick={() =>
-                      window.open(deploymentResult.downloadUrl, "_blank")
-                    }
-                  >
-                    <Download className="w-4 h-4" />
-                    Download Package
-                  </Button>
+                <div className="space-y-4">
+                  <div className="flex flex-wrap gap-3">
+                    <Button
+                      variant="outline"
+                      className="flex items-center gap-2"
+                      onClick={() =>
+                        window.open(deploymentResult.downloadUrl, "_blank")
+                      }
+                    >
+                      <Download className="w-4 h-4" />
+                      Download Package
+                    </Button>
+                  </div>
+
+                  {/* How Custom Servers Work Info */}
+                  <Alert className="border-blue-500/50 bg-blue-500/10">
+                    <Info className="h-4 w-4 text-blue-400" />
+                    <AlertDescription className="text-blue-300">
+                      <strong>How Custom Servers Work:</strong> Servers created here are configuration packages, not live deployments. 
+                      Download the ZIP file, extract it, run <code className="bg-blue-900/30 px-1 rounded font-mono">npm install && npm start</code> to 
+                      deploy locally. The MCP config can then be used in your MCP client. Alternatively, use the CLI below for version control and automation.
+                    </AlertDescription>
+                  </Alert>
+
+                  {/* CLI Instructions */}
+                  {deploymentResult.serverId && (
+                    <CLIInstructions
+                      serverId={deploymentResult.serverId}
+                      serverName={config.name}
+                      version="1.0.0"
+                      mode="full"
+                    />
+                  )}
                 </div>
               )}
             </div>
