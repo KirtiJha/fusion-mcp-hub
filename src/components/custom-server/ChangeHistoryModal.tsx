@@ -92,14 +92,6 @@ export function ChangeHistoryModal({
     });
   };
 
-  const getUserEmail = (entry: ChangeHistoryEntry) => {
-    return entry.modifiedByEmail || entry.changedBy || "Unknown user";
-  };
-
-  const getEntryDate = (entry: ChangeHistoryEntry) => {
-    return entry.modifiedAt || entry.timestamp;
-  };
-
   const getChangeIcon = (entry: ChangeHistoryEntry) => {
     const details = entry.changeDetails;
     if (!details) return <Package className="w-4 h-4 text-blue-400" />;
