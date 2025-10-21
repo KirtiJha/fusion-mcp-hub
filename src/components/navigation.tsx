@@ -111,17 +111,16 @@ function UserMenu() {
           </Link>
         </DropdownMenuItem>
         <DropdownMenuSeparator className="bg-slate-700" />
-        <form action={signOutFormAction}>
-          <DropdownMenuItem asChild>
-            <button
-              type="submit"
-              className="w-full flex items-center cursor-pointer text-red-400 hover:text-red-300 hover:bg-red-950/30"
-            >
-              <LogOut className="w-4 h-4 mr-2" />
-              <span>Sign Out</span>
-            </button>
-          </DropdownMenuItem>
-        </form>
+        <DropdownMenuItem
+          className="text-red-400 hover:text-red-300 hover:bg-red-950/30 cursor-pointer"
+          onSelect={async (e) => {
+            e.preventDefault();
+            await signOutFormAction();
+          }}
+        >
+          <LogOut className="w-4 h-4 mr-2" />
+          <span>Sign Out</span>
+        </DropdownMenuItem>
       </DropdownMenuContent>
     </DropdownMenu>
   );
@@ -410,16 +409,17 @@ export function Navigation() {
                       </div>
                     </div>
                   </div>
-                  <form action={signOutFormAction}>
-                    <Button
-                      type="submit"
-                      variant="outline"
-                      className="w-full justify-start border-red-600/50 text-red-400 hover:bg-red-950/30 hover:border-red-500 hover:text-red-300 transition-all duration-200"
-                    >
-                      <LogOut className="w-4 h-4 mr-3" />
-                      <span className="font-medium">Sign Out</span>
-                    </Button>
-                  </form>
+                  <Button
+                    type="button"
+                    variant="outline"
+                    className="w-full justify-start border-red-600/50 text-red-400 hover:bg-red-950/30 hover:border-red-500 hover:text-red-300 transition-all duration-200"
+                    onClick={async () => {
+                      await signOutFormAction();
+                    }}
+                  >
+                    <LogOut className="w-4 h-4 mr-3" />
+                    <span className="font-medium">Sign Out</span>
+                  </Button>
                 </div>
               ) : (
                 <Link href="/login" onClick={() => setIsOpen(false)}>
