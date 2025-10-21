@@ -80,15 +80,11 @@ Open [http://localhost:3000](http://localhost:3000) in your browser.
 ### **2. Install Fusion MCP CLI**
 
 ```bash
-# Clone the CLI repository
-git clone https://github.ibm.com/BPManagementTools/fusion-mcp-cli.git
-cd fusion-mcp-cli
+# Install globally from npm
+npm install -g fusion-mcp-cli
 
-# Install dependencies
-npm install
-
-# Link globally (optional)
-npm link
+# Verify installation
+fmcp --version
 
 # Authenticate with the hub
 fmcp auth login
