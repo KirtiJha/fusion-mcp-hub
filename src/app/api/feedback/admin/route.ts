@@ -4,6 +4,14 @@ import connectDB from "@/lib/db/mongodb";
 import { FeedbackModel } from "@/lib/models/feedback";
 import { Session } from "next-auth";
 
+/**
+ * Sanitize user input for safe use in MongoDB regex queries
+ * Escapes special regex characters to prevent ReDoS attacks
+ */
+function sanitizeRegexInput(input: string): string {
+  return input.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+}
+
 // Check if user is admin
 async function isAdmin(session: Session | null): Promise<boolean> {
   if (!session?.user?.email) return false;
@@ -38,10 +46,11 @@ export async function GET(req: NextRequest) {
     if (type) query.type = type;
     if (priority) query.priority = priority;
     if (search) {
+      const sanitizedSearch = sanitizeRegexInput(search);
       query.$or = [
-        { title: { $regex: search, $options: "i" } },
-        { description: { $regex: search, $options: "i" } },
-        { userEmail: { $regex: search, $options: "i" } },
+        { title: { $regex: sanitizedSearch, $options: "i" } },
+        { description: { $regex: sanitizedSearch, $options: "i" } },
+        { userEmail: { $regex: sanitizedSearch, $options: "i" } },
       ];
     }
 

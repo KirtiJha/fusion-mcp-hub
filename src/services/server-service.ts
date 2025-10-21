@@ -14,6 +14,14 @@ import {
   PaginationInfo,
 } from "@/types/community";
 
+/**
+ * Sanitize user input for safe use in MongoDB regex queries
+ * Escapes special regex characters to prevent ReDoS attacks
+ */
+function sanitizeRegexInput(input: string): string {
+  return input.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+}
+
 export class ServerService {
   async getAllServers(
     filters: ServerFilters = {}
@@ -38,11 +46,12 @@ export class ServerService {
     }
 
     if (filters.search) {
+      const sanitizedSearch = sanitizeRegexInput(filters.search);
       query.$or = [
-        { name: { $regex: filters.search, $options: "i" } },
-        { description: { $regex: filters.search, $options: "i" } },
-        { tags: { $in: [new RegExp(filters.search, "i")] } },
-        { "author.name": { $regex: filters.search, $options: "i" } },
+        { name: { $regex: sanitizedSearch, $options: "i" } },
+        { description: { $regex: sanitizedSearch, $options: "i" } },
+        { tags: { $in: [new RegExp(sanitizedSearch, "i")] } },
+        { "author.name": { $regex: sanitizedSearch, $options: "i" } },
       ];
     }
 
@@ -407,15 +416,16 @@ export class ServerService {
   async searchServers(searchTerm: string, limit = 20) {
     const collection = await getServersCollection();
 
+    const sanitizedSearch = sanitizeRegexInput(searchTerm);
     const results = await collection
       .find({
         status: "approved",
         $or: [
-          { name: { $regex: searchTerm, $options: "i" } },
-          { description: { $regex: searchTerm, $options: "i" } },
-          { tags: { $in: [new RegExp(searchTerm, "i")] } },
-          { category: { $regex: searchTerm, $options: "i" } },
-          { language: { $regex: searchTerm, $options: "i" } },
+          { name: { $regex: sanitizedSearch, $options: "i" } },
+          { description: { $regex: sanitizedSearch, $options: "i" } },
+          { tags: { $in: [new RegExp(sanitizedSearch, "i")] } },
+          { category: { $regex: sanitizedSearch, $options: "i" } },
+          { language: { $regex: sanitizedSearch, $options: "i" } },
         ],
       })
       .sort({ downloadCount: -1, ratingAvg: -1 })
