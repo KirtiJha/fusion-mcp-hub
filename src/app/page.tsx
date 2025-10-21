@@ -269,6 +269,22 @@ export default function Home() {
                                 </span>
                                 <div className="flex-1">
                                   <p className="text-sm text-slate-300 mb-1">
+                                    Run CLI (no installation required)
+                                  </p>
+                                  <code className="block bg-slate-800 px-3 py-2 rounded text-xs text-cyan-400 border border-slate-700">
+                                    npx fusion-mcp-cli --version
+                                  </code>
+                                  <p className="text-xs text-slate-500 mt-1">
+                                    Or create alias: <code className="text-cyan-400">alias fmcp=&quot;npx fusion-mcp-cli&quot;</code>
+                                  </p>
+                                </div>
+                              </div>
+                              <div className="flex items-start gap-3">
+                                <span className="text-slate-500 text-sm font-mono mt-0.5">
+                                  2.
+                                </span>
+                                <div className="flex-1">
+                                  <p className="text-sm text-slate-300 mb-1">
                                     Generate API token in Settings
                                   </p>
                                   <code className="block bg-slate-800 px-3 py-2 rounded text-xs text-blue-400 border border-slate-700">
@@ -278,7 +294,7 @@ export default function Home() {
                               </div>
                               <div className="flex items-start gap-3">
                                 <span className="text-slate-500 text-sm font-mono mt-0.5">
-                                  2.
+                                  3.
                                 </span>
                                 <div className="flex-1">
                                   <p className="text-sm text-slate-300 mb-1">
@@ -291,7 +307,7 @@ export default function Home() {
                               </div>
                               <div className="flex items-start gap-3">
                                 <span className="text-slate-500 text-sm font-mono mt-0.5">
-                                  3.
+                                  4.
                                 </span>
                                 <div className="flex-1">
                                   <p className="text-sm text-slate-300 mb-1">

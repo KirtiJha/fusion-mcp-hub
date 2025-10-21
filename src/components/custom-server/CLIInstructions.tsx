@@ -37,14 +37,16 @@ export function CLIInstructions({
   };
 
   const commands = {
-    install: "npm install -g fusion-mcp-cli",
-    login: "fmcp auth login",
-    pull: `fmcp server pull ${serverId}`,
-    push: `fmcp server push ${serverId} --patch -m "Updated server configuration"`,
-    pushMinor: `fmcp server push ${serverId} --minor -m "Added new features"`,
-    pushMajor: `fmcp server push ${serverId} --major -m "Breaking changes"`,
-    status: "fmcp auth status",
-    listWorkspaces: "fmcp workspace list",
+    install: "npx fusion-mcp-cli --version",
+    installGlobal: "npm install -g fusion-mcp-cli",
+    login: "npx fusion-mcp-cli auth login",
+    pull: `npx fusion-mcp-cli server pull ${serverId}`,
+    push: `npx fusion-mcp-cli server push ${serverId} --patch -m "Updated server configuration"`,
+    pushMinor: `npx fusion-mcp-cli server push ${serverId} --minor -m "Added new features"`,
+    pushMajor: `npx fusion-mcp-cli server push ${serverId} --major -m "Breaking changes"`,
+    status: "npx fusion-mcp-cli auth status",
+    listWorkspaces: "npx fusion-mcp-cli workspace list",
+    alias: 'alias fmcp="npx fusion-mcp-cli"',
   };
 
   const CommandBlock = ({
@@ -165,14 +167,23 @@ export function CLIInstructions({
         {/* Installation */}
         <div className="space-y-3">
           <h3 className="font-semibold text-white flex items-center gap-2">
-            <Download className="w-4 h-4 text-green-400" />
-            1. Install CLI Tool
+            <Terminal className="w-4 h-4 text-green-400" />
+            1. Run CLI (No Installation Required)
           </h3>
           <CommandBlock
             command={commands.install}
-            description="Install the Fusion MCP CLI globally"
+            description="Test the CLI - runs directly with npx, no installation needed"
             commandId="install"
           />
+          <div className="bg-blue-900/20 border border-blue-800/50 rounded-lg p-3">
+            <p className="text-xs text-blue-300 flex items-start gap-2">
+              <Info className="w-4 h-4 flex-shrink-0 mt-0.5" />
+              <span>
+                <strong>Tip:</strong> Use <code className="bg-blue-950/50 px-1.5 py-0.5 rounded">npx fusion-mcp-cli</code> for all commands. 
+                Or create an alias: <code className="bg-blue-950/50 px-1.5 py-0.5 rounded">{commands.alias}</code>
+              </span>
+            </p>
+          </div>
         </div>
 
         {/* Authentication */}

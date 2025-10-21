@@ -65,7 +65,7 @@ export default function DocsPage() {
         {
           title: "Installation",
           content:
-            "Install the CLI tool globally: npm install -g fusion-mcp-cli. Then authenticate with: fmcp auth login",
+            "Run the CLI instantly with npx (no installation required): npx fusion-mcp-cli auth login. For convenience, create an alias: alias fmcp=\"npx fusion-mcp-cli\"",
           links: [{ name: "CLI Documentation", href: "#cli-reference" }],
         },
       ],
@@ -159,22 +159,25 @@ export default function DocsPage() {
       title: "CLI Reference (fmcp)",
       icon: Terminal,
       color: "from-orange-500 to-red-500",
-      description: "Command-line interface for automation and CI/CD",
+      description: "Command-line interface for automation and CI/CD. All examples use 'fmcp' alias - add it with: alias fmcp=\"npx fusion-mcp-cli\"",
       subsections: [
         {
           title: "Installation & Setup",
           content:
-            "Get started with the Fusion MCP CLI. Install globally using npm and verify installation.",
+            "Get started with the Fusion MCP CLI. Run instantly with npx (no installation required) or install globally if preferred.",
           codeBlock: {
             language: "bash",
-            code: `# Install globally
+            code: `# Run with npx (recommended - no installation needed)
+npx fusion-mcp-cli --version
+
+# Or install globally (requires permissions)
 npm install -g fusion-mcp-cli
 
-# Verify installation
-fmcp --version
+# Create an alias for convenience
+alias fmcp="npx fusion-mcp-cli"
 
 # Get help
-fmcp --help`,
+npx fusion-mcp-cli --help`,
           },
         },
         {
