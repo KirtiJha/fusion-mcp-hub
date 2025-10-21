@@ -55,7 +55,12 @@ const nextConfig: NextConfig = {
       "@radix-ui/react-tooltip",
       "@radix-ui/react-alert-dialog",
     ],
+    // Optimize CSS
+    optimizeCss: true,
   },
+
+  // Enable modern JavaScript output (SWC minification is default in Next.js 15)
+  swcMinify: true,
 
   // Webpack optimizations
   webpack: (config, { isServer, dev }) => {
@@ -128,7 +133,7 @@ const nextConfig: NextConfig = {
     return config;
   },
 
-  // Headers for caching
+  // Headers for caching and performance
   async headers() {
     return [
       {
@@ -146,6 +151,14 @@ const nextConfig: NextConfig = {
             key: "X-Content-Type-Options",
             value: "nosniff",
           },
+          {
+            key: "X-Frame-Options",
+            value: "DENY",
+          },
+          {
+            key: "Referrer-Policy",
+            value: "origin-when-cross-origin",
+          },
         ],
       },
       {
@@ -154,6 +167,24 @@ const nextConfig: NextConfig = {
           {
             key: "Cache-Control",
             value: "public, max-age=31536000, immutable",
+          },
+        ],
+      },
+      {
+        source: "/_next/static/(.*)",
+        headers: [
+          {
+            key: "Cache-Control",
+            value: "public, max-age=31536000, immutable",
+          },
+        ],
+      },
+      {
+        source: "/favicon.svg",
+        headers: [
+          {
+            key: "Cache-Control",
+            value: "public, max-age=86400, must-revalidate",
           },
         ],
       },

@@ -523,3 +523,17 @@ nav + main {
   font-size: 0.75rem !important;
   line-height: 1.25rem !important;
 }
+
+/* Performance optimization classes */
+.gpu-accelerated {
+  transform: translateZ(0);
+  will-change: transform;
+}
+
+.contain-layout {
+  contain: layout style paint;
+}
+
+.optimize-animations {
+  will-change: transform, opacity;
+}
