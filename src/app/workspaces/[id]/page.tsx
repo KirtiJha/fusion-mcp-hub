@@ -43,6 +43,7 @@ export default function WorkspaceDetailPage() {
   const [members, setMembers] = useState<WorkspaceMember[]>([]);
   const [activities, setActivities] = useState<WorkspaceActivity[]>([]);
   const [loading, setLoading] = useState(true);
+  const [membersLoading, setMembersLoading] = useState(true);
   const [showInviteDialog, setShowInviteDialog] = useState(false);
   const [activeTab, setActiveTab] = useState("overview");
 
@@ -73,6 +74,7 @@ export default function WorkspaceDetailPage() {
   useEffect(() => {
     const fetchMembers = async () => {
       try {
+        setMembersLoading(true);
         const response = await fetch(`/api/workspaces/${workspaceId}/members`);
         if (!response.ok) throw new Error("Failed to fetch members");
         const data = await response.json();
@@ -80,6 +82,8 @@ export default function WorkspaceDetailPage() {
         setMembers(data || []); // API returns array directly
       } catch (error) {
         console.error("Error fetching members:", error);
+      } finally {
+        setMembersLoading(false);
       }
     };
 
@@ -109,8 +113,20 @@ export default function WorkspaceDetailPage() {
   }, [workspaceId]);
 
   const handleInviteSent = () => {
-    toast.success("Invitation sent successfully!");
+    toast.success("Member(s) added successfully!");
     setShowInviteDialog(false);
+    // Refresh members list
+    const fetchMembers = async () => {
+      try {
+        const response = await fetch(`/api/workspaces/${workspaceId}/members`);
+        if (!response.ok) throw new Error("Failed to fetch members");
+        const data = await response.json();
+        setMembers(data || []);
+      } catch (error) {
+        console.error("Error fetching members:", error);
+      }
+    };
+    fetchMembers();
   };
 
   const handleMemberRemoved = (memberId: string) => {
@@ -148,9 +164,23 @@ export default function WorkspaceDetailPage() {
     );
   }
 
-  const currentMember = members.find((m) => m.userId === session?.user?.id);
+  // Try to find current member by userId, email, or username (handle session mismatches)
+  const currentMember = members.find(
+    (m) =>
+      m.userId === session?.user?.id ||
+      m.userEmail === session?.user?.email ||
+      m.userName === session?.user?.name
+  );
+
+  // Check if user is owner/admin via member role OR workspace ownerId/email
+  const isWorkspaceOwner =
+    workspace?.ownerId === session?.user?.id ||
+    workspace?.ownerEmail === session?.user?.email;
+
   const isOwnerOrAdmin =
-    currentMember?.role === "owner" || currentMember?.role === "admin";
+    isWorkspaceOwner ||
+    currentMember?.role === "owner" ||
+    currentMember?.role === "admin";
 
   return (
     <div className="min-h-screen bg-gradient-to-b from-slate-950 via-slate-900 to-slate-950">
@@ -198,11 +228,19 @@ export default function WorkspaceDetailPage() {
               </div>
             </div>
 
-            {isOwnerOrAdmin && (
-              <Button onClick={() => setShowInviteDialog(true)}>
+            {isOwnerOrAdmin && !workspace.isPersonal && (
+              <Button
+                onClick={() => setShowInviteDialog(true)}
+                disabled={membersLoading}
+              >
                 <UserPlus className="w-4 h-4 mr-2" />
-                Invite Members
+                Add Members
               </Button>
+            )}
+            {workspace.isPersonal && (
+              <div className="text-sm text-slate-500 italic">
+                Personal workspace - member invitations not available
+              </div>
             )}
           </div>
         </div>
@@ -245,12 +283,28 @@ export default function WorkspaceDetailPage() {
           <TabsContent value="overview">
             <Card className="bg-slate-900/50 border-slate-800">
               <CardHeader>
-                <CardTitle className="text-white">Team Members</CardTitle>
-                <CardDescription className="text-slate-400">
-                  Manage workspace members and their roles
-                </CardDescription>
+                <div className="flex items-center justify-between">
+                  <div>
+                    <CardTitle className="text-white">Team Members</CardTitle>
+                    <CardDescription className="text-slate-400">
+                      Manage workspace members and their roles
+                    </CardDescription>
+                  </div>
+                  {isOwnerOrAdmin && !workspace.isPersonal && (
+                    <Button onClick={() => setShowInviteDialog(true)} size="sm">
+                      <UserPlus className="w-4 h-4 mr-2" />
+                      Add Member
+                    </Button>
+                  )}
+                </div>
               </CardHeader>
               <CardContent>
+                {workspace.isPersonal && (
+                  <div className="mb-4 p-3 bg-blue-900/20 border border-blue-800 rounded-lg text-blue-300 text-sm">
+                    ℹ️ This is a personal workspace. To collaborate with team
+                    members, create a team workspace.
+                  </div>
+                )}
                 <MemberList
                   members={members}
                   currentUserId={session?.user?.id || ""}

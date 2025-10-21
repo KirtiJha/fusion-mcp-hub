@@ -190,10 +190,7 @@ export function MemberList({
                   }
                 >
                   <SelectTrigger className="w-32 bg-gray-700 border-gray-600 text-white">
-                    <div className="flex items-center space-x-2">
-                      {getRoleIcon(member.role)}
-                      <SelectValue />
-                    </div>
+                    <SelectValue />
                   </SelectTrigger>
                   <SelectContent className="bg-gray-800 border-gray-700">
                     <SelectItem

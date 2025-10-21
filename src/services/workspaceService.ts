@@ -158,6 +158,20 @@ export class WorkspaceService {
       memberships = await membersCollection
         .find({ userEmail: userIdOrEmail, status: "active" })
         .toArray();
+
+      // If found by email but not by userId, update all memberships with the real userId
+      // This happens when a member was added before they registered
+      if (memberships.length > 0) {
+        await membersCollection.updateMany(
+          { userEmail: userIdOrEmail, status: "active" },
+          {
+            $set: {
+              userId: userIdOrEmail,
+              lastActiveAt: new Date(),
+            },
+          }
+        );
+      }
     }
 
     const workspaceIds = memberships.map((m) => m.workspaceId);
@@ -273,7 +287,7 @@ export class WorkspaceService {
   }
 
   /**
-   * Invite member to workspace
+   * Invite member to workspace (legacy - creates invitation)
    */
   static async inviteMember(
     workspaceId: string,
@@ -346,6 +360,85 @@ export class WorkspaceService {
     });
 
     return invitation;
+  }
+
+  /**
+   * Add member directly to workspace (no invitation required)
+   */
+  static async addMemberDirectly(
+    workspaceId: string,
+    invitedBy: string,
+    data: InviteMemberRequest
+  ): Promise<WorkspaceMember> {
+    // Check permissions
+    const permissions = await this.getUserPermissions(workspaceId, invitedBy);
+    if (!permissions.canInvite) {
+      throw new Error("You don't have permission to add members");
+    }
+
+    const workspace = await this.getWorkspace(workspaceId, invitedBy);
+    if (!workspace) {
+      throw new Error("Workspace not found");
+    }
+
+    if (workspace.isPersonal) {
+      throw new Error("Cannot add members to personal workspace");
+    }
+
+    const inviter = await this.getWorkspaceMember(workspaceId, invitedBy);
+    if (!inviter) {
+      throw new Error("Inviter not found");
+    }
+
+    // Check if user already exists
+    const membersCollection = await getWorkspaceMembersCollection();
+    const existingMember = await membersCollection.findOne({
+      workspaceId,
+      userEmail: data.email.toLowerCase(),
+      status: "active",
+    });
+
+    if (existingMember) {
+      throw new Error("User is already a member of this workspace");
+    }
+
+    // Create member directly
+    const now = new Date();
+    const newMember: WorkspaceMember = {
+      id: `member_${Date.now()}_${randomBytes(8).toString("hex")}`,
+      workspaceId,
+      userId: `user_${Date.now()}_${randomBytes(8).toString("hex")}`, // Temporary user ID until they sign up
+      userName: data.email.split("@")[0], // Use email prefix as username
+      userEmail: data.email.toLowerCase(),
+      role: data.role,
+      joinedAt: now,
+      lastActiveAt: now,
+      invitedBy: invitedBy,
+      status: "active",
+    };
+
+    await membersCollection.insertOne(newMember as any);
+
+    // Update workspace member count
+    const workspacesCollection = await getWorkspacesCollection();
+    await workspacesCollection.updateOne(
+      { id: workspaceId },
+      { $inc: { memberCount: 1 } }
+    );
+
+    // Log activity
+    await this.logActivity({
+      workspaceId,
+      userId: invitedBy,
+      userName: inviter.userName,
+      action: "member_added",
+      targetType: "member",
+      targetId: newMember.id,
+      targetName: data.email,
+      details: { role: data.role, addedDirectly: true },
+    });
+
+    return newMember;
   }
 
   /**
@@ -683,6 +776,41 @@ export class WorkspaceService {
     }
 
     return member as unknown as WorkspaceMember | null;
+  }
+
+  /**
+   * Update member's userId when they log in (for members added before registration)
+   */
+  static async updateMemberUserId(
+    workspaceId: string,
+    email: string,
+    newUserId: string,
+    userName?: string
+  ): Promise<boolean> {
+    const collection = await getWorkspaceMembersCollection();
+
+    const updateData: any = {
+      userId: newUserId,
+      lastActiveAt: new Date(),
+    };
+
+    // Update username if provided
+    if (userName) {
+      updateData.userName = userName;
+    }
+
+    const result = await collection.updateOne(
+      {
+        workspaceId,
+        userEmail: email.toLowerCase(),
+        status: "active",
+      },
+      {
+        $set: updateData,
+      }
+    );
+
+    return result.modifiedCount > 0;
   }
 
   /**

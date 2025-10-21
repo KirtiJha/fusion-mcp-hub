@@ -86,7 +86,7 @@ export function InviteMemberDialog({
     }
 
     try {
-      // Send invites sequentially
+      // Add members sequentially
       const results = await Promise.allSettled(
         validInvites.map((invite) =>
           fetch(`/api/workspaces/${workspaceId}/members`, {
@@ -104,7 +104,7 @@ export function InviteMemberDialog({
       const failures = results.filter((r) => r.status === "rejected");
       if (failures.length > 0) {
         setError(
-          `Failed to send ${failures.length} invitation${
+          `Failed to add ${failures.length} member${
             failures.length > 1 ? "s" : ""
           }`
         );
@@ -112,17 +112,15 @@ export function InviteMemberDialog({
         setSuccess(true);
         onInviteSent?.();
 
-        // Auto-close after 2 seconds
+        // Auto-close after 1 second
         setTimeout(() => {
           onOpenChange(false);
           setInvites([{ email: "", role: "member" }]);
           setSuccess(false);
-        }, 2000);
+        }, 1000);
       }
     } catch (err) {
-      setError(
-        err instanceof Error ? err.message : "Failed to send invitations"
-      );
+      setError(err instanceof Error ? err.message : "Failed to add members");
     } finally {
       setLoading(false);
     }
@@ -142,10 +140,10 @@ export function InviteMemberDialog({
       <DialogContent className="bg-gray-900 border-gray-800 text-white max-w-2xl">
         <DialogHeader>
           <DialogTitle className="text-2xl font-bold">
-            Invite Team Members
+            Add Team Members
           </DialogTitle>
           <DialogDescription className="text-gray-400">
-            Invite people to collaborate in{" "}
+            Add people to collaborate in{" "}
             <span className="font-semibold text-white">{workspaceName}</span>
           </DialogDescription>
         </DialogHeader>
@@ -285,7 +283,7 @@ export function InviteMemberDialog({
           {/* Success Message */}
           {success && (
             <div className="p-3 rounded-lg bg-green-500/10 border border-green-500/50 text-green-400 text-sm">
-              Invitations sent successfully! Members will receive an email.
+              Members added successfully!
             </div>
           )}
 
@@ -315,12 +313,12 @@ export function InviteMemberDialog({
               {loading ? (
                 <>
                   <Loader2 className="w-4 h-4 mr-2 animate-spin" />
-                  Sending Invites...
+                  Adding Members...
                 </>
               ) : (
                 <>
-                  <Mail className="w-4 h-4 mr-2" />
-                  Send Invitations
+                  <Plus className="w-4 h-4 mr-2" />
+                  Add Members
                 </>
               )}
             </Button>

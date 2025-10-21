@@ -47,7 +47,7 @@ export async function GET(
 
 /**
  * POST /api/workspaces/[id]/members
- * Invite a new member to the workspace
+ * Add a new member to the workspace directly (no email invitation)
  */
 export async function POST(
   request: NextRequest,
@@ -76,15 +76,16 @@ export async function POST(
       return NextResponse.json({ error: "Role is required" }, { status: 400 });
     }
 
-    const invitation = await WorkspaceService.inviteMember(
+    // Add member directly to workspace
+    const newMember = await WorkspaceService.addMemberDirectly(
       params.id,
       identifier,
       body
     );
 
-    return NextResponse.json(invitation, { status: 201 });
+    return NextResponse.json(newMember, { status: 201 });
   } catch (error) {
-    console.error("Error inviting member:", error);
+    console.error("Error adding member:", error);
 
     if (error instanceof Error) {
       if (error.message?.includes("permission")) {
@@ -99,7 +100,7 @@ export async function POST(
     }
 
     return NextResponse.json(
-      { error: "Failed to invite member" },
+      { error: "Failed to add member" },
       { status: 500 }
     );
   }
