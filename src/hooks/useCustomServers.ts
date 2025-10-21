@@ -83,7 +83,7 @@ export function useCustomServers(
 
       const data = await response.json();
       console.log("📦 Custom servers API response:", data);
-      
+
       // API returns { success: true, data: [...], count: N }
       // Handle both data.data and data.servers for backwards compatibility
       setCustomServers(data.data || data.servers || []);

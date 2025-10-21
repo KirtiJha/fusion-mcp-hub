@@ -1,0 +1,1537 @@
+"use client";
+
+import { useState } from "react";
+import { motion, AnimatePresence } from "framer-motion";
+import {
+  Book,
+  Zap,
+  Server,
+  Workflow,
+  Terminal,
+  Lock,
+  Package,
+  Code,
+  Users,
+  Globe,
+  Shield,
+  ArrowRight,
+  ExternalLink,
+  ChevronDown,
+  GitBranch,
+} from "lucide-react";
+import Link from "next/link";
+import { Navigation } from "@/components/navigation";
+import { Footer } from "@/components/Footer";
+
+export default function DocsPage() {
+  const [activeSection, setActiveSection] = useState<string | null>(null);
+  const [activeSubsections, setActiveSubsections] = useState<{[key: string]: number | null}>({});
+
+  const toggleSubsection = (sectionId: string, subsectionIndex: number) => {
+    setActiveSubsections(prev => ({
+      ...prev,
+      [sectionId]: prev[sectionId] === subsectionIndex ? null : subsectionIndex
+    }));
+  };
+
+  const docSections = [
+    {
+      id: "getting-started",
+      title: "Getting Started",
+      icon: Zap,
+      color: "from-yellow-500 to-orange-500",
+      description: "Quick start guide to begin using Fusion MCP Hub",
+      subsections: [
+        {
+          title: "What is Fusion MCP Hub?",
+          content: "Fusion MCP Hub is a universal platform for building, deploying, and managing Model Context Protocol (MCP) servers. It provides both a visual web interface and a powerful CLI tool (fmcp) for developers.",
+          links: [
+            { name: "About Fusion MCP", href: "/about" },
+            { name: "Platform Overview", href: "/" },
+          ],
+        },
+        {
+          title: "Quick Start",
+          content: "Get started in 3 simple steps: 1) Sign in with GitHub, 2) Browse or create a custom server, 3) Download and configure for your AI assistant.",
+          links: [
+            { name: "Sign Up", href: "/auth/register" },
+            { name: "Browse Servers", href: "/servers" },
+          ],
+        },
+        {
+          title: "Installation",
+          content: "Install the CLI tool globally: npm install -g fusion-mcp-cli. Then authenticate with: fmcp auth login",
+          links: [
+            { name: "CLI Documentation", href: "#cli-reference" },
+          ],
+        },
+      ],
+    },
+    {
+      id: "mcp-servers",
+      title: "MCP Servers",
+      icon: Server,
+      color: "from-blue-500 to-cyan-500",
+      description: "Browse and configure pre-built MCP servers",
+      subsections: [
+        {
+          title: "Available Servers",
+          content: "Fusion MCP Hub offers 9+ pre-built servers including Salesforce (151 tools), Atlassian (27 tools), Box (42 tools), IBM Carbon Design, and more.",
+          links: [
+            { name: "Browse All Servers", href: "/servers" },
+          ],
+        },
+        {
+          title: "Server Configuration",
+          content: "Each server comes with detailed configuration instructions. Most servers support both STDIO and HTTP protocols with environment variable configuration.",
+          links: [
+            { name: "View Servers", href: "/servers" },
+          ],
+        },
+        {
+          title: "Connection Types",
+          content: "MCP servers support two connection protocols: STDIO (standard input/output) for local processes, and HTTP for remote server connections.",
+        },
+      ],
+    },
+    {
+      id: "custom-servers",
+      title: "Custom Server Builder",
+      icon: Code,
+      color: "from-purple-500 to-pink-500",
+      description: "Create personalized servers with selected tools",
+      subsections: [
+        {
+          title: "Building Custom Servers",
+          content: "Use the Custom Server Builder to select from 238+ tools across multiple categories. Choose only the tools you need to avoid context overload.",
+          links: [
+            { name: "Open Server Builder", href: "/custom-server" },
+          ],
+        },
+        {
+          title: "Tool Selection",
+          content: "Browse tools by category (Enterprise CRM, Collaboration, Cloud Storage, etc.) and add them to your custom server configuration.",
+          links: [
+            { name: "Build Server", href: "/custom-server" },
+          ],
+        },
+        {
+          title: "Configuration Methods",
+          content: "Upload config files via drag-and-drop, paste JSON directly, pull from GitHub, or build from scratch using our visual interface.",
+          links: [
+            { name: "Custom Server Page", href: "/custom-server" },
+          ],
+        },
+        {
+          title: "Package & Download",
+          content: "Download your custom server as a ready-to-use package with config files, installation scripts, and documentation.",
+        },
+      ],
+    },
+    {
+      id: "composition",
+      title: "Smart Composition",
+      icon: GitBranch,
+      color: "from-green-500 to-emerald-500",
+      description: "AI-powered workflow composition and server recommendations",
+      subsections: [
+        {
+          title: "Workflow Composition",
+          content: "Describe your workflow in natural language and get AI-powered recommendations for the optimal combination of MCP servers and tools.",
+          links: [
+            { name: "Try Composition", href: "/composition" },
+          ],
+        },
+        {
+          title: "AI Analysis",
+          content: "Our Smart Composition Engine analyzes your requirements and suggests the most relevant tools, avoiding redundancy and conflicts.",
+          links: [
+            { name: "Composition Engine", href: "/composition" },
+          ],
+        },
+        {
+          title: "Testing Workflows",
+          content: "Test your composed workflows with real-time previews and tool execution testing before deployment.",
+        },
+      ],
+    },
+    {
+      id: "cli-reference",
+      title: "CLI Reference (fmcp)",
+      icon: Terminal,
+      color: "from-orange-500 to-red-500",
+      description: "Command-line interface for automation and CI/CD",
+      subsections: [
+        {
+          title: "📦 Installation & Setup",
+          content: "Get started with the Fusion MCP CLI. Install globally using npm and verify installation.",
+          codeBlock: {
+            language: "bash",
+            code: `# Install globally
+npm install -g fusion-mcp-cli
+
+# Verify installation
+fmcp --version
+
+# Get help
+fmcp --help`,
+          },
+        },
+        {
+          title: "🔐 Authentication Commands",
+          content: "Manage authentication and API tokens for accessing your Fusion MCP Hub account.",
+          codeBlock: {
+            language: "bash",
+            code: `# Login with API token
+fmcp auth login
+
+# Check authentication status
+fmcp auth status
+
+# Logout and clear credentials
+fmcp auth logout`,
+          },
+        },
+        {
+          title: "📂 Workspace Commands",
+          content: "Organize and manage workspaces for team collaboration and server organization.",
+          codeBlock: {
+            language: "bash",
+            code: `# List all workspaces
+fmcp workspace list
+
+# View workspace details
+fmcp workspace info <workspace-id>
+
+# Switch to a workspace
+fmcp workspace use <workspace-id>
+
+# Create new workspace
+fmcp workspace create <workspace-name>
+
+# Show current workspace
+fmcp workspace current`,
+          },
+        },
+        {
+          title: "🖥️  Server Management: List & Info",
+          content: "Browse and inspect available MCP servers in your workspace.",
+          codeBlock: {
+            language: "bash",
+            code: `# List all servers
+fmcp server list
+
+# List with short IDs (easier to copy)
+fmcp server list --short-id
+
+# List servers in specific workspace
+fmcp server list -w <workspace-id>
+
+# Get detailed server information
+fmcp server info <server-id>`,
+          },
+        },
+        {
+          title: "⬇️ Server Management: Pull (Download)",
+          content: "Download MCP servers to your local machine for development and customization.",
+          codeBlock: {
+            language: "bash",
+            code: `# Pull to default location (./servers)
+fmcp server pull <server-id>
+
+# Pull with automatic dependency installation
+fmcp server pull <server-id> --install
+
+# Pull to custom directory
+fmcp server pull <server-id> -o ~/projects/mcp-servers
+fmcp server pull <server-id> --output /path/to/directory`,
+          },
+        },
+        {
+          title: "📦 Server Management: Install Dependencies",
+          content: "Install npm dependencies for pulled servers. Use --install flag during pull for automatic installation.",
+          codeBlock: {
+            language: "bash",
+            code: `# Install dependencies manually
+fmcp server install <server-id>
+
+# Or use --install during pull (recommended)
+fmcp server pull <server-id> --install`,
+          },
+        },
+        {
+          title: "⬆️ Server Management: Push (Upload)",
+          content: "Upload local changes back to Fusion MCP Hub with semantic versioning.",
+          codeBlock: {
+            language: "bash",
+            code: `# Push with auto-detect directory
+fmcp server push <server-id>
+
+# Push from custom directory
+fmcp server push <server-id> -d ./servers/my-server
+
+# Patch version (bug fixes) 1.0.0 → 1.0.1
+fmcp server push <server-id> --patch -m "Fixed validation bug"
+
+# Minor version (new features) 1.0.0 → 1.1.0
+fmcp server push <server-id> --minor -m "Added search tool"
+
+# Major version (breaking changes) 1.0.0 → 2.0.0
+fmcp server push <server-id> --major -m "Breaking: New API structure"`,
+          },
+        },
+        {
+          title: "⚙️ Config Management: Claude Desktop",
+          content: "Automatically configure MCP servers for Claude Desktop with one command.",
+          codeBlock: {
+            language: "bash",
+            code: `# Add server to Claude Desktop
+fmcp config add <server-id> --tool claude
+
+# List configured servers
+fmcp config list --tool claude
+
+# Remove server
+fmcp config remove <server-name> --tool claude
+
+# Show config file location
+fmcp config path --tool claude
+
+# Open config in editor
+fmcp config edit --tool claude`,
+          },
+        },
+        {
+          title: "⚙️ Config Management: IBM Bob IDE",
+          content: "Configure MCP servers for IBM Bob IDE at global or project level.",
+          codeBlock: {
+            language: "bash",
+            code: `# Add server globally
+fmcp config add <server-id> --tool bob
+
+# Add server to project (.Bob/mcp.json)
+fmcp config add <server-id> --tool bob --project
+
+# List global servers
+fmcp config list --tool bob
+
+# List project servers
+fmcp config list --tool bob --project
+
+# Remove server
+fmcp config remove <server-name> --tool bob --project
+
+# Show config paths
+fmcp config path --tool bob
+fmcp config path --tool bob --project`,
+          },
+        },
+        {
+          title: "⚙️ Config Management: GitHub Copilot Chat",
+          content: "Configure MCP servers for GitHub Copilot Chat in VS Code at user-wide or project level.",
+          codeBlock: {
+            language: "bash",
+            code: `# Add server user-wide (settings.json)
+fmcp config add <server-id> --tool copilot
+
+# Add server to project (.vscode/mcp.json)
+fmcp config add <server-id> --tool copilot --project
+
+# List user-wide servers
+fmcp config list --tool copilot
+
+# List project servers
+fmcp config list --tool copilot --project
+
+# Remove server
+fmcp config remove <server-name> --tool copilot
+
+# Show config paths
+fmcp config path --tool copilot
+fmcp config path --tool copilot --project`,
+          },
+        },
+        {
+          title: "⚙️ Config Management: Transport Options",
+          content: "Configure servers with different transport protocols: STDIO (default) or HTTP.",
+          codeBlock: {
+            language: "bash",
+            code: `# Use STDIO transport (default, local process)
+fmcp config add <server-id> --tool claude --transport stdio
+
+# Use HTTP transport (remote server)
+fmcp config add <server-id> --tool claude --transport http --port 3000
+
+# Force overwrite existing config
+fmcp config add <server-id> --tool claude --force`,
+          },
+        },
+        {
+          title: "🔄 Complete Workflows: Quick Setup",
+          content: "End-to-end workflow to install and configure a server for Claude Desktop in under 2 minutes.",
+          codeBlock: {
+            language: "bash",
+            code: `# 1. Authenticate
+fmcp auth login
+
+# 2. Pull server with auto-install
+fmcp server pull my-server-123 --install
+
+# 3. Configure for Claude Desktop
+fmcp config add my-server-123 --tool claude
+
+# 4. Verify configuration
+fmcp config list --tool claude
+
+# 5. Restart Claude Desktop to use the server`,
+          },
+        },
+        {
+          title: "🔄 Complete Workflows: Multi-Tool Setup",
+          content: "Configure the same server across multiple AI tools for maximum flexibility.",
+          codeBlock: {
+            language: "bash",
+            code: `# Pull and install once
+fmcp server pull my-server --install
+
+# Configure for all tools
+fmcp config add my-server --tool claude
+fmcp config add my-server --tool bob
+fmcp config add my-server --tool copilot --project
+
+# Verify all configurations
+fmcp config list --tool claude
+fmcp config list --tool bob
+fmcp config list --tool copilot --project`,
+          },
+        },
+        {
+          title: "🔄 Complete Workflows: Team Collaboration",
+          content: "Set up shared MCP servers for team projects with version control.",
+          codeBlock: {
+            language: "bash",
+            code: `# 1. Navigate to project
+cd /path/to/project
+
+# 2. Pull team servers
+fmcp server pull team-analytics --install
+fmcp server pull team-database --install
+
+# 3. Configure at project level
+fmcp config add team-analytics --tool copilot --project
+fmcp config add team-database --tool copilot --project
+
+# 4. Commit to version control
+git add .vscode/mcp.json
+git commit -m "Add MCP server configuration"
+
+# Team members can now use these servers automatically`,
+          },
+        },
+        {
+          title: "🔄 Complete Workflows: Development & Updates",
+          content: "Workflow for making changes to servers and pushing updates with proper versioning.",
+          codeBlock: {
+            language: "bash",
+            code: `# 1. Pull server
+fmcp server pull abc12345 --install
+
+# 2. Make changes in ./servers/my-server/
+
+# 3. Test changes locally
+
+# 4. Push with appropriate version bump
+# Bug fix
+fmcp server push abc12345 --patch -m "Fixed validation bug"
+
+# New feature
+fmcp server push abc12345 --minor -m "Added search tool"
+
+# Breaking change
+fmcp server push abc12345 --major -m "Breaking: New API"`,
+          },
+        },
+        {
+          title: "📋 Quick Reference: All Commands",
+          content: "Complete command reference organized by category for quick lookup.",
+          codeBlock: {
+            language: "bash",
+            code: `# Authentication
+fmcp auth login | status | logout
+
+# Workspaces
+fmcp workspace list | info <id> | use <id> | create <name>
+
+# Server Management
+fmcp server list [--short-id] [-w <workspace-id>]
+fmcp server info <id>
+fmcp server pull <id> [--install] [-o <dir>]
+fmcp server install <id>
+fmcp server push <id> [--patch|--minor|--major] [-m "msg"]
+
+# Configuration (All Tools)
+fmcp config add <id> --tool <claude|bob|copilot> [--project]
+fmcp config list --tool <tool> [--project]
+fmcp config remove <name> --tool <tool> [--project]
+fmcp config path --tool <tool> [--project]
+fmcp config edit --tool <tool> [--project]`,
+          },
+        },
+        {
+          title: "📋 Quick Reference: Config File Locations",
+          content: "Know where your configuration files are stored for each AI tool.",
+          codeBlock: {
+            language: "text",
+            code: `macOS Locations:
+
+Claude Desktop:
+~/Library/Application Support/Claude/claude_desktop_config.json
+
+IBM Bob IDE (Global):
+~/Library/Application Support/Bob-IDE/User/globalStorage/
+  ibm.bob-code/settings/mcp_settings.json
+
+IBM Bob IDE (Project):
+<project-root>/.Bob/mcp.json
+
+GitHub Copilot Chat (User-wide):
+~/.config/Code/User/settings.json
+
+GitHub Copilot Chat (Project):
+<project-root>/.vscode/mcp.json`,
+          },
+        },
+        {
+          title: "💡 Pro Tips: Installation",
+          content: "Best practices for installing and managing server dependencies.",
+          codeBlock: {
+            language: "bash",
+            code: `# ✅ Always use --install flag for convenience
+fmcp server pull <id> --install
+
+# ✅ Verify installation succeeded
+fmcp config list --tool claude
+
+# ⚠️ Manual install if auto-install fails
+cd ./servers/my-server/my-server
+npm install`,
+          },
+        },
+        {
+          title: "💡 Pro Tips: Version Control",
+          content: "Guidelines for choosing the right semantic version bump.",
+          codeBlock: {
+            language: "text",
+            code: `PATCH (--patch): 1.0.0 → 1.0.1
+• Bug fixes
+• Typo corrections
+• Documentation updates
+• Small tweaks (< 1 hour work)
+
+MINOR (--minor): 1.0.0 → 1.1.0
+• New tools added
+• New features
+• Backward compatible changes
+• Medium updates (1-3 days work)
+
+MAJOR (--major): 1.0.0 → 2.0.0
+• Breaking API changes
+• Tool removals
+• Structure changes
+• Major refactoring`,
+          },
+        },
+        {
+          title: "💡 Pro Tips: Team Projects",
+          content: "Best practices for sharing MCP configurations in team projects.",
+          codeBlock: {
+            language: "bash",
+            code: `# Use project-level configs for team projects
+fmcp config add <id> --tool copilot --project
+
+# Commit config files to version control
+git add .vscode/mcp.json
+git commit -m "Add MCP server config"
+
+# Team members automatically get the config
+git pull
+
+# Document server setup in README.md`,
+          },
+        },
+        {
+          title: "💡 Pro Tips: Organization",
+          content: "Keep your pulled servers organized with structured directories.",
+          codeBlock: {
+            language: "bash",
+            code: `# By environment
+fmcp server pull <id> -o ~/mcp/production --install
+fmcp server pull <id> -o ~/mcp/development --install
+
+# By project/client
+fmcp server pull <id> -o ~/projects/acme/servers --install
+fmcp server pull <id> -o ~/projects/beta/servers --install
+
+# By category
+fmcp server pull <id> -o ~/mcp/crm-servers --install
+fmcp server pull <id> -o ~/mcp/analytics-servers --install`,
+          },
+        },
+      ],
+    },
+    {
+      id: "authentication",
+      title: "Authentication & Security",
+      icon: Lock,
+      color: "from-red-500 to-rose-500",
+      description: "Secure authentication and access control",
+      subsections: [
+          content: "Clear your stored credentials and logout from the CLI.",
+          codeBlock: {
+            language: "bash",
+            code: `fmcp auth logout`,
+          },
+        },
+        {
+          title: "List All Servers",
+          content: "Display all custom MCP servers in your current workspace.",
+          codeBlock: {
+            language: "bash",
+            code: `fmcp server list`,
+          },
+        },
+        {
+          title: "List with Short IDs",
+          content: "Show servers with truncated IDs (8 characters) for easier reading and copying.",
+          codeBlock: {
+            language: "bash",
+            code: `fmcp server list --short-id`,
+          },
+        },
+        {
+          title: "List Servers in Workspace",
+          content: "List servers filtered by a specific workspace ID.",
+          codeBlock: {
+            language: "bash",
+            code: `fmcp server list -w <workspace-id>`,
+          },
+        },
+        {
+          title: "Get Server Details",
+          content: "View complete information about a specific server including tools, version history, and metadata.",
+          codeBlock: {
+            language: "bash",
+            code: `fmcp server info <server-id>`,
+          },
+        },
+        {
+          title: "Pull Server (Default Location)",
+          content: "Download a server to the default ./servers directory for local editing.",
+          codeBlock: {
+            language: "bash",
+            code: `fmcp server pull <server-id>`,
+          },
+        },
+        {
+          title: "Pull Server (Custom Location)",
+          content: "Download a server to a custom directory of your choice. Use -o or --output flag.",
+          codeBlock: {
+            language: "bash",
+            code: `fmcp server pull <server-id> -o ~/projects/mcp-servers`,
+          },
+        },
+        {
+          title: "Pull Server Examples",
+          content: "Real-world examples of pulling servers to different locations on your system.",
+          codeBlock: {
+            language: "bash",
+            code: `# To Desktop
+fmcp server pull abc123 -o ~/Desktop/servers
+
+# To specific project folder
+fmcp server pull abc123 --output /Users/dev/my-project/servers`,
+          },
+        },
+        {
+          title: "Push with Auto-Detect",
+          content: "Push changes with automatic directory detection. CLI searches in ./servers for your server.",
+          codeBlock: {
+            language: "bash",
+            code: `fmcp server push <server-id>`,
+          },
+        },
+        {
+          title: "Push with Custom Directory",
+          content: "Specify the exact directory where your server files are located using -d or --dir flag.",
+          codeBlock: {
+            language: "bash",
+            code: `fmcp server push <server-id> -d ./servers/my-server`,
+          },
+        },
+        {
+          title: "Push with Patch Version",
+          content: "Bug fixes and minor updates. Increments patch version: 1.0.0 → 1.0.1",
+          codeBlock: {
+            language: "bash",
+            code: `fmcp server push <server-id> --patch -m "Fixed validation bug"`,
+          },
+        },
+        {
+          title: "Push with Minor Version",
+          content: "New features that are backward compatible. Increments minor version: 1.0.0 → 1.1.0",
+          codeBlock: {
+            language: "bash",
+            code: `fmcp server push <server-id> --minor -m "Added search functionality"`,
+          },
+        },
+        {
+          title: "Push with Major Version",
+          content: "Breaking changes and major updates. Increments major version: 1.0.0 → 2.0.0",
+          codeBlock: {
+            language: "bash",
+            code: `fmcp server push <server-id> --major -m "Breaking: Changed API structure"`,
+          },
+        },
+        {
+          title: "Version Bumping Overview",
+          content: "Understanding semantic versioning: MAJOR.MINOR.PATCH (e.g., 2.1.3)",
+          codeBlock: {
+            language: "text",
+            code: `--patch  →  Bug fixes, typos, small updates (X.X.1)
+--minor  →  New features, backward compatible (X.1.0)
+--major  →  Breaking changes, major refactors (2.0.0)`,
+          },
+        },
+        {
+          title: "List Workspaces",
+          content: "Display all workspaces you have access to with their IDs and server counts.",
+          codeBlock: {
+            language: "bash",
+            code: `fmcp workspace list`,
+          },
+        },
+        {
+          title: "Workspace Details",
+          content: "Get detailed information about a specific workspace.",
+          codeBlock: {
+            language: "bash",
+            code: `fmcp workspace info <workspace-id>`,
+          },
+        },
+        {
+          title: "Switch Workspace",
+          content: "Set a workspace as your current active workspace for subsequent operations.",
+          codeBlock: {
+            language: "bash",
+            code: `fmcp workspace use <workspace-id>`,
+          },
+        },
+        {
+          title: "Create Workspace",
+          content: "Create a new workspace to organize your servers.",
+          codeBlock: {
+            language: "bash",
+            code: `fmcp workspace create <workspace-name>`,
+          },
+        },
+        {
+          title: "Workflow: Quick Update",
+          content: "Complete workflow for making a quick update to an existing server (5 minutes).",
+          codeBlock: {
+            language: "bash",
+            code: `# 1. Authenticate
+fmcp auth login
+
+# 2. Find your server
+fmcp server list --short-id
+
+# 3. Pull it locally
+fmcp server pull abc12345 -o ~/Desktop/servers
+
+# 4. Edit files in ~/Desktop/servers/my-server/
+
+# 5. Push changes back
+fmcp server push abc12345 --patch -m "Fixed tool description"`,
+          },
+        },
+        {
+          title: "Workflow: Team Collaboration",
+          content: "Working with team workspaces and shared servers.",
+          codeBlock: {
+            language: "bash",
+            code: `# 1. View available workspaces
+fmcp workspace list
+
+# 2. Switch to team workspace
+fmcp workspace use team-workspace-123
+
+# 3. Pull team server
+fmcp server pull team-server-456 -o ~/work/team-servers
+
+# 4. Make changes and push
+fmcp server push team-server-456 --minor -m "Added analytics feature"`,
+          },
+        },
+        {
+          title: "Workflow: Version Management",
+          content: "Progressive development with proper semantic versioning.",
+          codeBlock: {
+            language: "bash",
+            code: `# Initial pull
+fmcp server pull myserver123
+
+# Patch: Fix bugs (1.0.0 → 1.0.1)
+fmcp server push myserver123 --patch -m "Fixed validation"
+
+# Minor: Add features (1.0.1 → 1.1.0)
+fmcp server push myserver123 --minor -m "Added new tools"
+
+# Major: Breaking changes (1.1.0 → 2.0.0)
+fmcp server push myserver123 --major -m "Breaking: New schema"`,
+          },
+        },
+        {
+          title: "Get General Help",
+          content: "View all available commands and global options.",
+          codeBlock: {
+            language: "bash",
+            code: `fmcp --help`,
+          },
+        },
+        {
+          title: "Command Group Help",
+          content: "Get help for specific command groups (auth, server, workspace).",
+          codeBlock: {
+            language: "bash",
+            code: `fmcp server --help
+fmcp auth --help
+fmcp workspace --help`,
+          },
+        },
+        {
+          title: "Specific Command Help",
+          content: "View detailed help for individual commands with all available options.",
+          codeBlock: {
+            language: "bash",
+            code: `fmcp server pull --help
+fmcp server push --help`,
+          },
+        },
+        {
+          title: "Pro Tip: Use Short IDs",
+          content: "Always use --short-id flag when listing servers for easier copying and readability.",
+          codeBlock: {
+            language: "bash",
+            code: `fmcp server list --short-id`,
+          },
+        },
+        {
+          title: "Pro Tip: Organized Directories",
+          content: "Keep your pulled servers organized by pulling to structured directories.",
+          codeBlock: {
+            language: "bash",
+            code: `# By environment
+fmcp server pull <id> -o ~/projects/mcp/production
+fmcp server pull <id> -o ~/projects/mcp/development
+
+# By client
+fmcp server pull <id> -o ~/clients/acme-corp/servers`,
+          },
+        },
+        {
+          title: "Pro Tip: Meaningful Messages",
+          content: "Always include descriptive messages with your pushes for better version tracking.",
+          codeBlock: {
+            language: "bash",
+            code: `# ✅ Good
+fmcp server push <id> --minor -m "Added user authentication tool"
+
+# ❌ Not recommended
+fmcp server push <id> --minor`,
+          },
+        },
+        {
+          title: "Pro Tip: Version Guidelines",
+          content: "Follow these guidelines to choose the right version bump.",
+          codeBlock: {
+            language: "text",
+            code: `PATCH (--patch):
+• Typo fixes
+• Documentation updates
+• Small bug fixes
+• < 1 hour changes
+
+MINOR (--minor):
+• New tools added
+• New features
+• Backward compatible
+• 1-3 days of work
+
+MAJOR (--major):
+• Breaking API changes
+• Tool removal
+• Structure changes
+• Major refactoring`,
+          },
+        },
+        {
+          title: "Quick Reference: Auth",
+          content: "All authentication commands at a glance.",
+          codeBlock: {
+            language: "bash",
+            code: `fmcp auth login    # Login with API token
+fmcp auth status   # Check login status
+fmcp auth logout   # Clear credentials`,
+          },
+        },
+        {
+          title: "Quick Reference: Server List & Info",
+          content: "Commands to view and inspect servers.",
+          codeBlock: {
+            language: "bash",
+            code: `fmcp server list              # List all servers
+fmcp server list --short-id   # List with short IDs
+fmcp server list -w <id>      # List in workspace
+fmcp server info <server-id>  # Get details`,
+          },
+        },
+        {
+          title: "Quick Reference: Pull",
+          content: "All variations of the pull (download) command.",
+          codeBlock: {
+            language: "bash",
+            code: `fmcp server pull <id>              # Default location
+fmcp server pull <id> -o <dir>     # Custom location
+fmcp server pull <id> --output <dir>  # Long form`,
+          },
+        },
+        {
+          title: "Quick Reference: Push",
+          content: "All variations of the push (upload) command with version control.",
+          codeBlock: {
+            language: "bash",
+            code: `fmcp server push <id>                    # Auto-detect
+fmcp server push <id> -d <dir>           # Custom dir
+fmcp server push <id> --patch -m "msg"   # Patch bump
+fmcp server push <id> --minor -m "msg"   # Minor bump
+fmcp server push <id> --major -m "msg"   # Major bump`,
+          },
+        },
+        {
+          title: "Install Dependencies",
+          content: "Automatically install npm dependencies for a pulled server.",
+          codeBlock: {
+            language: "bash",
+            code: `fmcp server install <server-id>`,
+          },
+        },
+        {
+          title: "Pull with Auto-Install",
+          content: "Pull a server and automatically install its dependencies in one command.",
+          codeBlock: {
+            language: "bash",
+            code: `fmcp server pull <server-id> --install`,
+          },
+        },
+        {
+          title: "Config: Add to Claude Desktop",
+          content: "Automatically configure a server in Claude Desktop. Restart Claude Desktop after adding.",
+          codeBlock: {
+            language: "bash",
+            code: `fmcp config add <server-id> --tool claude`,
+          },
+        },
+        {
+          title: "Config: Add to Bob IDE (Global)",
+          content: "Configure a server globally for IBM Bob IDE.",
+          codeBlock: {
+            language: "bash",
+            code: `fmcp config add <server-id> --tool bob`,
+          },
+        },
+        {
+          title: "Config: Add to Bob IDE (Project)",
+          content: "Configure a server at project-level for IBM Bob IDE (.Bob/mcp.json).",
+          codeBlock: {
+            language: "bash",
+            code: `fmcp config add <server-id> --tool bob --project`,
+          },
+        },
+        {
+          title: "Config: Add to GitHub Copilot Chat",
+          content: "Configure a server for GitHub Copilot Chat in VS Code (user-wide settings).",
+          codeBlock: {
+            language: "bash",
+            code: `fmcp config add <server-id> --tool copilot`,
+          },
+        },
+        {
+          title: "Config: Add to Copilot (Project)",
+          content: "Configure a server at project-level for GitHub Copilot Chat (.vscode/mcp.json).",
+          codeBlock: {
+            language: "bash",
+            code: `fmcp config add <server-id> --tool copilot --project`,
+          },
+        },
+        {
+          title: "Config: HTTP Transport",
+          content: "Configure a server with HTTP transport instead of STDIO.",
+          codeBlock: {
+            language: "bash",
+            code: `fmcp config add <server-id> --tool claude --transport http --port 3000`,
+          },
+        },
+        {
+          title: "Config: List Configured Servers",
+          content: "View all servers configured in an AI tool.",
+          codeBlock: {
+            language: "bash",
+            code: `# Claude Desktop
+fmcp config list --tool claude
+
+# Bob IDE (Project)
+fmcp config list --tool bob --project
+
+# GitHub Copilot Chat
+fmcp config list --tool copilot`,
+          },
+        },
+        {
+          title: "Config: Remove Server",
+          content: "Remove a server from an AI tool's configuration.",
+          codeBlock: {
+            language: "bash",
+            code: `fmcp config remove <server-name> --tool claude`,
+          },
+        },
+        {
+          title: "Config: Show Config Path",
+          content: "Display the location of an AI tool's configuration file.",
+          codeBlock: {
+            language: "bash",
+            code: `fmcp config path --tool claude
+fmcp config path --tool bob --project
+fmcp config path --tool copilot`,
+          },
+        },
+        {
+          title: "Config: Edit Config File",
+          content: "Open an AI tool's configuration file in your default editor.",
+          codeBlock: {
+            language: "bash",
+            code: `fmcp config edit --tool claude`,
+          },
+        },
+        {
+          title: "Workflow: Complete Setup (Claude)",
+          content: "End-to-end workflow to install and configure a server for Claude Desktop.",
+          codeBlock: {
+            language: "bash",
+            code: `# 1. Authenticate
+fmcp auth login
+
+# 2. Pull server with auto-install
+fmcp server pull my-server-123 --install
+
+# 3. Configure for Claude Desktop
+fmcp config add my-server-123 --tool claude
+
+# 4. Verify configuration
+fmcp config list --tool claude
+
+# 5. Restart Claude Desktop to use the server`,
+          },
+        },
+        {
+          title: "Workflow: Multi-Tool Setup",
+          content: "Configure the same server for multiple AI tools.",
+          codeBlock: {
+            language: "bash",
+            code: `# Pull and install once
+fmcp server pull my-server --install
+
+# Configure for all tools
+fmcp config add my-server --tool claude
+fmcp config add my-server --tool bob
+fmcp config add my-server --tool copilot --project
+
+# List all configurations
+fmcp config list --tool claude
+fmcp config list --tool bob
+fmcp config list --tool copilot --project`,
+          },
+        },
+        {
+          title: "Workflow: Team Project Setup",
+          content: "Set up project-level MCP servers for a development team.",
+          codeBlock: {
+            language: "bash",
+            code: `# Navigate to project
+cd /path/to/project
+
+# Pull team servers
+fmcp server pull team-analytics --install
+fmcp server pull team-database --install
+
+# Configure at project level
+fmcp config add team-analytics --tool copilot --project
+fmcp config add team-database --tool copilot --project
+
+# Team members can now use these servers
+# (config is in .vscode/mcp.json, committed to git)`,
+          },
+        },
+        {
+          title: "Quick Reference: Config Commands",
+          content: "All configuration management commands at a glance.",
+          codeBlock: {
+            language: "bash",
+            code: `# Add server
+fmcp config add <id> --tool <claude|bob|copilot> [--project]
+
+# List servers
+fmcp config list --tool <tool> [--project]
+
+# Remove server
+fmcp config remove <name> --tool <tool> [--project]
+
+# Show config path
+fmcp config path --tool <tool> [--project]
+
+# Edit config
+fmcp config edit --tool <tool> [--project]`,
+          },
+        },
+        {
+          title: "Quick Reference: Supported AI Tools",
+          content: "Overview of supported AI tools and their configuration scopes.",
+          codeBlock: {
+            language: "text",
+            code: `Claude Desktop:
+• Global config only
+• File: claude_desktop_config.json
+
+IBM Bob IDE:
+• Global + Project-level
+• Global: mcp_settings.json
+• Project: .Bob/mcp.json
+
+GitHub Copilot Chat (VS Code):
+• User-wide + Project-level
+• User-wide: settings.json
+• Project: .vscode/mcp.json`,
+          },
+        },
+        {
+          title: "Pro Tip: Auto-Install Flag",
+          content: "Always use --install flag when pulling servers to avoid manual npm install.",
+          codeBlock: {
+            language: "bash",
+            code: `# ✅ Recommended
+fmcp server pull <id> --install
+
+# ❌ Not recommended (requires manual npm install)
+fmcp server pull <id>`,
+          },
+        },
+        {
+          title: "Pro Tip: Project-Level Configs",
+          content: "Use project-level configs for team projects and commit them to version control.",
+          codeBlock: {
+            language: "bash",
+            code: `# Configure at project level
+fmcp config add my-server --tool copilot --project
+
+# Commit to git
+git add .vscode/mcp.json
+git commit -m "Add MCP server configuration"`,
+          },
+        },
+        {
+          title: "Pro Tip: Config Verification",
+          content: "Always verify your configuration before restarting the AI tool.",
+          codeBlock: {
+            language: "bash",
+            code: `# Add server
+fmcp config add my-server --tool claude
+
+# Verify it was added
+fmcp config list --tool claude
+
+# Check config file location
+fmcp config path --tool claude`,
+          },
+        },
+        {
+          title: "Quick Reference: Workspace",
+          content: "All workspace management commands.",
+          codeBlock: {
+            language: "bash",
+            code: `fmcp workspace list           # List all workspaces
+fmcp workspace info <id>      # Workspace details
+fmcp workspace use <id>       # Switch workspace
+fmcp workspace create <name>  # Create workspace`,
+          },
+        },
+      ],
+    },
+    {
+      id: "authentication",
+      title: "Authentication & Security",
+      icon: Lock,
+      color: "from-red-500 to-rose-500",
+      description: "Secure authentication and access control",
+      subsections: [
+        {
+          title: "GitHub Authentication",
+          content: "Sign in securely using your GitHub account with NextAuth.js integration.",
+          links: [
+            { name: "Sign In", href: "/login" },
+          ],
+        },
+        {
+          title: "API Tokens",
+          content: "Generate API tokens for CLI authentication and programmatic access to your servers.",
+        },
+        {
+          title: "Workspace Isolation",
+          content: "Organize servers into workspaces with team-based access control and permissions.",
+          links: [
+            { name: "Manage Workspaces", href: "/workspaces" },
+          ],
+        },
+      ],
+    },
+    {
+      id: "deployment",
+      title: "Deployment & Integration",
+      icon: Package,
+      color: "from-indigo-500 to-violet-500",
+      description: "Deploy servers to various platforms and AI assistants",
+      subsections: [
+        {
+          title: "Claude Desktop",
+          content: "Download server packages and add them to Claude Desktop's configuration file for seamless integration.",
+        },
+        {
+          title: "VS Code / Cursor",
+          content: "Configure MCP servers in VS Code or Cursor IDE for enhanced AI-powered coding assistance.",
+        },
+        {
+          title: "GitHub Copilot",
+          content: "Integrate custom MCP servers with GitHub Copilot for expanded tool capabilities.",
+        },
+        {
+          title: "Docker Deployment",
+          content: "Deploy MCP servers as Docker containers for scalable, cloud-native deployments.",
+        },
+      ],
+    },
+    {
+      id: "api-reference",
+      title: "API Reference",
+      icon: Book,
+      color: "from-pink-500 to-purple-500",
+      description: "REST API endpoints and MCP protocol specifications",
+      subsections: [
+        {
+          title: "REST API Endpoints",
+          content: "Fusion MCP Hub provides REST APIs for server management, tool testing, and workspace operations.",
+          codeBlock: {
+            language: "javascript",
+            code: `// Upload custom server
+POST /api/custom-servers/:id/upload
+
+// Get server details
+GET /api/servers/:id
+
+// Test tool execution
+POST /api/test-tool`,
+          },
+        },
+        {
+          title: "MCP Protocol",
+          content: "Learn about the Model Context Protocol specification and how it enables AI assistants to interact with external tools.",
+          links: [
+            { name: "MCP Official Docs", href: "https://modelcontextprotocol.io", external: true },
+          ],
+        },
+        {
+          title: "Tool Schemas",
+          content: "Understand tool schema definitions, input parameters, and response formats for custom tool development.",
+        },
+      ],
+    },
+  ];
+
+  const resources = [
+    {
+      title: "Official MCP Protocol",
+      description: "Learn about the Model Context Protocol specification",
+      icon: Globe,
+      href: "https://modelcontextprotocol.io",
+      external: true,
+    },
+    {
+      title: "GitHub Repository",
+      description: "View source code and contribute to the project",
+      icon: Code,
+      href: "https://github.com/yourusername/fusion-mcp-hub",
+      external: true,
+    },
+    {
+      title: "Community Support",
+      description: "Join discussions and get help from the community",
+      icon: Users,
+      href: "/community",
+      external: false,
+    },
+    {
+      title: "Support Center",
+      description: "Get technical support and contact our team",
+      icon: Shield,
+      href: "/support",
+      external: false,
+    },
+  ];
+
+  return (
+    <>
+      <Navigation />
+      <div className="min-h-screen bg-gray-950 text-white pt-16 relative">
+        {/* Grid Pattern Background */}
+        <div className="absolute inset-0 bg-[linear-gradient(rgba(255,255,255,.05)_1px,transparent_1px),linear-gradient(90deg,rgba(255,255,255,.05)_1px,transparent_1px)] bg-[size:50px_50px] [mask-image:radial-gradient(ellipse_80%_80%_at_50%_50%,black,transparent)]"></div>
+        
+        {/* Content */}
+        <div className="relative z-10">
+        {/* Hero Section */}
+        <div className="relative overflow-hidden border-b border-slate-800">
+          <div className="absolute inset-0 bg-gradient-to-br from-blue-500/10 via-purple-500/5 to-pink-500/10" />
+          <div className="relative max-w-7xl mx-auto px-6 py-20">
+            <motion.div
+              initial={{ opacity: 0, y: 20 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.6 }}
+              className="text-center"
+            >
+              <div className="inline-flex items-center space-x-2 bg-blue-500/10 border border-blue-500/20 rounded-full px-4 py-2 mb-6">
+                <Book className="w-4 h-4 text-blue-400" />
+                <span className="text-sm text-blue-300">Documentation</span>
+              </div>
+              <h1 className="text-5xl sm:text-6xl font-bold mb-6 bg-gradient-to-r from-blue-400 via-purple-400 to-pink-400 text-transparent bg-clip-text">
+                Fusion MCP Hub Documentation
+              </h1>
+              <p className="text-xl text-gray-400 max-w-3xl mx-auto mb-8">
+                Comprehensive guides, API references, and tutorials to help you build, deploy, and manage MCP servers
+              </p>
+              <div className="flex flex-wrap justify-center gap-4">
+                <Link
+                  href="#getting-started"
+                  className="inline-flex items-center gap-2 px-6 py-3 bg-blue-600 hover:bg-blue-700 rounded-lg font-semibold transition-colors"
+                >
+                  <Zap className="w-5 h-5" />
+                  Quick Start
+                </Link>
+                <Link
+                  href="/composition"
+                  className="inline-flex items-center gap-2 px-6 py-3 bg-gray-800 hover:bg-gray-700 rounded-lg font-semibold transition-colors border border-gray-700"
+                >
+                  <Workflow className="w-5 h-5" />
+                  Try Composition
+                </Link>
+              </div>
+            </motion.div>
+          </div>
+        </div>
+
+        {/* Main Content */}
+        <div className="max-w-7xl mx-auto px-6 py-16">
+          {/* Documentation Sections */}
+          <div className="space-y-8 mb-16">
+            {docSections.map((section, index) => {
+              const Icon = section.icon;
+              const isActive = activeSection === section.id;
+              
+              return (
+                <motion.div
+                  key={section.id}
+                  initial={{ opacity: 0, y: 20 }}
+                  whileInView={{ opacity: 1, y: 0 }}
+                  transition={{ delay: index * 0.05 }}
+                  viewport={{ once: true }}
+                  id={section.id}
+                  className="bg-gray-900 border border-gray-800 rounded-2xl overflow-hidden"
+                >
+                  <button
+                    onClick={() => setActiveSection(isActive ? null : section.id)}
+                    className="w-full flex items-center justify-between p-6 hover:bg-gray-800/50 transition-colors"
+                  >
+                    <div className="flex items-center gap-4">
+                      <div className={`p-3 rounded-lg bg-gradient-to-br ${section.color} bg-opacity-10`}>
+                        <Icon className="w-6 h-6 text-white" />
+                      </div>
+                      <div className="text-left">
+                        <h2 className="text-2xl font-bold text-white mb-1">{section.title}</h2>
+                        <p className="text-gray-400 text-sm">{section.description}</p>
+                      </div>
+                    </div>
+                    <ChevronDown
+                      className={`w-6 h-6 text-gray-400 transition-transform ${
+                        isActive ? "rotate-180" : ""
+                      }`}
+                    />
+                  </button>
+
+                  <AnimatePresence>
+                    {isActive && (
+                      <motion.div
+                        initial={{ height: 0, opacity: 0 }}
+                        animate={{ height: "auto", opacity: 1 }}
+                        exit={{ height: 0, opacity: 0 }}
+                        transition={{ duration: 0.3 }}
+                        className="border-t border-gray-800"
+                      >
+                        <div className="p-6 space-y-3">
+                          {section.subsections.map((subsection, idx) => {
+                            const isSubsectionActive = activeSubsections[section.id] === idx;
+                            
+                            return (
+                              <div key={idx} className="border border-gray-800 rounded-lg overflow-hidden bg-gray-800/30">
+                                <button
+                                  onClick={() => toggleSubsection(section.id, idx)}
+                                  className="w-full flex items-center justify-between p-4 hover:bg-gray-700/30 transition-colors text-left"
+                                >
+                                  <div className="flex items-center gap-3">
+                                    <Terminal className="w-4 h-4 text-blue-400 flex-shrink-0" />
+                                    <h3 className="text-base font-semibold text-white">
+                                      {subsection.title}
+                                    </h3>
+                                  </div>
+                                  <ChevronDown
+                                    className={`w-5 h-5 text-gray-400 transition-transform flex-shrink-0 ${
+                                      isSubsectionActive ? "rotate-180" : ""
+                                    }`}
+                                  />
+                                </button>
+                                
+                                <AnimatePresence>
+                                  {isSubsectionActive && (
+                                    <motion.div
+                                      initial={{ height: 0, opacity: 0 }}
+                                      animate={{ height: "auto", opacity: 1 }}
+                                      exit={{ height: 0, opacity: 0 }}
+                                      transition={{ duration: 0.2 }}
+                                      className="border-t border-gray-700"
+                                    >
+                                      <div className="p-4 space-y-3">
+                                        <p className="text-gray-300 leading-relaxed text-sm">
+                                          {subsection.content}
+                                        </p>
+                                        
+                                        {'codeBlock' in subsection && subsection.codeBlock && (
+                                          <div className="bg-gray-950 border border-gray-700 rounded-lg p-4 font-mono text-sm overflow-x-auto">
+                                            <pre className="text-gray-300">
+                                              <code>{subsection.codeBlock.code}</code>
+                                            </pre>
+                                          </div>
+                                        )}
+
+                                        {'links' in subsection && subsection.links && subsection.links.length > 0 && (
+                                          <div className="flex flex-wrap gap-3">
+                                            {subsection.links.map((link, linkIdx) => (
+                                              <Link
+                                                key={linkIdx}
+                                                href={link.href}
+                                                target={'external' in link && link.external ? "_blank" : undefined}
+                                                rel={'external' in link && link.external ? "noopener noreferrer" : undefined}
+                                                className="inline-flex items-center gap-2 text-blue-400 hover:text-blue-300 transition-colors group text-sm"
+                                              >
+                                                <ArrowRight className="w-4 h-4 group-hover:translate-x-1 transition-transform" />
+                                                {link.name}
+                                                {'external' in link && link.external && <ExternalLink className="w-3 h-3" />}
+                                              </Link>
+                                            ))}
+                                          </div>
+                                        )}
+                                      </div>
+                                    </motion.div>
+                                  )}
+                                </AnimatePresence>
+                              </div>
+                            );
+                          })}
+                        </div>
+                      </motion.div>
+                    )}
+                  </AnimatePresence>
+                </motion.div>
+              );
+            })}
+          </div>
+
+          {/* Resources Section */}
+          <motion.div
+            initial={{ opacity: 0, y: 20 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true }}
+            className="mb-16"
+          >
+            <h2 className="text-3xl font-bold text-white mb-8 text-center">Additional Resources</h2>
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+              {resources.map((resource, index) => {
+                const Icon = resource.icon;
+                return (
+                  <Link
+                    key={index}
+                    href={resource.href}
+                    target={resource.external ? "_blank" : undefined}
+                    rel={resource.external ? "noopener noreferrer" : undefined}
+                    className="bg-gray-900 border border-gray-800 rounded-xl p-6 hover:border-blue-500/50 transition-all group"
+                  >
+                    <Icon className="w-8 h-8 text-blue-400 mb-4 group-hover:scale-110 transition-transform" />
+                    <h3 className="text-lg font-semibold text-white mb-2 flex items-center gap-2">
+                      {resource.title}
+                      {resource.external && <ExternalLink className="w-4 h-4 text-gray-500" />}
+                    </h3>
+                    <p className="text-gray-400 text-sm">{resource.description}</p>
+                  </Link>
+                );
+              })}
+            </div>
+          </motion.div>
+
+          {/* Quick Links */}
+          <motion.div
+            initial={{ opacity: 0, y: 20 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true }}
+            className="bg-gradient-to-br from-blue-900/20 to-purple-900/20 border border-blue-800/30 rounded-2xl p-8 text-center"
+          >
+            <h2 className="text-2xl font-bold text-white mb-4">Need Help?</h2>
+            <p className="text-gray-300 mb-6 max-w-2xl mx-auto">
+              Can&apos;t find what you&apos;re looking for? Visit our support center or join the community for help.
+            </p>
+            <div className="flex flex-wrap justify-center gap-4">
+              <Link
+                href="/support"
+                className="inline-flex items-center gap-2 px-6 py-3 bg-blue-600 hover:bg-blue-700 rounded-lg font-semibold transition-colors"
+              >
+                <Shield className="w-5 h-5" />
+                Support Center
+              </Link>
+              <Link
+                href="/community"
+                className="inline-flex items-center gap-2 px-6 py-3 bg-gray-800 hover:bg-gray-700 rounded-lg font-semibold transition-colors border border-gray-700"
+              >
+                <Users className="w-5 h-5" />
+                Join Community
+              </Link>
+            </div>
+          </motion.div>
+        </div>
+        </div> {/* Close relative z-10 div */}
+      </div>
+      <Footer />
+    </>
+  );
+}

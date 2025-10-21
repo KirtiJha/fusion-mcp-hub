@@ -302,9 +302,15 @@ export function DeploymentStep({
                   <Alert className="border-blue-500/50 bg-blue-500/10">
                     <Info className="h-4 w-4 text-blue-400" />
                     <AlertDescription className="text-blue-300">
-                      <strong>How Custom Servers Work:</strong> Servers created here are configuration packages, not live deployments. 
-                      Download the ZIP file, extract it, run <code className="bg-blue-900/30 px-1 rounded font-mono">npm install && npm start</code> to 
-                      deploy locally. The MCP config can then be used in your MCP client. Alternatively, use the CLI below for version control and automation.
+                      <strong>How Custom Servers Work:</strong> Servers created
+                      here are configuration packages, not live deployments.
+                      Download the ZIP file, extract it, run{" "}
+                      <code className="bg-blue-900/30 px-1 rounded font-mono">
+                        npm install && npm start
+                      </code>{" "}
+                      to deploy locally. The MCP config can then be used in your
+                      MCP client. Alternatively, use the CLI below for version
+                      control and automation.
                     </AlertDescription>
                   </Alert>
 

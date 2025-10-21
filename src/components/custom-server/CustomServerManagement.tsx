@@ -235,8 +235,9 @@ export function CustomServerManagement() {
             npm install && npm start
           </code>{" "}
           to deploy locally. The MCP config can then be used in your MCP client.
-          Alternatively, use the CLI (<code className="bg-slate-700 px-1 rounded">fmcp</code>) 
-          for version control, pull/push workflows, and automated deployments.
+          Alternatively, use the CLI (
+          <code className="bg-slate-700 px-1 rounded">fmcp</code>) for version
+          control, pull/push workflows, and automated deployments.
         </AlertDescription>
       </Alert>
 
@@ -260,7 +261,7 @@ export function CustomServerManagement() {
               <Card className="group relative bg-gradient-to-br from-slate-900/90 to-slate-800/90 border border-slate-700/50 hover:border-slate-600/80 transition-all duration-300 overflow-hidden backdrop-blur-sm hover:shadow-lg hover:shadow-blue-500/10">
                 {/* Gradient overlay on hover */}
                 <div className="absolute inset-0 bg-gradient-to-br from-blue-500/0 to-cyan-500/0 group-hover:from-blue-500/5 group-hover:to-cyan-500/5 transition-all duration-300 pointer-events-none" />
-                
+
                 {/* Floating action buttons on bottom left border */}
                 <div className="absolute bottom-0 left-0 right-0 flex gap-1 px-3 py-2 border-t border-slate-700/0 group-hover:border-slate-700/80 bg-slate-900/0 group-hover:bg-slate-900/80 backdrop-blur-sm opacity-0 group-hover:opacity-100 transition-all duration-200 z-10">
                   <Tooltip>
@@ -274,7 +275,10 @@ export function CustomServerManagement() {
                         <Download className="h-3.5 w-3.5" />
                       </Button>
                     </TooltipTrigger>
-                    <TooltipContent side="top" className="bg-slate-900 border-slate-600 text-white">
+                    <TooltipContent
+                      side="top"
+                      className="bg-slate-900 border-slate-600 text-white"
+                    >
                       <p className="text-xs font-medium">Download</p>
                     </TooltipContent>
                   </Tooltip>
@@ -294,7 +298,10 @@ export function CustomServerManagement() {
                         )}
                       </Button>
                     </TooltipTrigger>
-                    <TooltipContent side="top" className="bg-slate-900 border-slate-600 text-white">
+                    <TooltipContent
+                      side="top"
+                      className="bg-slate-900 border-slate-600 text-white"
+                    >
                       <p className="text-xs font-medium">
                         {copiedConfig === server.id ? "Copied!" : "Copy Config"}
                       </p>
@@ -312,7 +319,10 @@ export function CustomServerManagement() {
                         <Edit className="h-3.5 w-3.5" />
                       </Button>
                     </TooltipTrigger>
-                    <TooltipContent side="top" className="bg-slate-900 border-slate-600 text-white">
+                    <TooltipContent
+                      side="top"
+                      className="bg-slate-900 border-slate-600 text-white"
+                    >
                       <p className="text-xs font-medium">Edit Server</p>
                     </TooltipContent>
                   </Tooltip>
@@ -328,7 +338,10 @@ export function CustomServerManagement() {
                         <Eye className="h-3.5 w-3.5" />
                       </Button>
                     </TooltipTrigger>
-                    <TooltipContent side="top" className="bg-slate-900 border-slate-600 text-white">
+                    <TooltipContent
+                      side="top"
+                      className="bg-slate-900 border-slate-600 text-white"
+                    >
                       <p className="text-xs font-medium">View Details</p>
                     </TooltipContent>
                   </Tooltip>
@@ -344,7 +357,10 @@ export function CustomServerManagement() {
                         <Trash2 className="h-3.5 w-3.5" />
                       </Button>
                     </TooltipTrigger>
-                    <TooltipContent side="top" className="bg-slate-900 border-slate-600 text-white">
+                    <TooltipContent
+                      side="top"
+                      className="bg-slate-900 border-slate-600 text-white"
+                    >
                       <p className="text-xs font-medium">Delete Server</p>
                     </TooltipContent>
                   </Tooltip>
@@ -364,7 +380,10 @@ export function CustomServerManagement() {
                         {server.name}
                       </h3>
                       <div className="flex items-center gap-2 mt-0.5">
-                        <Badge variant="secondary" className="text-[10px] bg-slate-700/50 text-slate-300 border-0 px-1.5 py-0">
+                        <Badge
+                          variant="secondary"
+                          className="text-[10px] bg-slate-700/50 text-slate-300 border-0 px-1.5 py-0"
+                        >
                           {server.category || "Custom"}
                         </Badge>
                         <div className="flex items-center gap-1 text-[10px] text-slate-500">
@@ -386,7 +405,9 @@ export function CustomServerManagement() {
                       <div className="w-6 h-6 rounded-lg bg-blue-500/10 border border-blue-500/20 flex items-center justify-center">
                         <Layers className="h-3 w-3 text-blue-400" />
                       </div>
-                      <span className="font-semibold text-white text-sm">{server.selectedServers.length}</span>
+                      <span className="font-semibold text-white text-sm">
+                        {server.selectedServers.length}
+                      </span>
                       <span className="text-[10px]">Servers</span>
                     </div>
 
@@ -394,7 +415,9 @@ export function CustomServerManagement() {
                       <div className="w-6 h-6 rounded-lg bg-cyan-500/10 border border-cyan-500/20 flex items-center justify-center">
                         <Zap className="h-3 w-3 text-cyan-400" />
                       </div>
-                      <span className="font-semibold text-white text-sm">{totalTools}</span>
+                      <span className="font-semibold text-white text-sm">
+                        {totalTools}
+                      </span>
                       <span className="text-[10px]">Tools</span>
                     </div>
                   </div>
@@ -402,10 +425,10 @@ export function CustomServerManagement() {
                   {/* Footer with date and status */}
                   <div className="flex items-center justify-between pt-2.5 mb-2 border-t border-slate-700/50">
                     <div className="text-[10px] text-slate-500">
-                      {new Date(server.createdAt).toLocaleDateString('en-US', { 
-                        month: 'short', 
-                        day: 'numeric',
-                        year: 'numeric'
+                      {new Date(server.createdAt).toLocaleDateString("en-US", {
+                        month: "short",
+                        day: "numeric",
+                        year: "numeric",
                       })}
                     </div>
                     <div className="text-[10px] text-slate-500 uppercase tracking-wider">

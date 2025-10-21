@@ -197,7 +197,7 @@ export async function POST(
     // 13. Increment version based on bump type
     const currentVersion = existingServer.version || "1.0.0";
     const versionParts = currentVersion.split(".").map(Number);
-    
+
     let newVersion: string;
     switch (versionBump) {
       case "major":
@@ -208,7 +208,9 @@ export async function POST(
         break;
       case "patch":
       default:
-        newVersion = `${versionParts[0]}.${versionParts[1]}.${versionParts[2] + 1}`;
+        newVersion = `${versionParts[0]}.${versionParts[1]}.${
+          versionParts[2] + 1
+        }`;
         break;
     }
 

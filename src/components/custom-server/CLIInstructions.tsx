@@ -60,7 +60,9 @@ export function CLIInstructions({
       <p className="text-sm text-gray-400">{description}</p>
       <div className="flex items-center gap-2 bg-gray-950 border border-gray-800 rounded-lg p-3">
         <Terminal className="w-4 h-4 text-blue-400 flex-shrink-0" />
-        <code className="flex-1 text-sm text-gray-300 font-mono">{command}</code>
+        <code className="flex-1 text-sm text-gray-300 font-mono">
+          {command}
+        </code>
         <Button
           size="sm"
           variant="ghost"
@@ -83,8 +85,10 @@ export function CLIInstructions({
         <Alert className="border-blue-500/50 bg-blue-500/10">
           <Info className="h-4 w-4 text-blue-400" />
           <AlertDescription className="text-blue-300">
-            Use the Fusion MCP CLI (<code className="font-mono bg-blue-900/30 px-1 rounded">fmcp</code>) 
-            to manage this server with version control, pull/push workflows, and automated deployments.
+            Use the Fusion MCP CLI (
+            <code className="font-mono bg-blue-900/30 px-1 rounded">fmcp</code>)
+            to manage this server with version control, pull/push workflows, and
+            automated deployments.
           </AlertDescription>
         </Alert>
 
@@ -113,15 +117,21 @@ export function CLIInstructions({
             </h5>
             <div className="space-y-1 text-xs text-gray-400">
               <div className="flex items-start gap-2">
-                <Badge variant="outline" className="text-xs">--patch</Badge>
+                <Badge variant="outline" className="text-xs">
+                  --patch
+                </Badge>
                 <span>Bug fixes and minor changes (1.0.0 → 1.0.1)</span>
               </div>
               <div className="flex items-start gap-2">
-                <Badge variant="outline" className="text-xs">--minor</Badge>
+                <Badge variant="outline" className="text-xs">
+                  --minor
+                </Badge>
                 <span>New features, backward compatible (1.0.0 → 1.1.0)</span>
               </div>
               <div className="flex items-start gap-2">
-                <Badge variant="outline" className="text-xs">--major</Badge>
+                <Badge variant="outline" className="text-xs">
+                  --major
+                </Badge>
                 <span>Breaking changes (1.0.0 → 2.0.0)</span>
               </div>
             </div>
@@ -192,7 +202,10 @@ export function CLIInstructions({
           <Alert className="border-gray-700 bg-gray-800/50">
             <Info className="h-4 w-4 text-gray-400" />
             <AlertDescription className="text-gray-300 text-sm">
-              This downloads the server to <code className="font-mono bg-gray-900 px-1 rounded">./mcp-servers/{serverName}</code>
+              This downloads the server to{" "}
+              <code className="font-mono bg-gray-900 px-1 rounded">
+                ./mcp-servers/{serverName}
+              </code>
             </AlertDescription>
           </Alert>
         </div>
@@ -229,28 +242,51 @@ export function CLIInstructions({
             Semantic Versioning
           </h4>
           <p className="text-sm text-gray-300">
-            The CLI automatically manages versions following semantic versioning:
+            The CLI automatically manages versions following semantic
+            versioning:
           </p>
           <div className="space-y-2 text-sm">
             <div className="flex items-start gap-3">
-              <Badge variant="outline" className="text-blue-400 border-blue-400">--patch</Badge>
+              <Badge
+                variant="outline"
+                className="text-blue-400 border-blue-400"
+              >
+                --patch
+              </Badge>
               <div className="flex-1">
-                <div className="text-white font-medium">Patch Release (X.X.1)</div>
+                <div className="text-white font-medium">
+                  Patch Release (X.X.1)
+                </div>
                 <div className="text-gray-400">Bug fixes and minor updates</div>
               </div>
             </div>
             <div className="flex items-start gap-3">
-              <Badge variant="outline" className="text-purple-400 border-purple-400">--minor</Badge>
+              <Badge
+                variant="outline"
+                className="text-purple-400 border-purple-400"
+              >
+                --minor
+              </Badge>
               <div className="flex-1">
-                <div className="text-white font-medium">Minor Release (X.1.0)</div>
-                <div className="text-gray-400">New features, backward compatible</div>
+                <div className="text-white font-medium">
+                  Minor Release (X.1.0)
+                </div>
+                <div className="text-gray-400">
+                  New features, backward compatible
+                </div>
               </div>
             </div>
             <div className="flex items-start gap-3">
-              <Badge variant="outline" className="text-red-400 border-red-400">--major</Badge>
+              <Badge variant="outline" className="text-red-400 border-red-400">
+                --major
+              </Badge>
               <div className="flex-1">
-                <div className="text-white font-medium">Major Release (2.0.0)</div>
-                <div className="text-gray-400">Breaking changes, major updates</div>
+                <div className="text-white font-medium">
+                  Major Release (2.0.0)
+                </div>
+                <div className="text-gray-400">
+                  Breaking changes, major updates
+                </div>
               </div>
             </div>
           </div>

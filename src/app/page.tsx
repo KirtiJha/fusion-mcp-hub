@@ -167,7 +167,10 @@ export default function Home() {
                     <p className="text-slate-300 mb-6">
                       Manage your custom servers using either the{" "}
                       <strong className="text-white">Web UI</strong> or the{" "}
-                      <strong className="text-blue-400">Command Line Interface (CLI)</strong> for enhanced developer workflow:
+                      <strong className="text-blue-400">
+                        Command Line Interface (CLI)
+                      </strong>{" "}
+                      for enhanced developer workflow:
                     </p>
 
                     {/* Two methods tabs/sections */}
@@ -175,7 +178,9 @@ export default function Home() {
                       {/* Method 1: Web UI */}
                       <div className="border border-slate-700 rounded-xl p-6 bg-slate-800/30">
                         <h3 className="text-lg font-semibold text-white mb-4 flex items-center gap-2">
-                          <span className="px-2 py-1 bg-purple-500/20 text-purple-400 rounded text-sm">Web UI</span>
+                          <span className="px-2 py-1 bg-purple-500/20 text-purple-400 rounded text-sm">
+                            Web UI
+                          </span>
                           Manual Download & Setup
                         </h3>
                         <div className="grid md:grid-cols-3 gap-4">
@@ -184,10 +189,14 @@ export default function Home() {
                               <div className="w-6 h-6 bg-blue-500/20 text-blue-400 rounded flex items-center justify-center text-xs font-bold">
                                 1
                               </div>
-                              <h4 className="text-white font-medium text-sm">Download</h4>
+                              <h4 className="text-white font-medium text-sm">
+                                Download
+                              </h4>
                             </div>
                             <p className="text-xs text-slate-400">
-                              Click <strong className="text-white">Download</strong> button to get the ZIP package
+                              Click{" "}
+                              <strong className="text-white">Download</strong>{" "}
+                              button to get the ZIP package
                             </p>
                           </div>
                           <div className="bg-slate-900/50 border border-slate-700/50 rounded-lg p-4">
@@ -195,10 +204,19 @@ export default function Home() {
                               <div className="w-6 h-6 bg-purple-500/20 text-purple-400 rounded flex items-center justify-center text-xs font-bold">
                                 2
                               </div>
-                              <h4 className="text-white font-medium text-sm">Install</h4>
+                              <h4 className="text-white font-medium text-sm">
+                                Install
+                              </h4>
                             </div>
                             <p className="text-xs text-slate-400">
-                              Extract, run <code className="bg-slate-800 px-1 rounded text-blue-400">npm install</code> and <code className="bg-slate-800 px-1 rounded text-green-400">npm start</code>
+                              Extract, run{" "}
+                              <code className="bg-slate-800 px-1 rounded text-blue-400">
+                                npm install
+                              </code>{" "}
+                              and{" "}
+                              <code className="bg-slate-800 px-1 rounded text-green-400">
+                                npm start
+                              </code>
                             </p>
                           </div>
                           <div className="bg-slate-900/50 border border-slate-700/50 rounded-lg p-4">
@@ -206,7 +224,9 @@ export default function Home() {
                               <div className="w-6 h-6 bg-green-500/20 text-green-400 rounded flex items-center justify-center text-xs font-bold">
                                 3
                               </div>
-                              <h4 className="text-white font-medium text-sm">Configure</h4>
+                              <h4 className="text-white font-medium text-sm">
+                                Configure
+                              </h4>
                             </div>
                             <p className="text-xs text-slate-400">
                               Add to Claude Desktop config and start using
@@ -220,12 +240,17 @@ export default function Home() {
                         <div className="flex items-start justify-between mb-4">
                           <div>
                             <h3 className="text-lg font-semibold text-white mb-2 flex items-center gap-2">
-                              <span className="px-2 py-1 bg-blue-500/20 text-blue-400 rounded text-sm font-mono">fmcp</span>
+                              <span className="px-2 py-1 bg-blue-500/20 text-blue-400 rounded text-sm font-mono">
+                                fmcp
+                              </span>
                               Command Line Interface
-                              <span className="px-2 py-0.5 bg-green-500/20 text-green-400 rounded-full text-xs">Recommended</span>
+                              <span className="px-2 py-0.5 bg-green-500/20 text-green-400 rounded-full text-xs">
+                                Recommended
+                              </span>
                             </h3>
                             <p className="text-sm text-slate-400">
-                              Professional workflow with version control, automated updates, and local editing
+                              Professional workflow with version control,
+                              automated updates, and local editing
                             </p>
                           </div>
                         </div>
@@ -234,31 +259,44 @@ export default function Home() {
                           {/* Quick Start */}
                           <div className="bg-slate-900/50 border border-slate-700/50 rounded-lg p-4">
                             <h4 className="text-white font-medium mb-3 flex items-center gap-2">
-                              <span className="text-blue-400">⚡</span> Quick Start
+                              <span className="text-blue-400">⚡</span> Quick
+                              Start
                             </h4>
                             <div className="space-y-2">
                               <div className="flex items-start gap-3">
-                                <span className="text-slate-500 text-sm font-mono mt-0.5">1.</span>
+                                <span className="text-slate-500 text-sm font-mono mt-0.5">
+                                  1.
+                                </span>
                                 <div className="flex-1">
-                                  <p className="text-sm text-slate-300 mb-1">Generate API token in Settings</p>
+                                  <p className="text-sm text-slate-300 mb-1">
+                                    Generate API token in Settings
+                                  </p>
                                   <code className="block bg-slate-800 px-3 py-2 rounded text-xs text-blue-400 border border-slate-700">
                                     Settings → API Tokens → Generate Token
                                   </code>
                                 </div>
                               </div>
                               <div className="flex items-start gap-3">
-                                <span className="text-slate-500 text-sm font-mono mt-0.5">2.</span>
+                                <span className="text-slate-500 text-sm font-mono mt-0.5">
+                                  2.
+                                </span>
                                 <div className="flex-1">
-                                  <p className="text-sm text-slate-300 mb-1">Authenticate CLI</p>
+                                  <p className="text-sm text-slate-300 mb-1">
+                                    Authenticate CLI
+                                  </p>
                                   <code className="block bg-slate-800 px-3 py-2 rounded text-xs text-green-400 border border-slate-700">
                                     fmcp auth login
                                   </code>
                                 </div>
                               </div>
                               <div className="flex items-start gap-3">
-                                <span className="text-slate-500 text-sm font-mono mt-0.5">3.</span>
+                                <span className="text-slate-500 text-sm font-mono mt-0.5">
+                                  3.
+                                </span>
                                 <div className="flex-1">
-                                  <p className="text-sm text-slate-300 mb-1">Pull server to local</p>
+                                  <p className="text-sm text-slate-300 mb-1">
+                                    Pull server to local
+                                  </p>
                                   <code className="block bg-slate-800 px-3 py-2 rounded text-xs text-purple-400 border border-slate-700">
                                     fmcp server pull &lt;server-id&gt;
                                   </code>
@@ -270,38 +308,73 @@ export default function Home() {
                           {/* Key Features */}
                           <div className="grid md:grid-cols-3 gap-3">
                             <div className="bg-slate-900/30 border border-slate-700/30 rounded-lg p-3">
-                              <div className="text-blue-400 text-xs font-semibold mb-1">Version Control</div>
-                              <p className="text-xs text-slate-400">Automatic version bumping with <code className="text-blue-400">--major</code>, <code className="text-purple-400">--minor</code>, <code className="text-green-400">--patch</code></p>
+                              <div className="text-blue-400 text-xs font-semibold mb-1">
+                                Version Control
+                              </div>
+                              <p className="text-xs text-slate-400">
+                                Automatic version bumping with{" "}
+                                <code className="text-blue-400">--major</code>,{" "}
+                                <code className="text-purple-400">--minor</code>
+                                ,{" "}
+                                <code className="text-green-400">--patch</code>
+                              </p>
                             </div>
                             <div className="bg-slate-900/30 border border-slate-700/30 rounded-lg p-3">
-                              <div className="text-purple-400 text-xs font-semibold mb-1">Local Development</div>
-                              <p className="text-xs text-slate-400">Edit locally with your IDE, push changes instantly</p>
+                              <div className="text-purple-400 text-xs font-semibold mb-1">
+                                Local Development
+                              </div>
+                              <p className="text-xs text-slate-400">
+                                Edit locally with your IDE, push changes
+                                instantly
+                              </p>
                             </div>
                             <div className="bg-slate-900/30 border border-slate-700/30 rounded-lg p-3">
-                              <div className="text-green-400 text-xs font-semibold mb-1">History & Rollback</div>
-                              <p className="text-xs text-slate-400">View full change history and rollback anytime</p>
+                              <div className="text-green-400 text-xs font-semibold mb-1">
+                                History & Rollback
+                              </div>
+                              <p className="text-xs text-slate-400">
+                                View full change history and rollback anytime
+                              </p>
                             </div>
                           </div>
 
                           {/* Common Commands */}
                           <div className="bg-slate-900/50 border border-slate-700/50 rounded-lg p-4">
-                            <h4 className="text-white font-medium mb-3 text-sm">Common Commands</h4>
+                            <h4 className="text-white font-medium mb-3 text-sm">
+                              Common Commands
+                            </h4>
                             <div className="space-y-2 text-xs">
                               <div className="flex items-center gap-3">
-                                <code className="text-blue-400 font-mono w-32">fmcp server list</code>
-                                <span className="text-slate-400">List all servers</span>
+                                <code className="text-blue-400 font-mono w-32">
+                                  fmcp server list
+                                </code>
+                                <span className="text-slate-400">
+                                  List all servers
+                                </span>
                               </div>
                               <div className="flex items-center gap-3">
-                                <code className="text-purple-400 font-mono w-32">fmcp server push</code>
-                                <span className="text-slate-400">Upload local changes</span>
+                                <code className="text-purple-400 font-mono w-32">
+                                  fmcp server push
+                                </code>
+                                <span className="text-slate-400">
+                                  Upload local changes
+                                </span>
                               </div>
                               <div className="flex items-center gap-3">
-                                <code className="text-green-400 font-mono w-32">fmcp server status</code>
-                                <span className="text-slate-400">Check sync status</span>
+                                <code className="text-green-400 font-mono w-32">
+                                  fmcp server status
+                                </code>
+                                <span className="text-slate-400">
+                                  Check sync status
+                                </span>
                               </div>
                               <div className="flex items-center gap-3">
-                                <code className="text-orange-400 font-mono w-32">fmcp server history</code>
-                                <span className="text-slate-400">View change history</span>
+                                <code className="text-orange-400 font-mono w-32">
+                                  fmcp server history
+                                </code>
+                                <span className="text-slate-400">
+                                  View change history
+                                </span>
                               </div>
                             </div>
                           </div>
@@ -309,7 +382,10 @@ export default function Home() {
                           {/* CTA */}
                           <div className="flex items-center justify-between bg-gradient-to-r from-blue-500/10 to-purple-500/10 border border-blue-500/20 rounded-lg p-3">
                             <span className="text-sm text-slate-300">
-                              <strong className="text-white">New to CLI?</strong> Check out the complete guide
+                              <strong className="text-white">
+                                New to CLI?
+                              </strong>{" "}
+                              Check out the complete guide
                             </span>
                             <Link
                               href="/docs"

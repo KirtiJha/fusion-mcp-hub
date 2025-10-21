@@ -491,6 +491,7 @@ fmcp server pull <id>
 - [ ] Branch-like development (named versions)
 
 **Implementation**:
+
 ```bash
 # Patch bump (1.0.0 -> 1.0.1) - default
 fmcp server push <id>
@@ -517,6 +518,7 @@ fmcp server push <id> --major -m "Breaking changes: New API structure"
 - [ ] Caching for faster operations
 
 **Implementation**:
+
 - Upload progress now shows: "Uploading ServerName (2.45 MB) - 67%"
 - Real-time progress callback during file upload
 - File size display in human-readable format

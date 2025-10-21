@@ -10,13 +10,7 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog";
-import { 
-  Download, 
-  Copy, 
-  ExternalLink,
-  Layers,
-  Zap
-} from "lucide-react";
+import { Download, Copy, ExternalLink, Layers, Zap } from "lucide-react";
 import { motion } from "framer-motion";
 import { CopyToWorkspaceDialog } from "@/components/workspace";
 import { useWorkspaceContext } from "@/contexts/WorkspaceContext";
@@ -131,7 +125,7 @@ export function CustomServerCard({
           <Card className="relative h-full bg-gradient-to-br from-slate-900/90 to-slate-800/90 border border-slate-700/50 hover:border-slate-600/80 transition-all duration-300 overflow-hidden backdrop-blur-sm">
             {/* Gradient overlay on hover */}
             <div className="absolute inset-0 bg-gradient-to-br from-blue-500/0 to-cyan-500/0 group-hover:from-blue-500/5 group-hover:to-cyan-500/5 transition-all duration-300 pointer-events-none" />
-            
+
             {/* Floating action buttons on bottom left border */}
             <div className="absolute bottom-0 left-0 right-0 flex gap-1 px-3 py-2 border-t border-slate-700/0 group-hover:border-slate-700/80 bg-slate-900/0 group-hover:bg-slate-900/80 backdrop-blur-sm opacity-0 group-hover:opacity-100 transition-all duration-200 z-10">
               <Tooltip>
@@ -145,7 +139,10 @@ export function CustomServerCard({
                     <Download className="h-3.5 w-3.5" />
                   </Button>
                 </TooltipTrigger>
-                <TooltipContent side="top" className="bg-slate-900 border-slate-600 text-white">
+                <TooltipContent
+                  side="top"
+                  className="bg-slate-900 border-slate-600 text-white"
+                >
                   <p className="text-xs font-medium">Download</p>
                 </TooltipContent>
               </Tooltip>
@@ -161,7 +158,10 @@ export function CustomServerCard({
                     <Copy className="h-3.5 w-3.5" />
                   </Button>
                 </TooltipTrigger>
-                <TooltipContent side="top" className="bg-slate-900 border-slate-600 text-white">
+                <TooltipContent
+                  side="top"
+                  className="bg-slate-900 border-slate-600 text-white"
+                >
                   <p className="text-xs font-medium">Copy to Workspace</p>
                 </TooltipContent>
               </Tooltip>
@@ -177,13 +177,19 @@ export function CustomServerCard({
                     <ExternalLink className="h-3.5 w-3.5" />
                   </Button>
                 </TooltipTrigger>
-                <TooltipContent side="top" className="bg-slate-900 border-slate-600 text-white">
+                <TooltipContent
+                  side="top"
+                  className="bg-slate-900 border-slate-600 text-white"
+                >
                   <p className="text-xs font-medium">View Details</p>
                 </TooltipContent>
               </Tooltip>
             </div>
 
-            <CardContent className="p-4 relative cursor-pointer" onClick={() => onCardClick(server.id)}>
+            <CardContent
+              className="p-4 relative cursor-pointer"
+              onClick={() => onCardClick(server.id)}
+            >
               {/* Header with icon and title */}
               <div className="flex items-start gap-3 mb-3">
                 <div className="relative">
@@ -197,7 +203,10 @@ export function CustomServerCard({
                   <h3 className="font-semibold text-white text-base line-clamp-1 group-hover:text-blue-300 transition-colors">
                     {server.name}
                   </h3>
-                  <Badge variant="secondary" className="mt-1 text-[10px] bg-slate-700/50 text-slate-300 border-0">
+                  <Badge
+                    variant="secondary"
+                    className="mt-1 text-[10px] bg-slate-700/50 text-slate-300 border-0"
+                  >
                     Custom
                   </Badge>
                 </div>
@@ -219,11 +228,16 @@ export function CustomServerCard({
                       <div className="w-7 h-7 rounded-lg bg-blue-500/10 border border-blue-500/20 flex items-center justify-center group-hover/stat:bg-blue-500/20 transition-colors">
                         <Layers className="h-3.5 w-3.5 text-blue-400" />
                       </div>
-                      <span className="font-semibold text-white">{totalServers}</span>
+                      <span className="font-semibold text-white">
+                        {totalServers}
+                      </span>
                       <span className="hidden sm:inline">Servers</span>
                     </button>
                   </TooltipTrigger>
-                  <TooltipContent side="bottom" className="bg-slate-800 border-slate-700">
+                  <TooltipContent
+                    side="bottom"
+                    className="bg-slate-800 border-slate-700"
+                  >
                     <p className="text-xs">Source Servers</p>
                   </TooltipContent>
                 </Tooltip>
@@ -237,11 +251,16 @@ export function CustomServerCard({
                       <div className="w-7 h-7 rounded-lg bg-cyan-500/10 border border-cyan-500/20 flex items-center justify-center group-hover/stat:bg-cyan-500/20 transition-colors">
                         <Zap className="h-3.5 w-3.5 text-cyan-400" />
                       </div>
-                      <span className="font-semibold text-white">{totalTools}</span>
+                      <span className="font-semibold text-white">
+                        {totalTools}
+                      </span>
                       <span className="hidden sm:inline">Tools</span>
                     </button>
                   </TooltipTrigger>
-                  <TooltipContent side="bottom" className="bg-slate-800 border-slate-700">
+                  <TooltipContent
+                    side="bottom"
+                    className="bg-slate-800 border-slate-700"
+                  >
                     <p className="text-xs">Total Tools</p>
                   </TooltipContent>
                 </Tooltip>
@@ -251,10 +270,10 @@ export function CustomServerCard({
               <div className="flex items-center justify-between pt-2.5 mb-2 border-t border-slate-700/50">
                 <div className="flex items-center gap-1.5 text-[10px] text-slate-500">
                   <div className="w-1 h-1 rounded-full bg-green-500 animate-pulse" />
-                  {new Date(server.createdAt).toLocaleDateString('en-US', { 
-                    month: 'short', 
-                    day: 'numeric',
-                    year: 'numeric'
+                  {new Date(server.createdAt).toLocaleDateString("en-US", {
+                    month: "short",
+                    day: "numeric",
+                    year: "numeric",
                   })}
                 </div>
                 <div className="text-[10px] text-slate-500 uppercase tracking-wider">

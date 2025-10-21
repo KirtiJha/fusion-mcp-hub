@@ -2,106 +2,62 @@
 
 **The Universal Model Context Protocol Platform for AI-Powered Development**
 
-Transform your development workflow with a comprehensive MCP hub that unifies AI agents, enterprise tools, and custom integrations. Build, deploy, and manage MCP servers with intelligent composition, smart configuration validation, and seamless Claude Desktop integration.
+A comprehensive web-based hub for discovering, managing, and deploying MCP (Model Context Protocol) servers. Build custom MCP servers with selected tools, validate configurations, and seamlessly integrate with Claude Desktop, IBM Bob IDE, and GitHub Copilot Chat.
 
-## ✨ **What's New**
+---
 
-- **🎯 Smart Composition Engine**: AI-powered workflow analysis and server composition with natural language intent capture
-- **🔍 MCP Configuration Validation**: Intelligent validation with drag-and-drop, file upload, and paste JSON support
-- **🤖 AI Assistant Integration**: Generate complete MCP server packages from natural language descriptions
-- **👥 User Profiles & Templates**: Save and reuse server configurations and workflow templates
-- **🎨 Enhanced UX**: Modern drag-and-drop interface with multi-input methods for configuration files
+## 🌟 **Key Features**
 
-## 🌟 **Core Features**
-
-### 🧠 **Smart Composition Engine**
-
-The intelligent workflow builder that understands your needs:
-
-- **Natural Language Intent**: Describe what you want to build in plain English
-- **AI-Powered Analysis**: Automatically analyzes requirements and recommends optimal server combinations
-- **Tool Recommendations**: Intelligent suggestions based on workflow patterns and best practices
-- **Workflow Templates**: Pre-built templates for common scenarios (CRM operations, data analysis, content management)
-- **Visual Builder**: Drag-and-drop interface for server selection and configuration
-- **Real-time Preview**: See your workflow composition before generating
-
-### 🔧 **Custom Server Builder**
-
-Create personalized MCP servers in minutes:
-
-- **Tool Selection**: Pick and choose from 238+ available tools across multiple servers
-- **Dual Transport**: Generated servers support both STDIO and HTTP protocols
-- **Production Ready**: Includes health checks, monitoring, and error handling
-- **VS Code Integration**: Auto-generated configuration files for immediate use
-- **Comprehensive Documentation**: Each server comes with setup guides and API docs
-- **Package Download**: One-click download of complete, deployable server packages
+### 🎯 **Custom Server Builder**
+Create personalized MCP servers with only the tools you need:
+- **Tool Selection**: Browse and select from 238+ tools across 9+ specialized servers
+- **Smart Filtering**: Filter by category, search by name, or browse by server
+- **Multi-Transport**: Generated servers support both STDIO and HTTP protocols
+- **One-Click Download**: Get a complete, ready-to-deploy server package
+- **Auto-Configuration**: Includes setup instructions for popular AI tools
 
 ### 🔍 **MCP Configuration Validation**
+Validate your MCP configurations before deployment:
+- **Multiple Input Methods**: Upload file, drag-and-drop, or paste JSON
+- **Real-Time Validation**: Instant feedback on configuration issues
+- **Smart Detection**: Automatically identifies missing or misconfigured servers
+- **Configuration Snippets**: Ready-to-use config snippets for missing servers
+- **Setup Guidance**: Server-specific installation and configuration instructions
 
-Ensure your servers are properly configured before deployment:
+### 📦 **Server Gallery**
+Browse and explore the complete MCP server ecosystem:
+- **9+ Pre-Built Servers**: Specialized servers for different use cases
+- **238+ Tools**: Comprehensive tool library across all servers
+- **Live Testing**: Test tools directly in the browser before deployment
+- **Detailed Documentation**: Complete guides for each server and tool
+- **WebSocket Integration**: Real-time connection and testing capabilities
 
-- **Multiple Input Methods**:
-  - 📁 **File Upload**: Click to browse and upload your `mcp.json`
-  - 🎯 **Drag & Drop**: Drag your config file directly into the interface
-  - 📋 **Paste JSON**: Paste configuration directly from clipboard
-- **Client-Side Validation**: Works in local development and production deployment
-- **SessionStorage Caching**: Remembers your configuration during the session
-- **Smart Detection**: Automatically detects missing or misconfigured servers
-- **Configuration Snippets**: Provides ready-to-use config snippets for missing servers
-- **Setup Instructions**: Server-specific setup guides with documentation links
-- **One-Click Copy**: Copy individual or all configuration snippets
-- **Recheck Functionality**: Validate after making configuration changes
+### 🔧 **Fusion MCP CLI**
+Command-line interface for managing custom servers:
+- **Server Management**: Pull, push, and sync custom MCP servers
+- **Multi-Tool Config**: Automatic configuration for Claude, Bob IDE, and Copilot Chat
+- **Project & Global**: Support for both project-level and global configurations
+- **Auto Installation**: Automatically install dependencies when pulling servers
+- **Version Control**: Track history and manage server versions
+- **Authentication**: Secure API token-based authentication
 
-### 🚀 **AI Assistant Mode**
+### 👥 **Workspace Management**
+Organize your MCP servers by workspace:
+- **Multiple Workspaces**: Create separate environments for different projects
+- **Team Collaboration**: Share custom servers within workspaces
+- **Access Control**: Manage permissions and visibility
+- **Server Library**: Centralized repository of custom servers
 
-Generate complete server packages from natural language:
-
-- **Conversational Interface**: Describe your needs in plain English
-- **Intent Analysis**: AI understands context, technologies, and requirements
-- **Automatic Server Selection**: Recommends optimal server combinations
-- **Workflow Generation**: Creates complete, deployable workflow packages
-- **Validation Integration**: Ensures all servers are configured before generation
-- **Download & Deploy**: Get a ready-to-use server package instantly
-
-### 👥 **User Management & Profiles**
-
-- **Authentication**: Secure login with NextAuth.js
-- **User Profiles**: Save and manage multiple configuration profiles
-- **Workflow Templates**: Create and reuse custom workflow templates
-- **Server Configurations**: Store frequently used server combinations
-- **MongoDB Integration**: Persistent storage for profiles and configurations
-
-### 🔧 **Built-in Server Ecosystem**
-
-9+ pre-built specialized servers with 238+ tools:
-
-| Category             | Servers   | Tools     | Examples                                     |
-| -------------------- | --------- | --------- | -------------------------------------------- |
-| **Enterprise CRM**   | 5 servers | 151 tools | Salesforce APIs, Business Operations, DevOps |
-| **Design Systems**   | 1 server  | 4 tools   | IBM Carbon Design System                     |
-| **Vector Databases** | 1 server  | 14 tools  | Milvus, AI/ML Workflows                      |
-| **Collaboration**    | 1 server  | 27 tools  | Atlassian (Jira, Confluence)                 |
-| **Cloud Storage**    | 1 server  | 42 tools  | Box, File Management                         |
-| **Custom Servers**   | Unlimited | Custom    | Your own integrations                        |
-
-### 🎯 **Additional Capabilities**
-
-- **🔌 Plug & Play**: Connect any MCP-compatible server
-- **🌐 Multi-Protocol**: HTTP REST APIs + WebSocket/STDIO bridges
-- **☁️ Cloud Native**: Built for Vercel, AWS, Azure, IBM Cloud deployment
-- **🔒 Enterprise Security**: OAuth, API keys, role-based access
-- **📊 Real-time Testing**: Test tools directly in the browser
-- **🎨 Modern UI**: Built with Next.js 15, Tailwind CSS, and Framer Motion
+---
 
 ## 🚀 **Quick Start**
 
-### Prerequisites
-
+### **Prerequisites**
 - **Node.js** 18 or later
-- **MongoDB** (local or Atlas) for user profiles and configurations
-- **Claude Desktop** (optional, for AI assistant integration)
+- **MongoDB** (local or Atlas) for data persistence
+- **Claude Desktop** / **Bob IDE** / **Copilot Chat** (optional, for AI integration)
 
-### 1. **Initial Setup**
+### **1. Clone and Install**
 
 ```bash
 # Clone the repository
@@ -113,10 +69,7 @@ npm install
 
 # Set up environment variables
 cp .env.example .env
-# Edit .env with your MongoDB connection string and other credentials
-
-# Seed the database (optional, creates sample data)
-npm run seed
+# Edit .env with your MongoDB connection string
 
 # Start the development server
 npm run dev
@@ -124,506 +77,303 @@ npm run dev
 
 Open [http://localhost:3000](http://localhost:3000) in your browser.
 
-### 2. **Smart Composition Workflow** (Recommended)
-
-Use the AI-powered composition engine to create custom workflows:
+### **2. Install Fusion MCP CLI**
 
 ```bash
-# Navigate to Smart Composition
-open http://localhost:3000/composition
+# Clone the CLI repository
+git clone https://github.ibm.com/BPManagementTools/fusion-mcp-cli.git
+cd fusion-mcp-cli
 
-# Option A: Use AI Assistant Mode
-# 1. Click "AI Assistant" tab
-# 2. Describe your workflow in natural language
-# 3. Review AI recommendations
-# 4. Upload/paste your mcp.json for validation
-# 5. Generate and download your server package
-
-# Option B: Use Visual Builder
-# 1. Select from workflow templates (CRM, Data Analysis, etc.)
-# 2. Add/remove servers as needed
-# 3. Upload your mcp.json configuration
-# 4. Validate all servers are configured
-# 5. Generate your custom workflow package
-```
-
-### 3. **Custom Server Builder**
-
-Create standalone MCP servers with selected tools:
-
-```bash
-# Navigate to Custom Server Builder
-open http://localhost:3000/custom-server
-
-# 1. Browse available servers and their tools
-# 2. Select specific tools you need
-# 3. Configure server name, port, and settings
-# 4. Choose transport mode (STDIO/HTTP)
-# 5. Download your custom server package
-# 6. Deploy locally or to the cloud
-```
-
-### 4. **MCP Configuration Validation**
-
-Before generating any server package:
-
-1. **Upload Configuration** (one of three methods):
-
-   - Click "Upload mcp.json" and browse for your file
-   - Drag and drop your `mcp.json` file into the upload zone
-   - Paste your JSON configuration directly
-
-2. **Review Validation Results**:
-
-   - ✅ Green badges show configured servers
-   - ❌ Red badges indicate missing configurations
-   - Copy configuration snippets for missing servers
-
-3. **Configure Missing Servers**:
-
-   - Follow setup instructions for each missing server
-   - Add configuration snippets to your `mcp.json`
-   - Click "Recheck Configuration" to validate
-
-4. **Generate Package**:
-   - Once all servers show green, click "Continue with Generation"
-   - Download your complete, validated server package
-
-### 5. **Claude Desktop Integration**
-
-After generating a server package:
-
-```bash
-# 1. Extract the downloaded package
-unzip my-workflow-server.zip
-cd my-workflow-server
-
-# 2. Install dependencies
+# Install dependencies
 npm install
 
-# 3. Add to Claude Desktop config
-# macOS: ~/Library/Application Support/Claude/claude_desktop_config.json
-# Windows: %APPDATA%\Claude\claude_desktop_config.json
+# Link globally (optional)
+npm link
 
-# For STDIO mode (recommended):
-{
-  "mcpServers": {
-    "my-workflow": {
-      "command": "node",
-      "args": ["/absolute/path/to/my-workflow-server/index.js"]
-    }
-  }
-}
+# Authenticate with the hub
+fmcp auth login
 
-# For HTTP mode:
-{
-  "mcpServers": {
-    "my-workflow": {
-      "command": "node",
-      "args": ["/absolute/path/to/my-workflow-server/http-server.js"],
-      "env": {
-        "PORT": "3100"
-      }
-    }
-  }
-}
+# List available workspaces
+fmcp workspace list
 
-# 4. Restart Claude Desktop
-# Your custom server is now available!
+# Use a workspace
+fmcp workspace use <workspace-id>
 ```
 
-## 🏗️ **Architecture & Technology**
+### **3. Create Your First Custom Server**
+
+#### **Option A: Using the Web Interface**
+
+```bash
+# 1. Navigate to Custom Server Builder
+open http://localhost:3000/custom-server
+
+# 2. Select tools from available servers
+#    - Browse by server or search by tool name
+#    - Select the specific tools you need
+
+# 3. Configure your server
+#    - Server name: my-custom-server
+#    - Description: My custom MCP server
+#    - Transport: STDIO (recommended for Claude Desktop)
+
+# 4. Download the server package
+#    - Click "Generate Server Package"
+#    - Extract the ZIP file
+
+# 5. Install and configure
+cd my-custom-server
+npm install
+
+# Add to Claude Desktop config:
+# macOS: ~/Library/Application Support/Claude/claude_desktop_config.json
+# Windows: %APPDATA%\Claude\claude_desktop_config.json
+{
+  "mcpServers": {
+    "my-custom-server": {
+      "command": "node",
+      "args": ["/absolute/path/to/my-custom-server/index.js"]
+    }
+  }
+}
+```
+
+#### **Option B: Using the CLI**
+
+```bash
+# 1. List available servers in your workspace
+fmcp server list
+
+# 2. Pull a server to your local machine
+fmcp server pull <server-id> --install
+
+# 3. Configure for your AI tool
+fmcp config add <server-id>
+
+# Choose your tool:
+# - Claude Desktop
+# - IBM Bob IDE
+# - GitHub Copilot Chat
+# - All of the above
+
+# The CLI automatically adds configuration to all selected tools!
+
+# 4. Edit and customize if needed
+cd servers/<server-name>
+# Make your changes
+
+# 5. Push updates back to the hub
+fmcp server push <server-id>
+```
+
+### **4. Validate Your Configuration**
+
+```bash
+# Navigate to any server builder or composition page
+open http://localhost:3000/custom-server
+
+# Upload your MCP configuration using one of three methods:
+
+# Method 1: Click "Upload mcp.json" and browse for your file
+# Method 2: Drag and drop your mcp.json file into the upload zone
+# Method 3: Click "Paste JSON" and paste your configuration
+
+# Review validation results:
+# ✅ Green badges = Server is properly configured
+# ❌ Red badges = Missing or incorrect configuration
+
+# Copy configuration snippets for missing servers
+# Update your mcp.json file
+# Click "Recheck Configuration" to validate again
+```
+
+---
+
+## 📦 **Available MCP Servers**
+
+### **Salesforce Enterprise Servers**
+
+| Server | Port | Tools | Description |
+|--------|------|-------|-------------|
+| **Salesforce Admin** | 3002 | 16 | Org management, users, permissions, profiles |
+| **Salesforce DevOps** | 3003 | 10 | Deployment, packages, change sets, CI/CD |
+| **Salesforce Developer** | 3004 | 10 | SOQL, Apex, objects, debugging, API testing |
+| **Salesforce Business** | 3005 | 26 | Accounts, contacts, leads, opportunities, reports |
+
+### **Specialized Integration Servers**
+
+| Server | Port | Tools | Description |
+|--------|------|-------|-------------|
+| **Carbon Design System** | 3009 | 4 | Component library, design tokens, patterns |
+| **Milvus Vector DB** | 3010 | 14 | Vector search, embeddings, RAG tools |
+| **Atlassian** | 3011 | 27 | Jira, Confluence, sprint management |
+| **Box Cloud Storage** | 3012 | 42 | File management, sharing, collaboration |
+
+### **Legacy Servers**
+
+| Server | Port | Tools | Description |
+|--------|------|-------|-------------|
+| **Original Salesforce** | 3001 | 59 | All-in-one Salesforce server (deprecated) |
+
+**Total: 238+ tools across 9+ servers**
+
+All servers support:
+- ✅ STDIO transport (Claude Desktop, Bob IDE, Copilot Chat)
+- ✅ HTTP transport (Web applications)
+- ✅ WebSocket bridge mode
+- ✅ Health check endpoints
+- ✅ Detailed logging
+
+---
+
+## 💻 **Fusion MCP CLI Reference**
+
+### **Authentication**
+
+```bash
+# Login to Fusion MCP Hub
+fmcp auth login
+
+# Check authentication status
+fmcp auth status
+
+# Logout
+fmcp auth logout
+```
+
+### **Workspace Management**
+
+```bash
+# List all workspaces
+fmcp workspace list
+
+# Use a workspace
+fmcp workspace use <workspace-id>
+
+# Show current workspace
+fmcp workspace current
+```
+
+### **Server Management**
+
+```bash
+# List servers in current workspace
+fmcp server list
+
+# Pull a server to local directory
+fmcp server pull <server-id>
+
+# Pull and auto-install dependencies
+fmcp server pull <server-id> --install
+
+# Push local changes back to hub
+fmcp server push <server-id>
+
+# Delete a server from workspace
+fmcp server delete <server-id>
+```
+
+### **Configuration Management**
+
+```bash
+# Add server to AI tool configurations
+fmcp config add <server-id>
+
+# Available tools:
+# - Claude Desktop (auto-detected)
+# - IBM Bob IDE (auto-detected)
+# - GitHub Copilot Chat (auto-detected)
+
+# Remove server from configurations
+fmcp config remove <server-id>
+
+# List all configured servers
+fmcp config list
+
+# Validate configuration
+fmcp config validate
+```
+
+### **CLI Features**
+
+- ✅ **Auto-Detection**: Automatically finds and configures Claude, Bob IDE, and Copilot Chat
+- ✅ **Backup Creation**: Creates backups before modifying configurations
+- ✅ **Smart Merging**: Preserves existing configurations when adding new servers
+- ✅ **Multi-Tool Support**: Configure multiple AI tools simultaneously
+- ✅ **Project & Global**: Supports both project-level and global configurations
+- ✅ **Dependency Installation**: Optional auto-install when pulling servers
+
+---
+
+## 🏗️ **Architecture**
 
 ### **Tech Stack**
 
 - **Framework**: Next.js 15 with App Router and Turbopack
 - **Styling**: Tailwind CSS 4 with custom design system
-- **Animations**: Framer Motion for smooth transitions
+- **Animations**: Framer Motion
 - **UI Components**: Radix UI primitives
 - **Icons**: Lucide React
 - **Authentication**: NextAuth.js with MongoDB adapter
-- **Database**: MongoDB for user profiles, workflows, and configurations
-- **AI Integration**: IBM WatsonX AI for workflow analysis
+- **Database**: MongoDB for workspaces, servers, and user profiles
 - **Type Safety**: Full TypeScript implementation
-- **State Management**: React hooks with client-side caching
+- **CLI**: Commander.js with TypeScript
 
 ### **MCP Protocol Support**
 
-**Dual Transport Architecture:**
+| Transport | Use Case | Benefits |
+|-----------|----------|----------|
+| **STDIO** | Claude Desktop, AI clients | Native MCP, process isolation |
+| **HTTP** | Web apps, cloud deployment | REST APIs, easier debugging |
+| **WebSocket** | Real-time communication | Live updates, bidirectional |
 
-| Transport     | Use Case                         | Benefits                                     |
-| ------------- | -------------------------------- | -------------------------------------------- |
-| **STDIO**     | Claude Desktop, local AI clients | Native MCP protocol, process-based isolation |
-| **HTTP**      | Web apps, cloud deployment       | REST APIs, easier debugging, scalable        |
-| **WebSocket** | Real-time communication          | Live updates, bidirectional streaming        |
-
-### **Key Architecture Patterns**
-
-- **Client-Side Validation**: Configuration validation runs in the browser (works in dev and production)
-- **SessionStorage Caching**: Temporary storage of user configurations during session
-- **Server Actions**: Next.js server actions for secure database operations
-- **Component Composition**: Modular, reusable React components
-- **Type-Safe APIs**: Zod schemas for runtime validation
-- **Progressive Enhancement**: Works without JavaScript for core features
+---
 
 ## 📂 **Project Structure**
 
 ```
 fusion-mcp-hub/
 ├── src/
-│   ├── app/                          # Next.js App Router
-│   │   ├── page.tsx                  # Home page with server gallery
-│   │   ├── composition/              # Smart Composition Engine
-│   │   │   └── page.tsx             # AI-powered workflow builder
-│   │   ├── custom-server/            # Custom Server Builder
-│   │   │   └── page.tsx             # Visual tool selection interface
-│   │   ├── admin/                    # Admin dashboard
-│   │   ├── auth/                     # Authentication pages
-│   │   ├── api/                      # API routes
-│   │   │   ├── custom-servers/      # Custom server CRUD
-│   │   │   ├── workflow-servers/    # Workflow management
-│   │   │   ├── profiles/            # User profile management
-│   │   │   └── mcp/                 # MCP server operations
-│   │   └── servers/[id]/            # Individual server pages
-│   │       └── page.tsx
+│   ├── app/                       # Next.js App Router
+│   │   ├── page.tsx              # Home page
+│   │   ├── custom-server/        # Custom Server Builder
+│   │   ├── servers/[id]/         # Individual server pages
+│   │   ├── workspaces/           # Workspace management
+│   │   ├── api/                  # API routes
+│   │   └── auth/                 # Authentication pages
 │   ├── components/
-│   │   ├── composition/              # Smart Composition components
-│   │   │   ├── IntentCapture.tsx    # AI intent input
-│   │   │   ├── WorkflowAnalysisResults.tsx
-│   │   │   ├── ServerSelection.tsx   # Visual server picker
-│   │   │   ├── ServerConfigurationModal.tsx  # Validation UI
-│   │   │   ├── WorkflowTemplateCard.tsx
-│   │   │   └── WorkflowPreview.tsx
-│   │   ├── ui/                       # Reusable UI components (Radix)
-│   │   ├── navigation.tsx            # Main navigation
-│   │   ├── Hero.tsx                  # Landing page hero
-│   │   └── MCPServerCard.tsx         # Server display card
-│   ├── lib/
-│   │   ├── mcp-client-checker.ts    # Client-side config validation
-│   │   ├── mcp-registry.ts          # Server registry
-│   │   └── mongodb.ts               # Database connection
+│   │   ├── CustomServerCard.tsx  # Server card component
+│   │   ├── custom-server/        # Builder components
+│   │   ├── navigation.tsx        # Main navigation
+│   │   └── ui/                   # Reusable UI components
 │   ├── hooks/
-│   │   ├── useComposition.ts        # Composition state management
-│   │   ├── useServers.ts            # Server data hooks
-│   │   └── useCustomServers.ts      # Custom server hooks
-│   ├── services/
-│   │   ├── workflowAnalysisService.ts  # AI workflow analysis
-│   │   ├── serverGenerationService.ts  # Server package generation
-│   │   └── toolService.ts           # Tool management
+│   │   ├── useServers.ts         # Server data hooks
+│   │   ├── useCustomServers.ts   # Custom server hooks
+│   │   └── useWorkspaceContext.ts
+│   ├── lib/
+│   │   ├── mongodb.ts            # Database connection
+│   │   └── mcp-registry.ts       # Server registry
 │   ├── data/
-│   │   └── mcpServers.ts            # Server definitions and metadata
+│   │   └── mcpServers.ts         # Server definitions
 │   └── types/
-│       └── composition.ts            # TypeScript types
+│       └── index.ts              # TypeScript types
+├── mcp-bridge-*.js               # WebSocket bridge servers
 ├── scripts/
-│   ├── seed-database.ts             # Database seeding
-│   └── validate-auth.js             # Auth validation
+│   └── validate-auth.js          # Auth validation
 ├── docs/
-│   └── AUTHENTICATION.md            # Auth setup guide
-├── mcp-bridge-*.js                  # WebSocket bridge servers
-├── package.json
+│   ├── AUTHENTICATION.md         # Auth setup guide
+│   ├── LAPTOP-OPTIMIZATION.md    # UI optimization guide
+│   └── CLI-FEATURE-PROGRESS.md   # CLI feature tracker
 └── README.md
 ```
 
-## 🌐 **Deployment**
-
-### **Vercel (Recommended for Production)**
-
-```bash
-# Install Vercel CLI
-npm i -g vercel
-
-# Build and deploy
-npm run build
-vercel --prod
-```
-
-**Environment Variables to Set in Vercel:**
-
-- `MONGODB_URI`: Your MongoDB connection string
-- `NEXTAUTH_SECRET`: Secret for NextAuth.js
-- `NEXTAUTH_URL`: Your production URL
-- `WATSONX_API_KEY`: IBM WatsonX API key (for AI features)
-- `WATSONX_PROJECT_ID`: Your WatsonX project ID
-
-### **Cloud Platforms**
-
-Deploy to any platform that supports Next.js:
-
-| Platform      | Configuration                    | Best For                |
-| ------------- | -------------------------------- | ----------------------- |
-| **Vercel**    | Zero-config, automatic           | Production deployments  |
-| **AWS**       | ECS, Lambda, EC2                 | Enterprise at scale     |
-| **Azure**     | App Service, Container Instances | Microsoft ecosystem     |
-| **IBM Cloud** | Code Engine, Cloud Foundry       | IBM enterprise          |
-| **Docker**    | Container deployment             | Any cloud or on-premise |
-
-### **Docker Deployment**
-
-```dockerfile
-# Dockerfile (included)
-FROM node:18-alpine
-WORKDIR /app
-COPY package*.json ./
-RUN npm ci --only=production
-COPY . .
-RUN npm run build
-EXPOSE 3000
-CMD ["npm", "start"]
-```
-
-```bash
-# Build and run with Docker
-docker build -t fusion-mcp-hub .
-docker run -p 3000:3000 \
-  -e MONGODB_URI="your_connection_string" \
-  -e NEXTAUTH_SECRET="your_secret" \
-  fusion-mcp-hub
-```
-
-### **Kubernetes Deployment**
-
-```yaml
-# k8s-deployment.yaml
-apiVersion: apps/v1
-kind: Deployment
-metadata:
-  name: fusion-mcp-hub
-spec:
-  replicas: 3
-  selector:
-    matchLabels:
-      app: fusion-mcp-hub
-  template:
-    metadata:
-      labels:
-        app: fusion-mcp-hub
-    spec:
-      containers:
-        - name: fusion-mcp-hub
-          image: fusion-mcp-hub:latest
-          ports:
-            - containerPort: 3000
-          env:
-            - name: MONGODB_URI
-              valueFrom:
-                secretKeyRef:
-                  name: fusion-secrets
-                  key: mongodb-uri
 ---
-apiVersion: v1
-kind: Service
-metadata:
-  name: fusion-mcp-hub
-spec:
-  selector:
-    app: fusion-mcp-hub
-  ports:
-    - port: 80
-      targetPort: 3000
-  type: LoadBalancer
-```
-
-## � **Usage Examples**
-
-### **Example 1: Create a Salesforce Development Workflow**
-
-```bash
-# 1. Navigate to Smart Composition
-open http://localhost:3000/composition
-
-# 2. Use AI Assistant
-# Type: "I need a workflow for Salesforce development with SOQL queries,
-#       Apex debugging, and metadata deployment"
-
-# 3. AI recommends:
-#    - Salesforce Developer MCP Server (SOQL, Apex tools)
-#    - Salesforce DevOps MCP Server (deployment tools)
-
-# 4. Upload your mcp.json to validate server configurations
-
-# 5. Review missing configurations and add them to your mcp.json
-
-# 6. Click "Generate Server Package"
-
-# 7. Download salesforce-dev-workflow.zip
-
-# 8. Extract and add to Claude Desktop config
-```
-
-### **Example 2: Build a Custom Content Management Server**
-
-```bash
-# 1. Navigate to Custom Server Builder
-open http://localhost:3000/custom-server
-
-# 2. Select tools from multiple sources:
-#    From Box Server:
-#    - box_upload_file
-#    - box_search
-#    - box_get_file_info
-#
-#    From Atlassian Server:
-#    - confluence_create_page
-#    - confluence_search
-#    - jira_create_issue
-
-# 3. Configure server:
-#    Name: content-management-hub
-#    Port: 3200
-#    Transport: STDIO
-
-# 4. Download package and deploy
-
-# 5. Add to Claude Desktop:
-{
-  "mcpServers": {
-    "content-hub": {
-      "command": "node",
-      "args": ["/path/to/content-management-hub/index.js"]
-    }
-  }
-}
-```
-
-### **Example 3: Data Analysis Workflow with Vector Search**
-
-```bash
-# 1. Use Workflow Template: "Data Analysis & Reporting"
-
-# 2. Add servers:
-#    - Milvus MCP Server (vector search, embeddings)
-#    - Salesforce Business MCP Server (reports, analytics)
-
-# 3. Validate configuration with drag-drop mcp.json
-
-# 4. Generate and download workflow package
-
-# 5. The generated server includes:
-#    - Combined tools from both servers
-#    - Health check endpoint
-#    - Logging and monitoring
-#    - Ready-to-use configuration
-```
-
-## 📊 **Available MCP Servers**
-
-### **Salesforce Enterprise Servers**
-
-#### 1. **Salesforce Admin MCP Server** (Port 3002)
-
-**16 Administrative Tools**
-
-- Org limits monitoring
-- User management
-- Permission sets
-- Profile administration
-- Organization settings
-- Custom metadata management
-
-#### 2. **Salesforce DevOps MCP Server** (Port 3003)
-
-**10 Deployment Tools**
-
-- Metadata deployment
-- Package management
-- CI/CD integration
-- Change set operations
-- Deployment validation
-- Sandbox management
-
-#### 3. **Salesforce Developer MCP Server** (Port 3004)
-
-**10 Development Tools**
-
-- SOQL query execution
-- Apex class management
-- Apex trigger development
-- Custom object operations
-- API testing
-- Debug log analysis
-
-#### 4. **Salesforce Business MCP Server** (Port 3005)
-
-**26 Business Tools**
-
-- Account and contact management
-- Opportunity tracking
-- Lead management
-- Campaign operations
-- Report generation
-- Dashboard creation
-
-### **Specialized Integration Servers**
-
-#### 5. **Carbon Design System MCP Server** (Port 3009)
-
-**4 Design Tools**
-
-- Component library access
-- Design token management
-- Pattern discovery
-- Documentation search
-
-#### 6. **Milvus Vector Database MCP Server** (Port 3010)
-
-**14 AI/ML Tools**
-
-- Vector similarity search
-- Embedding management
-- Collection operations
-- Index optimization
-- Semantic search
-- RAG tool integration
-
-#### 7. **Atlassian MCP Server** (Port 3011)
-
-**27 Collaboration Tools**
-
-- Jira issue management
-- Jira project operations
-- Confluence page creation
-- Confluence search
-- Sprint management
-- Documentation workflows
-
-#### 8. **Box Cloud Storage MCP Server** (Port 3012)
-
-**42 File Management Tools**
-
-- File upload/download
-- Folder management
-- File sharing and permissions
-- Search and metadata
-- Collaboration features
-- Version control
-
-### **Legacy & Monolithic Servers**
-
-#### 9. **Original Salesforce MCP Server** (Port 3001)
-
-**59 Combined Tools** (deprecated, use specialized servers above)
-
-- All Salesforce operations in one server
-- Maintained for backward compatibility
-
----
-
-**Total**: **238+ tools** across **9+ servers**
-
-All servers support:
-
-- ✅ STDIO transport (Claude Desktop)
-- ✅ HTTP transport (Web applications)
-- ✅ WebSocket bridge mode
-- ✅ Health check endpoints
-- ✅ Detailed logging
-- ✅ Error handling
 
 ## 🔧 **Configuration**
 
 ### **Environment Variables**
 
-Create a `.env.local` file in the root directory:
+Create a `.env.local` file:
 
 ```bash
 # Database
@@ -631,490 +381,146 @@ MONGODB_URI=mongodb://localhost:27017/fusion-mcp-hub
 # Or use MongoDB Atlas:
 # MONGODB_URI=mongodb+srv://username:password@cluster.mongodb.net/fusion-mcp-hub
 
-# Authentication (NextAuth.js)
+# Authentication
 NEXTAUTH_SECRET=your-super-secret-key-min-32-chars
 NEXTAUTH_URL=http://localhost:3000
 # In production: https://your-domain.com
 
-# IBM WatsonX AI (for Smart Composition)
-WATSONX_API_KEY=your-watsonx-api-key
-WATSONX_PROJECT_ID=your-project-id
-WATSONX_URL=https://us-south.ml.cloud.ibm.com
-
-# Optional: Salesforce (if using Salesforce servers)
-SALESFORCE_USERNAME=your_username
-SALESFORCE_PASSWORD=your_password_and_security_token
-SALESFORCE_LOGIN_URL=https://login.salesforce.com
-
-# Optional: Other integrations
-GITHUB_TOKEN=your_github_token
-ATLASSIAN_API_TOKEN=your_atlassian_token
-BOX_CLIENT_ID=your_box_client_id
-BOX_CLIENT_SECRET=your_box_client_secret
+# API Configuration (for CLI authentication)
+API_URL=http://localhost:3000
 ```
-
-### **MCP Configuration File Location**
-
-The application expects your `mcp.json` (Claude Desktop configuration) at:
-
-- **macOS**: `~/Library/Application Support/Claude/claude_desktop_config.json`
-- **Windows**: `%APPDATA%\Claude\claude_desktop_config.json`
-- **Linux**: `~/.config/Claude/claude_desktop_config.json`
-
-You can upload this file using the validation interface (supports upload, drag-drop, or paste).
 
 ### **Database Setup**
 
 ```bash
-# Local MongoDB (using Docker)
+# Option 1: Local MongoDB with Docker
 docker run -d -p 27017:27017 --name mongodb mongo:latest
 
-# Or install MongoDB locally
+# Option 2: Install MongoDB locally
 brew install mongodb-community  # macOS
 # See MongoDB docs for other platforms
 
-# Seed initial data (optional)
-npm run seed
+# Option 3: Use MongoDB Atlas
+# Sign up at https://www.mongodb.com/cloud/atlas
+# Create a cluster and get your connection string
 ```
-
-### **Authentication Setup**
-
-See [docs/AUTHENTICATION.md](docs/AUTHENTICATION.md) for detailed authentication configuration.
-
-## 📚 **Documentation**
-
-- 📖 **[Platform Guide](./PLATFORM_GUIDE.md)** - Complete platform documentation
-- 🏗️ **[Custom Server Builder](./CUSTOM_SERVER_GUIDE.md)** - Build your own servers
-- ☁️ **[Deployment Guide](./IBM_CLOUD_DEPLOYMENT.md)** - Production deployment
-- 🔌 **[API Reference](./API_REFERENCE.md)** - HTTP and WebSocket APIs
-- 🧪 **[Testing Guide](./TESTING_GUIDE.md)** - Testing your integrations
-
-## 🤝 **Community & Contribution**
-
-### **Community Features**
-
-- **Server Marketplace** - Share and discover MCP servers
-- **Tool Library** - Reusable tool components
-- **Templates** - Quick-start server templates
-- **Best Practices** - Community-driven guidelines
-
-### **Contributing**
-
-```bash
-# Fork and clone
-git clone https://github.ibm.com/your-username/fusion-mcp-hub.git
-
-# Create feature branch
-git checkout -b feature/your-feature
-
-# Make your changes and test
-npm test
-npm run lint
-
-# Submit pull request
-```
-
-**Ways to Contribute:**
-
-- �️ **New Server Integrations** - Add support for new platforms
-- 🔧 **Tool Development** - Create reusable tools
-- 📖 **Documentation** - Improve guides and examples
-- 🐛 **Bug Reports** - Help us improve reliability
-- 💡 **Feature Requests** - Suggest new capabilities
-
-## 🚀 **Getting Started**
-
-### **For Developers**
-
-1. **Explore** the Custom Server Builder
-2. **Connect** your existing tools and APIs
-3. **Deploy** to your preferred cloud platform
-4. **Share** your servers with the community
-
-### **For Enterprises**
-
-1. **Evaluate** with included enterprise servers
-2. **Customize** for your specific workflows
-3. **Deploy** to your infrastructure
-4. **Scale** across your organization
-
-### **For AI Enthusiasts**
-
-1. **Connect** your AI models and tools
-2. **Build** intelligent automation workflows
-3. **Experiment** with multi-agent systems
-4. **Integrate** with popular AI platforms
 
 ---
 
-**Ready to transform your development workflow?** Start with the Custom Server Builder and create your first MCP server in minutes!
+## �� **Deployment**
+
+### **Vercel (Recommended)**
 
 ```bash
-git clone https://github.ibm.com/BPManagementTools/fusion-mcp-hub.git
-cd fusion-mcp-hub
-npm install && npm run dev
-open http://localhost:3000/custom-servers
+# Install Vercel CLI
+npm i -g vercel
+
+# Deploy
+vercel --prod
 ```
 
-**Complete Salesforce Management Solution**
+**Environment Variables:**
+- `MONGODB_URI`: MongoDB connection string
+- `NEXTAUTH_SECRET`: Secret for NextAuth.js
+- `NEXTAUTH_URL`: Your production URL
 
-- **59 specialized tools** for comprehensive Salesforce operations (now split into role-based servers above)
-- **Port**: 3001
+### **Docker**
 
-### Additional Specialized Servers
+```bash
+# Build image
+docker build -t fusion-mcp-hub .
 
-#### Carbon for Salesforce MCP Server
+# Run container
+docker run -p 3000:3000 \
+  -e MONGODB_URI="your_connection_string" \
+  -e NEXTAUTH_SECRET="your_secret" \
+  fusion-mcp-hub
+```
 
-**Design System Integration Hub**
+---
 
-- **Carbon Design System** integration for Salesforce components
-- **Repository Access**: Browse and search Carbon component libraries
-- **Code Discovery**: Find implementation patterns and examples
-- **Metadata Access**: Component schemas and documentation
-- **GitHub Integration**: Direct access to Carbon repositories
+## 🧪 **Testing**
 
-#### Milvus MCP Server
+### **Web Interface Testing**
 
-**AI-Powered Code Intelligence**
-
-- **Vector Database**: Semantic code search and discovery
-- **RAG Tools**: Retrieval Augmented Generation for code assistance
-- **Similarity Search**: Find related code patterns and implementations
-- **Embedding Management**: Store and query code embeddings
-- **Collection Operations**: Database management and optimization
-
-## 🎯 Key Benefits
-
-- **Role-Based Specialization**: Connect to only the tools you need for your specific role
-- **AI-Powered Development**: Leverage AI for smarter Salesforce development
-- **Improved Performance**: Smaller, focused servers with faster startup times
-- **Better Organization**: Tools grouped by business function and user role
-- **Design System Integration**: Direct access to Carbon components and patterns
-- **Semantic Code Search**: Find relevant code using natural language queries
-- **Comprehensive Salesforce Tools**: 62+ tools covering all aspects of Salesforce
-- **Enterprise Ready**: Built for IBM Sales Cloud with enterprise-grade features
-- **Scalable Architecture**: Easy to add more specialized servers in the future
-- **Open Source**: All servers are open source and extensible
-
-## 🛠️ Tech Stack
-
-- **Framework**: Next.js 15 with Turbopack
-- **Styling**: Tailwind CSS 4
-- **Animations**: Framer Motion
-- **UI Components**: Radix UI
-- **Icons**: Lucide React
-- **TypeScript**: Full type safety
-- **Font**: Inter (Google Fonts)
-
-## 🛠 Quick Start
-
-### Prerequisites
-
-- Node.js 18+
-- npm or yarn
-
-### Development Setup
-
-1. **Clone the repository**:
-
-   ```bash
-   git clone https://github.com/your-org/fusion-mcp-hub
-   cd fusion-mcp-hub
-   ```
-
-2. **Install dependencies**:
-
-   ```bash
-   npm install
-   ```
-
-3. **Start the development server**:
-
+1. **Start the development server**:
    ```bash
    npm run dev
    ```
 
-4. **Open your browser**:
-   ```
-   http://localhost:3000
-   ```
-
-### MCP Server Setup
-
-Each MCP server has its own setup requirements. For the specialized Salesforce servers, you'll need to set up the bridge services:
-
-#### Quick Start with WebSocket Bridges
-
-The easiest way to test the MCP servers locally is using the included WebSocket bridge scripts:
-
-1. **Install and build all specialized Salesforce servers**:
-
+2. **Navigate to Custom Server Builder**:
    ```bash
-   # Clone and setup each server
-   git clone https://github.com/kirtijha/salesforce-admin-mcp-server
-   git clone https://github.com/kirtijha/salesforce-devops-mcp-server
-   git clone https://github.com/kirtijha/salesforce-developer-mcp-server
-   git clone https://github.com/kirtijha/salesforce-business-mcp-server
-
-   # Build each server
-   cd salesforce-admin-mcp-server && npm install && npm run build && cd ..
-   cd salesforce-devops-mcp-server && npm install && npm run build && cd ..
-   cd salesforce-developer-mcp-server && npm install && npm run build && cd ..
-   cd salesforce-business-mcp-server && npm install && npm run build && cd ..
+   open http://localhost:3000/custom-server
    ```
 
-2. **Configure Salesforce credentials** (same for all servers):
+3. **Create a test server**:
+   - Select a few tools
+   - Download the package
+   - Extract and test locally
 
-   ```bash
-   # Create .env file in each server directory
-   SALESFORCE_USERNAME="your_username"
-   SALESFORCE_PASSWORD="your_password_and_security_token"
-   SALESFORCE_LOGIN_URL="https://login.salesforce.com"  # or test.salesforce.com for sandbox
-   ```
-
-3. **Start individual bridge servers**:
-
-   ```bash
-   # From the hub directory, start any bridge:
-   node mcp-bridge-admin.js      # Starts Admin server on port 3002
-   node mcp-bridge-devops.js     # Starts DevOps server on port 3003
-   node mcp-bridge-developer.js  # Starts Developer server on port 3004
-   node mcp-bridge-business.js   # Starts Business server on port 3005
-   node mcp-bridge-carbon.js     # Starts Carbon server on port 3009
-   node mcp-bridge-milvus.js     # Starts Milvus server on port 3010
-   node mcp-bridge-atlassian.js  # Starts Atlassian server on port 3011
-   node mcp-bridge-box.js        # Starts Box server on port 3012
-   ```
-
-   **Note for External Servers**: Before starting the Atlassian and Box bridge servers, ensure their HTTP servers are running:
-
-   ```bash
-   # Terminal 1: Start Atlassian HTTP server
-   cd ../mcp-atlassian && source .venv/bin/activate && python http_server.py
-
-   # Terminal 2: Start Box HTTP server
-   cd ../mcp-server-box && source .venv/bin/activate && python http_server.py
-
-   # Terminal 3: Start bridges (from hub directory)
-   node mcp-bridge-atlassian.js  # Connects to http://localhost:3007
-   node mcp-bridge-box.js        # Connects to http://localhost:3008
-   ```
-
-4. **Connect and test in the hub**:
-   - Navigate to any server page in the hub
-   - The connection form will auto-populate with the correct WebSocket endpoint
-   - Click "Connect to Server" to establish connection
-   - Use the "Server Testing" tab to test individual tools
-
-#### Detailed Server Setup
-
-##### Salesforce Admin MCP Server (Port 3002)
+### **CLI Testing**
 
 ```bash
-git clone https://github.com/kirtijha/salesforce-admin-mcp-server
-cd salesforce-admin-mcp-server
-npm install && npm run build
-# Configure .env file with Salesforce credentials
-# Start bridge: node ../fusion-mcp-hub/mcp-bridge-admin.js
+# Test authentication
+fmcp auth login
+
+# Test server listing
+fmcp server list
+
+# Test server pull
+fmcp server pull <test-server-id> --install
+
+# Test configuration
+fmcp config add <test-server-id>
 ```
 
-##### Salesforce DevOps MCP Server (Port 3003)
+### **Configuration Validation Testing**
 
-```bash
-git clone https://github.com/kirtijha/salesforce-devops-mcp-server
-cd salesforce-devops-mcp-server
-npm install && npm run build
-# Configure .env file with Salesforce credentials
-# Start bridge: node ../fusion-mcp-hub/mcp-bridge-devops.js
-```
+1. Navigate to any builder page
+2. Upload a test `mcp.json` file
+3. Verify validation results
+4. Test all three input methods (upload, drag-drop, paste)
 
-##### Salesforce Developer MCP Server (Port 3004)
+---
 
-```bash
-git clone https://github.com/kirtijha/salesforce-developer-mcp-server
-cd salesforce-developer-mcp-server
-npm install && npm run build
-# Configure .env file with Salesforce credentials
-# Start bridge: node ../fusion-mcp-hub/mcp-bridge-developer.js
-```
+## 🐛 **Troubleshooting**
 
-##### Salesforce Business MCP Server (Port 3005)
-
-```bash
-git clone https://github.com/kirtijha/salesforce-business-mcp-server
-cd salesforce-business-mcp-server
-npm install && npm run build
-# Configure .env file with Salesforce credentials
-# Start bridge: node ../fusion-mcp-hub/mcp-bridge-business.js
-```
-
-##### Original Salesforce MCP Server (Legacy - Port 3001)
-
-```bash
-npm install @kirtijha/salesforce-mcp-server
-# Configure Salesforce credentials
-export SALESFORCE_USERNAME="your_username"
-export SALESFORCE_PASSWORD="your_password_and_security_token"
-```
-
-#### Carbon for Salesforce MCP Server
-
-```bash
-git clone https://github.com/your-org/carbon-salesforce-mcp-server
-npm install && npm run build
-```
-
-#### Milvus MCP Server
-
-```bash
-git clone https://github.com/your-org/mcp-server-isc-milvus
-pip install -r requirements.txt
-python run_server.py
-```
-
-## 🧪 **Testing & Development**
-
-### **Running Individual Bridge Servers**
-
-For local testing, use the included WebSocket bridge scripts:
-
-```bash
-# Terminal 1: Start the hub
-npm run dev
-
-# Terminal 2: Start a bridge server (example: Admin)
-node mcp-bridge-admin.js
-
-# Bridge servers will connect to their respective MCP servers
-# Admin: ws://localhost:3002
-# DevOps: ws://localhost:3003
-# Developer: ws://localhost:3004
-# Business: ws://localhost:3005
-```
-
-### **Server Connection Testing**
-
-1. Navigate to a server page (e.g., `/servers/salesforce-admin`)
-2. The connection form auto-populates with the correct endpoint
-3. Click "Connect to Server"
-4. Switch to "Server Testing" tab
-5. Select a tool from the dropdown
-6. Fill in parameters
-7. Click "Execute Tool" to test with live data
-
-### **MCP Configuration Validation Testing**
-
-```bash
-# 1. Navigate to Smart Composition or Custom Server
-open http://localhost:3000/composition
-
-# 2. Select servers that require configuration
-
-# 3. Try all upload methods:
-
-# Method 1: File Upload
-# - Click "Upload mcp.json"
-# - Browse and select your config file
-
-# Method 2: Drag & Drop
-# - Drag your mcp.json file into the upload zone
-# - File is automatically validated
-
-# Method 3: Paste JSON
-# - Click "Paste JSON" tab
-# - Paste your configuration
-# - Click "Validate Configuration"
-
-# 4. Review validation results:
-# - Green badges = Configured ✓
-# - Red badges = Missing ✗
-# - Copy snippets for missing servers
-
-# 5. Click "Recheck Configuration" after updating your config
-```
-
-### **Running Tests**
-
-```bash
-# Lint code
-npm run lint
-npm run lint:fix
-
-# Format code
-npm run prettier:write
-
-# Validate authentication setup
-npm run validate-auth
-
-# Type checking
-npm run compile
-```
-
-### **Development Tips**
-
-- **Hot Reload**: Changes to components auto-refresh
-- **Error Overlay**: TypeScript and runtime errors show in browser
-- **React DevTools**: Install extension for component debugging
-- **Network Tab**: Monitor API calls and WebSocket connections
-- **Console Logs**: Server logs show detailed connection info
-
-## � **Troubleshooting**
-
-### **Common Issues**
-
-#### Connection Issues
+### **Connection Issues**
 
 **Problem**: Cannot connect to MCP server
 
 ```bash
-# Check if bridge server is running
+# Check if server is running
 ps aux | grep mcp-bridge
 
-# Restart bridge server
-node mcp-bridge-admin.js
-
-# Check WebSocket endpoint
-# Should see: "WebSocket server listening on port XXXX"
+# Verify environment variables
+echo $MONGODB_URI
 ```
 
-**Problem**: "Server not configured" error
+**Solution**: Ensure MongoDB is running and connection string is correct
 
-- Solution: Upload your `mcp.json` file using the validation interface
-- Ensure the server ID in your config matches the one in Fusion MCP Hub
-- Use drag-drop, upload, or paste JSON to provide configuration
+### **CLI Authentication Issues**
 
-#### Validation Issues
-
-**Problem**: Configuration validation keeps failing after upload
+**Problem**: "Unauthorized" errors with CLI
 
 ```bash
-# 1. Check your mcp.json format
-{
-  "mcpServers": {
-    "salesforce-admin": {  // Server ID must match exactly
-      "command": "node",
-      "args": ["/path/to/server"]
-    }
-  }
-}
+# Clear stored credentials
+rm ~/.fusion-mcp-cli/config.json
 
-# 2. Clear session storage and re-upload
-# Open browser console and run:
-sessionStorage.clear()
-
-# 3. Check browser console for error messages
+# Login again
+fmcp auth login
 ```
 
-**Problem**: Drag-and-drop not working
+### **Configuration Validation Issues**
 
-- Ensure you're dragging a `.json` file
-- Check browser console for errors
-- Try using the file upload button instead
-- Or paste JSON directly using the "Paste JSON" tab
+**Problem**: Configuration keeps failing
 
-#### Build Issues
+- Ensure JSON format is valid
+- Verify server IDs match exactly
+- Check that paths are absolute (not relative)
+- Clear browser session storage and retry
 
-**Problem**: TypeScript compilation errors
+### **Build Issues**
 
 ```bash
 # Clean and reinstall
@@ -1123,157 +529,67 @@ npm install
 npm run build
 ```
 
-**Problem**: MongoDB connection failed
-
-```bash
-# Check MongoDB is running
-docker ps | grep mongo
-
-# Or check local installation
-brew services list | grep mongodb
-
-# Verify connection string in .env.local
-echo $MONGODB_URI
-```
-
-#### Authentication Issues
-
-**Problem**: "Unauthorized" or session errors
-
-```bash
-# 1. Check NEXTAUTH_SECRET is set
-echo $NEXTAUTH_SECRET
-
-# 2. Verify NEXTAUTH_URL matches your current URL
-# Development: http://localhost:3000
-# Production: https://your-domain.com
-
-# 3. Run auth validation
-npm run validate-auth
-
-# 4. Clear browser cookies and try again
-```
-
-### **Getting Help**
-
-If you encounter issues:
-
-1. **Check Browser Console**: Press F12 and look for error messages
-2. **Check Server Logs**: Terminal output shows detailed connection info
-3. **Verify Environment**: Ensure all required env variables are set
-4. **Clear Cache**: Try clearing browser cache and session storage
-5. **Restart Services**: Restart the hub and bridge servers
+---
 
 ## 📚 **Documentation**
 
-- 📖 **[Authentication Setup](./docs/AUTHENTICATION.md)** - Configure NextAuth.js and user management
-- 🏗️ **[Architecture Guide](./docs/ARCHITECTURE.md)** - System design and patterns
-- 🔌 **[API Reference](./docs/API_REFERENCE.md)** - REST and WebSocket APIs
-- 🎯 **[Smart Composition Guide](./docs/SMART_COMPOSITION.md)** - AI workflow builder
-- 🔧 **[Custom Server Guide](./docs/CUSTOM_SERVER.md)** - Build your own servers
-- ☁️ **[Deployment Guide](./docs/DEPLOYMENT.md)** - Production deployment
-- 🧪 **[Testing Guide](./docs/TESTING.md)** - Testing your integrations
+- 📖 **[Authentication Guide](./docs/AUTHENTICATION.md)** - Setup NextAuth.js and user management
+- 🎨 **[Laptop Optimization](./docs/LAPTOP-OPTIMIZATION.md)** - UI optimization for laptop screens
+- 🔧 **[CLI Feature Progress](./docs/CLI-FEATURE-PROGRESS.md)** - CLI development roadmap
+
+---
 
 ## 🤝 **Contributing**
 
-We welcome contributions to make Fusion MCP Hub even better!
+We welcome contributions!
 
 ### **Ways to Contribute**
 
-- 🐛 **Bug Reports**: Found a bug? Open an issue with reproduction steps
-- 💡 **Feature Requests**: Have an idea? Share it in discussions
-- 🔧 **Code Contributions**: Submit PRs for bug fixes or new features
-- 📖 **Documentation**: Improve guides, add examples, fix typos
-- 🎨 **UI/UX**: Enhance the interface and user experience
-- 🧪 **Testing**: Add tests, improve test coverage
-- 🌍 **Translations**: Help make the platform accessible globally
+- 🐛 **Bug Reports**: Found a bug? Open an issue
+- 💡 **Feature Requests**: Have an idea? Share it
+- 🔧 **Code Contributions**: Submit PRs for fixes or features
+- 📖 **Documentation**: Improve guides and examples
+- 🧪 **Testing**: Add tests and improve coverage
 
 ### **Development Setup**
 
 ```bash
-# Fork and clone the repository
+# Fork and clone
 git clone https://github.ibm.com/your-username/fusion-mcp-hub.git
 cd fusion-mcp-hub
 
-# Create a feature branch
-git checkout -b feature/your-feature-name
+# Create feature branch
+git checkout -b feature/your-feature
 
-# Install dependencies
-npm install
-
-# Make your changes and test
+# Make changes and test
 npm run dev
 npm run lint
-npm run build
 
-# Commit with clear messages
-git commit -m "feat: add amazing feature"
-
-# Push and create a pull request
-git push origin feature/your-feature-name
+# Commit and push
+git commit -m "feat: your feature"
+git push origin feature/your-feature
 ```
-
-### **Code Style**
-
-- Follow existing code patterns and conventions
-- Use TypeScript for type safety
-- Write clear, descriptive commit messages
-- Add comments for complex logic
-- Update documentation for new features
-- Ensure all tests pass before submitting
-
-### **Pull Request Guidelines**
-
-1. **Clear Description**: Explain what and why
-2. **Screenshots**: For UI changes, include before/after
-3. **Tests**: Add or update tests as needed
-4. **Documentation**: Update relevant docs
-5. **No Breaking Changes**: Unless discussed and approved
-
-## 📄 **License**
-
-This project is licensed under the MIT License - see the [LICENSE](LICENSE) file for details.
-
-## 🙏 **Acknowledgments**
-
-- **Anthropic** for the Model Context Protocol specification
-- **IBM** for WatsonX AI integration
-- **Vercel** for the Next.js framework and hosting
-- **MongoDB** for database solutions
-- **Radix UI** for accessible component primitives
-- **Tailwind CSS** for the styling system
-- **Framer Motion** for animation capabilities
-
-## 📞 **Support & Contact**
-
-- 📧 **Email**: support@fusion-mcp-hub.com
-- 💬 **Discussions**: [GitHub Discussions](https://github.ibm.com/BPManagementTools/fusion-mcp-hub/discussions)
-- 🐛 **Issues**: [GitHub Issues](https://github.ibm.com/BPManagementTools/fusion-mcp-hub/issues)
-- 📚 **Documentation**: [docs/](./docs/)
 
 ---
 
-**Built with ❤️ for the AI development community**
-
-**Star ⭐ this repo if you find it useful!**
-
 ## 📄 **License**
 
 This project is licensed under the MIT License - see the [LICENSE](LICENSE) file for details.
 
+---
+
 ## 🙏 **Acknowledgments**
 
 - **Anthropic** for the Model Context Protocol specification
-- **IBM** for WatsonX AI integration
-- **Vercel** for the Next.js framework and hosting
+- **Vercel** for Next.js and hosting platform
 - **MongoDB** for database solutions
-- **Radix UI** for accessible component primitives
+- **Radix UI** for accessible components
 - **Tailwind CSS** for the styling system
-- **Framer Motion** for animation capabilities
 
-## 📞 **Support & Contact**
+---
 
-- 📧 **Email**: support@fusion-mcp-hub.com
+## 📞 **Support**
+
 - 💬 **Discussions**: [GitHub Discussions](https://github.ibm.com/BPManagementTools/fusion-mcp-hub/discussions)
 - 🐛 **Issues**: [GitHub Issues](https://github.ibm.com/BPManagementTools/fusion-mcp-hub/issues)
 - 📚 **Documentation**: [docs/](./docs/)
