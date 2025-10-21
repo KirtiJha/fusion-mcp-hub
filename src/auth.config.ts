@@ -35,75 +35,22 @@ declare module "next-auth" {
 }
 
 const providers: Provider[] = [
-  // IBM W3 SSO Provider
-  {
-    id: "ibmw3id",
-    name: "IBM W3ID",
-    type: "oauth",
-    authorization: process.env.AUTHORIZATION_BASE_URL,
-    token: process.env.TOKEN_URL,
-    userinfo: process.env.USERINFO_URL,
-    clientId: process.env.OIDC_CLIENT_ID,
-    clientSecret: process.env.OIDC_CLIENT_SECRET,
-    issuer: process.env.ISSUER_URL,
-    profile(profile) {
-      return {
-        id: profile.sub,
-        name: profile.name,
-        email: profile.email,
-        image: profile.uid,
-      };
-    },
-    allowDangerousEmailAccountLinking: true,
-  },
-  // GitHub Enterprise Provider
+  // GitHub Provider (Public GitHub)
   {
     id: "github",
-    name: "GitHub Enterprise",
+    name: "GitHub",
     type: "oauth",
     authorization: {
-      url: `${process.env.GITHUB_URL}/login/oauth/authorize`,
+      url: "https://github.com/login/oauth/authorize",
       params: {
-        scope: "read:user user:email read:org repo",
-        redirect_uri: `${process.env.NEXTAUTH_URL}/api/auth/callback/github`,
+        scope: "read:user user:email",
       },
     },
     token: {
-      url: `${process.env.GITHUB_URL}/login/oauth/access_token`,
-      // eslint-disable-next-line @typescript-eslint/no-explicit-any
-      async request(context: any) {
-        const url = `${process.env.GITHUB_URL}/login/oauth/access_token`;
-        const redirectUri = `${process.env.NEXTAUTH_URL}/api/auth/callback/github`;
-        const response = await fetch(url, {
-          method: "POST",
-          headers: {
-            "Content-Type": "application/json",
-            Accept: "application/json",
-          },
-          body: JSON.stringify({
-            client_id: context.provider.clientId,
-            client_secret: context.provider.clientSecret,
-            code: context.params.code,
-            redirect_uri: redirectUri,
-          }),
-        });
-
-        const tokens = await response.json();
-        return { tokens };
-      },
+      url: "https://github.com/login/oauth/access_token",
     },
     userinfo: {
-      url: `${process.env.GITHUB_URL}/api/v3/user`,
-      // eslint-disable-next-line @typescript-eslint/no-explicit-any
-      async request(context: any) {
-        const response = await fetch(`${process.env.GITHUB_URL}/api/v3/user`, {
-          headers: {
-            Authorization: `Bearer ${context.tokens.access_token}`,
-            Accept: "application/json",
-          },
-        });
-        return await response.json();
-      },
+      url: "https://api.github.com/user",
     },
     clientId: process.env.GITHUB_ID ?? "",
     clientSecret: process.env.GITHUB_SECRET ?? "",
@@ -250,9 +197,6 @@ const authConfig = {
             token.githubLogin = profile.login as string;
           }
         }
-        if (account.provider === "ibmw3id") {
-          token.w3idAccessToken = account.access_token;
-        }
       }
 
       // Get user role from database
@@ -282,39 +226,9 @@ const authConfig = {
         return false;
       }
 
-      // Handle IBM W3ID authentication
-      if (account?.provider === "ibmw3id") {
-        if (
-          Array.isArray(profile?.blueGroups) &&
-          profile?.blueGroups.includes(process.env.BLUE_GROUP)
-        ) {
-          // Check if user exists, if not create one
-          const existingUser = await getUserByEmail(user.email);
-          if (!existingUser) {
-            await createUser({
-              name: user.name || "",
-              email: user.email,
-              role: "user", // Default role, can be changed by admin
-              provider: "ibmw3id",
-              image: user.image || undefined,
-              isActive: true, // OAuth providers are auto-verified
-              failedLoginAttempts: 0,
-            });
-          } else {
-            await updateUserLastLogin(user.email);
-          }
-          return true;
-        } else {
-          return false;
-        }
-      }
-
       // Handle GitHub authentication
       if (account?.provider === "github") {
-        if (!account?.access_token) return false;
-
         try {
-          // Allow any IBM user authenticated with GitHub Enterprise
           // Check if user exists, if not create one
           const existingUser = await getUserByEmail(user.email);
           if (!existingUser) {
@@ -340,21 +254,26 @@ const authConfig = {
 
       // Handle Google authentication
       if (account?.provider === "google") {
-        const existingUser = await getUserByEmail(user.email);
-        if (!existingUser) {
-          await createUser({
-            name: user.name || "",
-            email: user.email,
-            role: "user",
-            provider: "google",
-            image: user.image || undefined,
-            isActive: true, // OAuth providers are auto-verified
-            failedLoginAttempts: 0,
-          });
-        } else {
-          await updateUserLastLogin(user.email);
+        try {
+          const existingUser = await getUserByEmail(user.email);
+          if (!existingUser) {
+            await createUser({
+              name: user.name || "",
+              email: user.email,
+              role: "user",
+              provider: "google",
+              image: user.image || undefined,
+              isActive: true, // OAuth providers are auto-verified
+              failedLoginAttempts: 0,
+            });
+          } else {
+            await updateUserLastLogin(user.email);
+          }
+          return true;
+        } catch (error) {
+          console.error("Google Auth Failed:", error);
+          return false;
         }
-        return true;
       }
 
       // For credentials provider, user is already validated

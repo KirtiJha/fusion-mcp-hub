@@ -90,7 +90,7 @@ const TypewriterText: React.FC<TypewriterTextProps> = ({ phrases }) => {
 };
 
 const SignInButton: React.FC<{
-  provider: "github" | "ibmw3id" | "google" | "credentials";
+  provider: "github" | "google" | "credentials";
   icon: React.ReactNode;
   label: string;
   description: string;
@@ -351,8 +351,8 @@ export default function LoginPage() {
                       <SignInButton
                         provider="github"
                         icon={<Github className="w-6 h-6" />}
-                        label="Continue with IBM GitHub"
-                        description="Enterprise GitHub authentication"
+                        label="Continue with GitHub"
+                        description="Sign in with your GitHub account"
                         variant="primary"
                       />
                     </MotionDiv>
@@ -363,28 +363,10 @@ export default function LoginPage() {
                       transition={{ delay: 0.65 }}
                     >
                       <SignInButton
-                        provider="ibmw3id"
-                        icon={
-                          <div className="w-6 h-6 font-bold text-blue-400 flex items-center justify-center">
-                            IBM
-                          </div>
-                        }
-                        label="Continue with IBM W3ID"
-                        description="IBM W3 SSO authentication"
-                        variant="secondary"
-                      />
-                    </MotionDiv>
-
-                    <MotionDiv
-                      initial={{ opacity: 0, y: 20 }}
-                      animate={{ opacity: 1, y: 0 }}
-                      transition={{ delay: 0.7 }}
-                    >
-                      <SignInButton
                         provider="google"
                         icon={<FcGoogle className="w-6 h-6" />}
                         label="Continue with Google"
-                        description="Google OAuth authentication"
+                        description="Sign in with your Google account"
                         variant="secondary"
                       />
                     </MotionDiv>
@@ -393,7 +375,7 @@ export default function LoginPage() {
                     <MotionDiv
                       initial={{ opacity: 0 }}
                       animate={{ opacity: 1 }}
-                      transition={{ delay: 0.75 }}
+                      transition={{ delay: 0.7 }}
                       className="relative py-3"
                     >
                       <div className="absolute inset-0 flex items-center">
@@ -410,7 +392,7 @@ export default function LoginPage() {
                     <MotionDiv
                       initial={{ opacity: 0, y: 20 }}
                       animate={{ opacity: 1, y: 0 }}
-                      transition={{ delay: 0.8 }}
+                      transition={{ delay: 0.75 }}
                     >
                       <SignInButton
                         provider="credentials"
@@ -553,11 +535,10 @@ export default function LoginPage() {
                   <Shield className="w-5 h-5 text-green-400 flex-shrink-0 mt-0.5" />
                   <div>
                     <p className="font-semibold text-white mb-1">
-                      Enterprise Security
+                      Secure Authentication
                     </p>
                     <p className="text-xs text-gray-400">
-                      Your authentication is secured with enterprise-grade
-                      encryption and IBM identity verification.
+                      Your authentication is protected with industry-standard encryption and secure OAuth 2.0 protocols.
                     </p>
                   </div>
                 </div>

@@ -4,10 +4,11 @@ import { ServerFilters } from "@/types/community";
 
 // Enable caching for this route
 export const revalidate = 300; // Revalidate every 5 minutes
+export const dynamic = 'force-dynamic'; // Explicitly mark as dynamic to suppress warning
 
 export async function GET(request: NextRequest) {
   try {
-    const { searchParams } = new URL(request.url);
+    const searchParams = request.nextUrl.searchParams;
 
     const filters: ServerFilters = {
       category: searchParams.get("category") || undefined,

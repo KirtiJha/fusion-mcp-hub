@@ -21,7 +21,7 @@
 
 ```bash
 # Required - Database
-MONGODB_URI=mongodb+srv://username:password@cluster.mongodb.net/fusion-mcp-hub?retryWrites=true&w=majority
+MONGODB_URI=mongodb+srv://powerju2012_db_user:8Z8mYE7RVtJEdihL@fusion-mcp-hub.yjnsqwn.mongodb.net/?retryWrites=true&w=majority&appName=fusion-mcp-hub
 
 # Required - NextAuth
 NEXTAUTH_SECRET=your-random-secret-here
@@ -30,19 +30,10 @@ NEXTAUTH_URL=https://your-app.vercel.app
 # Optional - GitHub OAuth (for authentication)
 GITHUB_ID=your-github-oauth-app-id
 GITHUB_SECRET=your-github-oauth-app-secret
-GITHUB_URL=https://github.com
 
 # Optional - Google OAuth (for authentication)
 GOOGLE_CLIENT_ID=your-google-client-id
 GOOGLE_CLIENT_SECRET=your-google-client-secret
-
-# Optional - IBM OIDC (if needed)
-OIDC_CLIENT_ID=your-oidc-client-id
-OIDC_CLIENT_SECRET=your-oidc-client-secret
-AUTHORIZATION_BASE_URL=https://your-auth-url
-TOKEN_URL=https://your-token-url
-USERINFO_URL=https://your-userinfo-url
-ISSUER_URL=https://your-issuer-url
 ```
 
 4. Click "Deploy"
