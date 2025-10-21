@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useState, useEffect } from "react";
-import { MotionDiv,MotionP,MotionButton } from "@/lib/motion";
+import { MotionDiv, MotionP, MotionButton, MotionH2, MotionForm } from "@/lib/motion";
 import {
   Github,
   Shield,
@@ -320,14 +320,14 @@ export default function LoginPage() {
                     <Lock className="w-6 h-6 text-blue-400" />
                   </div>
                 </MotionDiv>
-                <motion.h2
+                <MotionH2
                   className="text-3xl font-bold text-white mb-3"
                   initial={{ opacity: 0, y: 20 }}
                   animate={{ opacity: 1, y: 0 }}
                   transition={{ delay: 0.4 }}
                 >
                   Welcome Back
-                </motion.h2>
+                </MotionH2>
                 <MotionP
                   className="text-gray-400 text-sm"
                   initial={{ opacity: 0 }}
@@ -424,10 +424,10 @@ export default function LoginPage() {
                   </>
                 ) : (
                   /* Email/Password Form */
-                  <motion.form
+                  <MotionForm
                     initial={{ opacity: 0, y: 20 }}
                     animate={{ opacity: 1, y: 0 }}
-                    onSubmit={async (e) => {
+                    onSubmit={async (e: React.FormEvent) => {
                       e.preventDefault();
                       setIsLoading(true);
                       try {
@@ -518,7 +518,7 @@ export default function LoginPage() {
                     >
                       ← Back to other options
                     </button>
-                  </motion.form>
+                  </MotionForm>
                 )}
               </div>
 

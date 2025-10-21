@@ -37,6 +37,16 @@ export const MotionSection = dynamic(
   { ssr: false }
 );
 
+export const MotionH2 = dynamic(
+  () => import('framer-motion').then((mod) => mod.motion.h2),
+  { ssr: false }
+);
+
+export const MotionForm = dynamic(
+  () => import('framer-motion').then((mod) => mod.motion.form),
+  { ssr: false }
+);
+
 // Export AnimatePresence separately (less commonly used)
 export { AnimatePresence } from 'framer-motion';
 
