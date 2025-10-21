@@ -1,6 +1,7 @@
 'use client';
 
 import { useRouter } from "next/navigation";
+import { useState, useEffect } from "react";
 import MCPServerCard from "./MCPServerCard";
 import { CustomServerCard } from "./CustomServerCard";
 import { Button } from "@/components/ui/button";
@@ -28,12 +29,19 @@ interface ServerGridProps {
 export function ServerGrid({ initialServers, initialSession }: ServerGridProps) {
   const router = useRouter();
   const { currentWorkspace } = useWorkspaceContext();
+  const [isLoaded, setIsLoaded] = useState(false);
   
   const {
     customServers,
     isLoading: customLoading,
     error: customError,
   } = useCustomServers({ workspaceId: currentWorkspace?.id });
+
+  // Wait for component to mount before showing overlay
+  useEffect(() => {
+    const timer = setTimeout(() => setIsLoaded(true), 300);
+    return () => clearTimeout(timer);
+  }, []);
 
   const handleCardClick = (serverId: string) => {
     router.push(`/servers/${serverId}`);
@@ -47,7 +55,7 @@ export function ServerGrid({ initialServers, initialSession }: ServerGridProps) 
     <>
       {/* Unauthenticated Section */}
       {!initialSession && initialServers.length > 0 && (
-        <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12 relative">
+        <section className={`max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12 relative min-h-[600px] transition-opacity duration-500 ${isLoaded ? 'opacity-100' : 'opacity-0'}`}>
           <div className="mb-8">
             <h2 className="text-2xl font-bold text-white mb-2">
               Featured MCP Servers
