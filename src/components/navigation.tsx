@@ -165,7 +165,7 @@ export function Navigation() {
                 <span className="text-white">Fu</span>
                 <span className="text-gradient">sion</span>
               </span>
-              <span className="text-[10px] font-medium text-blue-400 tracking-widest uppercase">
+              <span className="text-[10px] font-medium text-blue-400 tracking-wider">
                 MCP Hub
               </span>
             </div>

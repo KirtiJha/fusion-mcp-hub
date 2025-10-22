@@ -219,9 +219,15 @@ export default function LoginPage() {
                 transition={{ duration: 0.5 }}
               >
                 <Logo size="lg" animated={true} />
-                <h1 className="text-4xl lg:text-5xl font-extrabold bg-clip-text text-transparent bg-gradient-to-r from-blue-400 to-purple-500">
-                  Fusion MCP Hub
-                </h1>
+                <div className="flex flex-col">
+                  <h1 className="text-4xl lg:text-5xl font-black tracking-tight leading-none">
+                    <span className="text-white">Fu</span>
+                    <span className="text-gradient">sion</span>
+                  </h1>
+                  <span className="text-sm font-medium text-blue-400 tracking-wider mt-1">
+                    MCP Hub
+                  </span>
+                </div>
               </MotionDiv>
 
               <MotionP

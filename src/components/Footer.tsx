@@ -76,8 +76,12 @@ export function Footer() {
             <Link href="/" className="flex items-center gap-2 group">
               <Logo size="sm" animated={false} />
               <div className="flex flex-col">
-                <span className="text-sm font-semibold text-white group-hover:text-blue-400 transition-colors">
-                  Fusion <span className="text-blue-400">MCP Hub</span>
+                <span className="text-sm font-semibold leading-none">
+                  <span className="text-white">Fu</span>
+                  <span className="text-gradient">sion</span>
+                </span>
+                <span className="text-[9px] font-medium text-blue-400 tracking-wider mt-0.5">
+                  MCP Hub
                 </span>
               </div>
             </Link>
