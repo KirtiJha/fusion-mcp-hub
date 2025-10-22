@@ -4,6 +4,8 @@
 
 A comprehensive web-based hub for discovering, managing, and deploying MCP (Model Context Protocol) servers. Build custom MCP servers with selected tools, validate configurations, and seamlessly integrate with Claude Desktop, IBM Bob IDE, and GitHub Copilot Chat.
 
+🚀 **Live Demo**: [https://fusion-mcp-hub.vercel.app](https://fusion-mcp-hub.vercel.app)
+
 ---
 
 ## 🌟 **Key Features**

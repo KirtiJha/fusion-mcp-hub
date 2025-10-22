@@ -25,7 +25,7 @@ MONGODB_URI=mongodb+srv://powerju2012_db_user:8Z8mYE7RVtJEdihL@fusion-mcp-hub.yj
 
 # Required - NextAuth
 NEXTAUTH_SECRET=your-random-secret-here
-NEXTAUTH_URL=https://your-app.vercel.app
+NEXTAUTH_URL=https://fusion-mcp-hub.vercel.app
 
 # Optional - GitHub OAuth (for authentication)
 GITHUB_ID=your-github-oauth-app-id
@@ -69,14 +69,14 @@ openssl rand -base64 32
 2. Click "New OAuth App"
 3. Fill in:
    - **Application name**: Fusion MCP Hub
-   - **Homepage URL**: `https://your-app.vercel.app`
-   - **Authorization callback URL**: `https://your-app.vercel.app/api/auth/callback/github`
+   - **Homepage URL**: `https://fusion-mcp-hub.vercel.app`
+   - **Authorization callback URL**: `https://fusion-mcp-hub.vercel.app/api/auth/callback/github`
 4. Copy Client ID and Client Secret to Vercel environment variables
 
 ### Google OAuth App
 1. Go to https://console.cloud.google.com/apis/credentials
 2. Create OAuth 2.0 Client ID
-3. Add authorized redirect URI: `https://your-app.vercel.app/api/auth/callback/google`
+3. Add authorized redirect URI: `https://fusion-mcp-hub.vercel.app/api/auth/callback/google`
 4. Copy Client ID and Client Secret to Vercel environment variables
 
 ## Step 5: Configure Custom Domain (Optional)
@@ -89,7 +89,7 @@ openssl rand -base64 32
 
 ## Step 6: Post-Deployment
 
-1. Visit your deployed app: `https://your-app.vercel.app`
+1. Visit your deployed app: `https://fusion-mcp-hub.vercel.app`
 2. The app will automatically create necessary MongoDB collections
 3. (Optional) Run seed data: Set up a seed script or manually add initial data
 
