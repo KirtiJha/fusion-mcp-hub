@@ -37,15 +37,15 @@ export function CLIInstructions({
   };
 
   const commands = {
-    install: "npx fusion-mcp-cli --version",
+    install: "fmcp --version",
     installGlobal: "npm install -g fusion-mcp-cli",
-    login: "npx fusion-mcp-cli auth login",
-    pull: `npx fusion-mcp-cli server pull ${serverId}`,
-    push: `npx fusion-mcp-cli server push ${serverId} --patch -m "Updated server configuration"`,
-    pushMinor: `npx fusion-mcp-cli server push ${serverId} --minor -m "Added new features"`,
-    pushMajor: `npx fusion-mcp-cli server push ${serverId} --major -m "Breaking changes"`,
-    status: "npx fusion-mcp-cli auth status",
-    listWorkspaces: "npx fusion-mcp-cli workspace list",
+    login: "fmcp auth login",
+    pull: `fmcp server pull ${serverId}`,
+    push: `fmcp server push ${serverId} --patch -m "Updated server configuration"`,
+    pushMinor: `fmcp server push ${serverId} --minor -m "Added new features"`,
+    pushMajor: `fmcp server push ${serverId} --major -m "Breaking changes"`,
+    status: "fmcp auth status",
+    listWorkspaces: "fmcp workspace list",
     alias: 'alias fmcp="npx fusion-mcp-cli"',
   };
 

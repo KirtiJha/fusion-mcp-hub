@@ -77,6 +77,9 @@ export async function GET(request: NextRequest) {
         selectedServers: 1,
         deploymentConfig: 1,
         workspaceId: 1,
+        mcpConfig: 1, // Include MCP configuration for details view
+        version: 1, // Include version for change history
+        changeHistory: 1, // Include change history
       })
       .toArray();
 

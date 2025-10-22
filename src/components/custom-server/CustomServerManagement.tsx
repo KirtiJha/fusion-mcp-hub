@@ -165,6 +165,10 @@ export function CustomServerManagement() {
   };
 
   const openServerDetails = (server: CustomServer) => {
+    console.log("Opening server details for:", server.name);
+    console.log("Server mcpConfig:", server.mcpConfig);
+    console.log("mcpConfig type:", typeof server.mcpConfig);
+    console.log("mcpConfig keys:", server.mcpConfig ? Object.keys(server.mcpConfig) : "null");
     setSelectedServer(server);
     setShowDetailsModal(true);
   };
@@ -652,6 +656,7 @@ export function CustomServerManagement() {
                       size="sm"
                       variant="outline"
                       onClick={() => copyMcpConfig(selectedServer)}
+                      disabled={!selectedServer.mcpConfig || Object.keys(selectedServer.mcpConfig).length === 0}
                     >
                       {copiedConfig === selectedServer.id ? (
                         <>
@@ -666,11 +671,45 @@ export function CustomServerManagement() {
                       )}
                     </Button>
                   </div>
-                  <div className="bg-slate-900 rounded-lg p-4">
-                    <pre className="text-sm text-slate-300 whitespace-pre-wrap overflow-x-auto">
-                      {JSON.stringify(selectedServer.mcpConfig, null, 2)}
-                    </pre>
-                  </div>
+                  {selectedServer.mcpConfig && Object.keys(selectedServer.mcpConfig).length > 0 ? (
+                    <>
+                      <div className="bg-blue-500/10 border border-blue-500/30 rounded-lg p-4">
+                        <div className="flex items-start gap-3">
+                          <Settings className="w-5 h-5 text-blue-400 flex-shrink-0 mt-0.5" />
+                          <div className="text-sm text-blue-200">
+                            <p className="font-medium mb-2">How to use this configuration:</p>
+                            <ol className="list-decimal list-inside space-y-1.5 text-xs text-blue-300/90">
+                              <li>Copy the configuration below using the &quot;Copy Config&quot; button</li>
+                              <li>Open your MCP client&apos;s config file:
+                                <ul className="list-disc list-inside ml-4 mt-1 space-y-0.5 text-blue-300/80">
+                                  <li>Claude Desktop: <code className="bg-blue-950/50 px-1 rounded">~/Library/Application Support/Claude/claude_desktop_config.json</code></li>
+                                  <li>VS Code Copilot: <code className="bg-blue-950/50 px-1 rounded">~/Library/Application Support/Code/User/globalStorage/github.copilot-chat/mcp.json</code></li>
+                                </ul>
+                              </li>
+                              <li>Add the configuration to the <code className="bg-blue-950/50 px-1 rounded">mcpServers</code> section</li>
+                              <li>Download the server files and run <code className="bg-blue-950/50 px-1 rounded">npm install</code></li>
+                              <li>Update the <code className="bg-blue-950/50 px-1 rounded">args</code> path to point to your downloaded <code className="bg-blue-950/50 px-1 rounded">server.js</code> file</li>
+                              <li>Restart your MCP client to load the new server</li>
+                            </ol>
+                          </div>
+                        </div>
+                      </div>
+                      <div className="bg-slate-900 rounded-lg p-4 border border-slate-700">
+                        <pre className="text-sm text-slate-300 whitespace-pre-wrap overflow-x-auto font-mono">
+                          {JSON.stringify(selectedServer.mcpConfig, null, 2)}
+                        </pre>
+                      </div>
+                    </>
+                  ) : (
+                    <div className="bg-slate-800/50 rounded-lg p-8 text-center border border-slate-700">
+                      <Settings className="w-12 h-12 text-slate-500 mx-auto mb-4" />
+                      <p className="text-slate-400 mb-2">No MCP Configuration Available</p>
+                      <p className="text-slate-500 text-sm">
+                        This server may have been created before MCP config generation was added. 
+                        Download the server package to get the configuration files.
+                      </p>
+                    </div>
+                  )}
                 </TabsContent>
 
                 <TabsContent value="cli" className="space-y-4">
