@@ -1,6 +1,9 @@
 import { MCPServer } from "@/types/community";
-import { ChatWatsonx } from "@langchain/community/chat_models/ibm";
 import { z } from "zod";
+import { LLMService } from "./llmService";
+import { getDatabase } from "@/lib/db/mongodb";
+import type { LLMConfig } from "@/types/llm";
+import { ObjectId, type Filter, type Document } from "mongodb";
 
 /**
  * Workflow Analysis Service
@@ -173,29 +176,51 @@ class WorkflowAnalysisService {
   };
 
   /**
-   * Analyzes user intent using WatsonX LLM for better accuracy
+   * Analyzes user intent using configured LLM for better accuracy
+   * Falls back to pattern matching if no LLM is configured
    */
-  async analyzeIntentWithAI(description: string): Promise<WorkflowIntent> {
+  async analyzeIntentWithAI(
+    description: string,
+    userId?: string
+  ): Promise<WorkflowIntent> {
     try {
-      // Check if WatsonX is configured
-      if (!process.env.WATSONX_API_KEY || !process.env.WATSONX_PROJECT_ID) {
-        console.warn(
-          "WatsonX not configured, falling back to pattern matching"
-        );
+      // Get user's LLM configuration
+      let llmConfig: LLMConfig | null = null;
+
+      if (userId) {
+        try {
+          const db = await getDatabase();
+          // Convert string userId to ObjectId  
+          const userObjectId = ObjectId.isValid(userId)
+            ? new ObjectId(userId)
+            : userId;
+          const user = await db
+            .collection("users")
+            .findOne({ _id: userObjectId } as Filter<Document>);
+          if (user?.llmConfig) {
+            llmConfig = user.llmConfig;
+          }
+        } catch (error) {
+          console.warn("Failed to fetch user LLM config:", error);
+        }
+      }
+
+      // If no user config, try to get default from environment
+      if (!llmConfig || !llmConfig.enabled) {
+        llmConfig = LLMService.getDefaultConfig();
+      }
+
+      // If still no valid LLM config, fall back to pattern matching
+      if (!llmConfig || !llmConfig.enabled || llmConfig.provider === "none") {
+        console.warn("No LLM configured, falling back to pattern matching");
         return this.analyzeIntent(description);
       }
 
-      const model = new ChatWatsonx({
-        model: process.env.WATSONX_MODEL_ID || "mistralai/mistral-medium-2505",
-        watsonxAIAuthType: "iam",
-        watsonxAIApikey: process.env.WATSONX_API_KEY,
-        serviceUrl:
-          process.env.WATSONX_URL || "https://us-south.ml.cloud.ibm.com",
-        version: "2024-05-31",
-        projectId: process.env.WATSONX_PROJECT_ID,
-        maxTokens: 1000,
-        temperature: 0.3,
-      });
+      const model = LLMService.createLLM(llmConfig);
+      if (!model) {
+        console.warn("Failed to create LLM, falling back to pattern matching");
+        return this.analyzeIntent(description);
+      }
 
       const structuredLlm = model.withStructuredOutput(IntentAnalysisSchema);
 
@@ -232,16 +257,22 @@ CRITICAL: Be selective. Don't recommend tools that aren't directly needed. Prefe
       return {
         rawDescription: description,
         parsedActions: result.parsedActions,
-        detectedEntities: result.requiredTools.map((tool) => ({
-          type: "action" as const,
-          value: tool.toolName,
-          confidence:
-            tool.priority === "required"
-              ? 1.0
-              : tool.priority === "recommended"
-              ? 0.7
-              : 0.4,
-        })),
+        detectedEntities: result.requiredTools.map(
+          (tool: {
+            toolName: string;
+            purpose: string;
+            priority: string;
+          }) => ({
+            type: "action" as const,
+            value: tool.toolName,
+            confidence:
+              tool.priority === "required"
+                ? 1.0
+                : tool.priority === "recommended"
+                ? 0.7
+                : 0.4,
+          })
+        ),
         keywords: [...result.parsedActions, ...result.detectedSystems],
         complexity: result.complexity,
         estimatedSteps: result.estimatedSteps,
@@ -276,12 +307,43 @@ CRITICAL: Be selective. Don't recommend tools that aren't directly needed. Prefe
    */
   async recommendTools(
     intent: WorkflowIntent,
-    availableServers: MCPServer[]
+    availableServers: MCPServer[],
+    userId?: string
   ): Promise<ToolRecommendation[]> {
     try {
-      // Try AI-powered recommendation first
-      if (process.env.WATSONX_API_KEY && process.env.WATSONX_PROJECT_ID) {
-        return await this.recommendToolsWithAI(intent, availableServers);
+      // Get user's LLM configuration
+      let llmConfig: LLMConfig | null = null;
+
+      if (userId) {
+        try {
+          const db = await getDatabase();
+          // Convert string userId to ObjectId
+          const userObjectId = ObjectId.isValid(userId)
+            ? new ObjectId(userId)
+            : userId;
+          const user = await db
+            .collection("users")
+            .findOne({ _id: userObjectId } as Filter<Document>);
+          if (user?.llmConfig) {
+            llmConfig = user.llmConfig;
+          }
+        } catch (error) {
+          console.warn("Failed to fetch user LLM config:", error);
+        }
+      }
+
+      // If no user config, try to get default from environment
+      if (!llmConfig || !llmConfig.enabled) {
+        llmConfig = LLMService.getDefaultConfig();
+      }
+
+      // Try AI-powered recommendation if LLM is configured
+      if (llmConfig && llmConfig.enabled && llmConfig.provider !== "none") {
+        return await this.recommendToolsWithAI(
+          intent,
+          availableServers,
+          llmConfig
+        );
       }
     } catch (error) {
       console.error("AI recommendation failed, using fallback:", error);
@@ -296,19 +358,13 @@ CRITICAL: Be selective. Don't recommend tools that aren't directly needed. Prefe
    */
   private async recommendToolsWithAI(
     intent: WorkflowIntent,
-    availableServers: MCPServer[]
+    availableServers: MCPServer[],
+    llmConfig: LLMConfig
   ): Promise<ToolRecommendation[]> {
-    const model = new ChatWatsonx({
-      model: process.env.WATSONX_MODEL_ID || "mistralai/mistral-medium-2505",
-      watsonxAIAuthType: "iam",
-      watsonxAIApikey: process.env.WATSONX_API_KEY!,
-      serviceUrl:
-        process.env.WATSONX_URL || "https://us-south.ml.cloud.ibm.com",
-      version: "2024-05-31",
-      projectId: process.env.WATSONX_PROJECT_ID!,
-      maxTokens: 2000,
-      temperature: 0.2, // Lower temperature for more focused results
-    });
+    const model = LLMService.createLLM(llmConfig);
+    if (!model) {
+      throw new Error("Failed to create LLM model");
+    }
 
     const structuredLlm = model.withStructuredOutput(ToolSelectionSchema);
 
@@ -349,25 +405,35 @@ BE EXTREMELY SELECTIVE. Quality over quantity.`;
 
     // Convert AI result to ToolRecommendation format
     return result.selectedServers
-      .filter((s) => s.confidence > 50) // Only include high-confidence selections
+      .filter((s: { confidence: number }) => s.confidence > 50) // Only include high-confidence selections
       .slice(0, 5) // Maximum 5 servers
-      .map((selected) => ({
-        serverId: selected.serverId,
-        serverName: selected.serverName,
-        tools: selected.selectedTools.map((tool) => ({
-          name: tool.toolName,
-          description: tool.purpose,
-          parameters: [],
-          matchedKeywords: [],
-          usageInWorkflow: tool.purpose,
-          required: tool.required,
-        })),
-        reason: selected.reason,
-        confidence: selected.confidence,
-        category:
-          availableServers.find((s) => s.id === selected.serverId)?.category ||
-          "General",
-      }));
+      .map(
+        (selected: {
+          serverId: string;
+          serverName: string;
+          selectedTools: { toolName: string; purpose: string; required: boolean }[];
+          reason: string;
+          confidence: number;
+        }) => ({
+          serverId: selected.serverId,
+          serverName: selected.serverName,
+          tools: selected.selectedTools.map(
+            (tool: { toolName: string; purpose: string; required: boolean }) => ({
+              name: tool.toolName,
+              description: tool.purpose,
+              parameters: [],
+              matchedKeywords: [],
+              usageInWorkflow: tool.purpose,
+              required: tool.required,
+            })
+          ),
+          reason: selected.reason,
+          confidence: selected.confidence,
+          category:
+            availableServers.find((s) => s.id === selected.serverId)?.category ||
+            "General",
+        })
+      );
   }
 
   /**

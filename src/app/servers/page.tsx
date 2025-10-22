@@ -50,10 +50,10 @@ export default function ServersPage() {
               transition={{ duration: 0.8 }}
               className="text-center mb-12"
             >
-              <h2 className="text-4xl font-bold text-white mb-4">
+              <h2 className="text-3xl font-bold text-white mb-4">
                 Explore Our MCP Servers
               </h2>
-              <p className="text-xl text-slate-300 max-w-3xl mx-auto">
+              <p className="text-base text-slate-300 max-w-3xl mx-auto">
                 Deep dive into each Model Context Protocol server with detailed
                 documentation, setup guides, and comprehensive tool references.
               </p>

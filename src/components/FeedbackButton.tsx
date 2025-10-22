@@ -157,7 +157,7 @@ export function FeedbackButton() {
       {/* Floating Button */}
       <button
         onClick={() => setIsOpen(true)}
-        className="fixed bottom-6 right-6 z-50 group"
+        className="fixed bottom-4 right-4 z-50 group"
         aria-label="Give Feedback"
       >
         <div className="relative">
@@ -165,9 +165,9 @@ export function FeedbackButton() {
           <div className="absolute inset-0 bg-blue-500 rounded-full opacity-75 animate-ping" />
           
           {/* Main button */}
-          <div className="relative flex items-center gap-2 bg-gradient-to-r from-blue-600 to-purple-600 hover:from-blue-700 hover:to-purple-700 text-white px-5 py-3 rounded-full shadow-lg hover:shadow-xl transition-all duration-300 transform hover:scale-105">
-            <MessageSquare className="w-5 h-5" />
-            <span className="font-medium hidden md:inline">Feedback</span>
+          <div className="relative flex items-center gap-1.5 bg-gradient-to-r from-blue-600 to-purple-600 hover:from-blue-700 hover:to-purple-700 text-white px-3 py-2 rounded-full shadow-lg hover:shadow-xl transition-all duration-300 transform hover:scale-105">
+            <MessageSquare className="w-4 h-4" />
+            <span className="font-medium text-sm hidden md:inline">Feedback</span>
           </div>
         </div>
       </button>
@@ -176,8 +176,8 @@ export function FeedbackButton() {
       <Dialog open={isOpen} onOpenChange={setIsOpen}>
         <DialogContent className="sm:max-w-[600px] bg-gray-900 border-gray-800">
           <DialogHeader>
-            <DialogTitle className="text-2xl font-bold text-white flex items-center gap-2">
-              <MessageSquare className="w-6 h-6 text-blue-400" />
+            <DialogTitle className="text-lg font-bold text-white flex items-center gap-2">
+              <MessageSquare className="w-5 h-5 text-blue-400" />
               Share Your Feedback
             </DialogTitle>
             <DialogDescription className="text-gray-400">

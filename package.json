@@ -29,6 +29,7 @@
     "@emotion/is-prop-valid": "1.4.0",
     "@hookform/resolvers": "^5.2.2",
     "@ibm-cloud/watsonx-ai": "^1.6.13",
+    "@langchain/anthropic": "0.3.32",
     "@langchain/community": "^0.3.56",
     "@langchain/core": "^0.3.77",
     "@modelcontextprotocol/sdk": "^1.18.1",

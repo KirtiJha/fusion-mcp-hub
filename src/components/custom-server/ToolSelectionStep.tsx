@@ -86,9 +86,34 @@ export function ToolSelectionStep({
     server: MCPServer,
     selected: boolean
   ) => {
-    server.tools.forEach((tool: Tool) => {
-      handleToolSelect(serverId, tool, selected);
+    const updatedServers = selectedServers.map((selectedServer) => {
+      if (selectedServer.serverId === serverId) {
+        if (selected) {
+          // Select all tools
+          const allTools: SelectedTool[] = server.tools.map((tool: Tool) => ({
+            name: tool.name,
+            description: tool.description,
+            parameters: tool.parameters || [],
+            example: tool.example,
+            serverId,
+            serverName: selectedServer.serverName,
+          }));
+          return {
+            ...selectedServer,
+            tools: allTools,
+          };
+        } else {
+          // Deselect all tools
+          return {
+            ...selectedServer,
+            tools: [],
+          };
+        }
+      }
+      return selectedServer;
     });
+
+    onSelectionChange(updatedServers);
   };
 
   const isToolSelected = (serverId: string, toolName: string): boolean => {
@@ -121,32 +146,32 @@ export function ToolSelectionStep({
   const categories = [...new Set(servers.map((server) => server.category))];
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-4">
       <Card className="bg-slate-800/50 border-slate-700">
-        <CardHeader>
-          <CardTitle className="text-white flex items-center gap-2">
-            <Zap className="w-5 h-5 text-purple-400" />
+        <CardHeader className="pb-3">
+          <CardTitle className="text-white flex items-center gap-2 text-base">
+            <Zap className="w-4 h-4 text-purple-400" />
             Select Tools from Servers
           </CardTitle>
-          <p className="text-slate-400">
+          <p className="text-slate-400 text-sm">
             Choose specific tools from your selected servers. You can select
             individual tools or all tools from a server.
           </p>
         </CardHeader>
-        <CardContent className="space-y-6">
+        <CardContent className="space-y-4">
           {/* Search and Filter */}
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
             <div className="relative">
-              <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-slate-400 w-4 h-4" />
+              <Search className="absolute left-2.5 top-1/2 transform -translate-y-1/2 text-slate-400 w-3.5 h-3.5" />
               <Input
                 placeholder="Search tools..."
                 value={searchTerm}
                 onChange={(e) => setSearchTerm(e.target.value)}
-                className="pl-10 bg-slate-700 border-slate-600 text-white"
+                className="pl-9 bg-slate-700 border-slate-600 text-white text-sm h-9"
               />
             </div>
             <Select value={categoryFilter} onValueChange={setCategoryFilter}>
-              <SelectTrigger className="bg-slate-700 border-slate-600 text-white">
+              <SelectTrigger className="bg-slate-700 border-slate-600 text-white text-sm h-9">
                 <SelectValue placeholder="Filter by category" />
               </SelectTrigger>
               <SelectContent className="bg-slate-800 border-slate-600">
@@ -161,27 +186,27 @@ export function ToolSelectionStep({
           </div>
 
           {/* Summary */}
-          <div className="flex items-center justify-between p-4 bg-slate-700/30 rounded-lg">
+          <div className="flex items-center justify-between p-3 bg-slate-700/30 rounded-lg">
             <div className="flex items-center gap-4">
               <div className="text-center">
-                <p className="text-2xl font-bold text-purple-400">
+                <p className="text-xl font-bold text-purple-400">
                   {availableServers.length}
                 </p>
-                <p className="text-slate-400 text-sm">Available Servers</p>
+                <p className="text-slate-400 text-xs">Available Servers</p>
               </div>
               <div className="text-center">
-                <p className="text-2xl font-bold text-purple-400">
+                <p className="text-xl font-bold text-purple-400">
                   {totalSelectedTools}
                 </p>
-                <p className="text-slate-400 text-sm">Selected Tools</p>
+                <p className="text-slate-400 text-xs">Selected Tools</p>
               </div>
             </div>
             {totalSelectedTools > 0 && (
               <Badge
                 variant="secondary"
-                className="text-green-400 border-green-400"
+                className="text-green-400 border-green-400 text-xs px-2 py-0.5"
               >
-                <CheckCircle2 className="w-4 h-4 mr-1" />
+                <CheckCircle2 className="w-3 h-3 mr-1" />
                 Ready to configure
               </Badge>
             )}
@@ -189,17 +214,17 @@ export function ToolSelectionStep({
 
           {/* Servers and Tools */}
           {filteredServers.length === 0 ? (
-            <div className="text-center py-12">
-              <Circle className="w-12 h-12 text-slate-500 mx-auto mb-4" />
-              <h3 className="text-lg font-semibold text-slate-400 mb-2">
+            <div className="text-center py-8">
+              <Circle className="w-10 h-10 text-slate-500 mx-auto mb-3" />
+              <h3 className="text-base font-semibold text-slate-400 mb-2">
                 No servers match your search
               </h3>
-              <p className="text-slate-500">
+              <p className="text-slate-500 text-sm">
                 Try adjusting your search terms or filters.
               </p>
             </div>
           ) : (
-            <Accordion type="multiple" className="space-y-4">
+            <Accordion type="multiple" className="space-y-3">
               {filteredServers.map((server) => {
                 const selectedToolsCount = getSelectedToolsForServer(server.id);
                 const allToolsSelected =
@@ -209,26 +234,26 @@ export function ToolSelectionStep({
                   <AccordionItem
                     key={server.id}
                     value={server.id}
-                    className="bg-gradient-to-br from-slate-800/40 to-slate-900/40 border border-slate-600 rounded-xl overflow-hidden hover:from-slate-700/60 hover:to-slate-800/60 transition-all"
+                    className="bg-gradient-to-br from-slate-800/40 to-slate-900/40 border border-slate-600 rounded-lg overflow-hidden hover:from-slate-700/60 hover:to-slate-800/60 transition-all"
                   >
-                    <AccordionTrigger className="px-6 py-4 hover:no-underline">
-                      <div className="flex items-center justify-between w-full pr-4">
-                        <div className="flex items-center gap-3">
-                          <span className="text-2xl">{server.icon}</span>
+                    <AccordionTrigger className="px-4 py-3 hover:no-underline">
+                      <div className="flex items-center justify-between w-full pr-3">
+                        <div className="flex items-center gap-2.5">
+                          <span className="text-xl">{server.icon}</span>
                           <div className="text-left">
-                            <h3 className="font-semibold text-white">
+                            <h3 className="font-semibold text-white text-sm">
                               {server.name}
                             </h3>
-                            <p className="text-slate-400 text-sm">
+                            <p className="text-slate-400 text-xs">
                               {server.category}
                             </p>
                           </div>
                         </div>
-                        <div className="flex items-center gap-3">
-                          <Badge variant="outline" className="text-slate-300">
+                        <div className="flex items-center gap-2.5">
+                          <Badge variant="outline" className="text-slate-300 text-xs px-1.5 py-0.5">
                             {selectedToolsCount}/{server.tools.length} tools
                           </Badge>
-                          <div className="flex items-center gap-2">
+                          <div className="flex items-center gap-1.5">
                             <Checkbox
                               checked={allToolsSelected}
                               onCheckedChange={(checked) =>
@@ -239,16 +264,17 @@ export function ToolSelectionStep({
                                 )
                               }
                               onClick={(e) => e.stopPropagation()}
+                              className="border-2 border-slate-400 data-[state=unchecked]:bg-slate-700/50"
                             />
-                            <span className="text-sm text-slate-400">
+                            <span className="text-xs text-slate-400">
                               Select All
                             </span>
                           </div>
                         </div>
                       </div>
                     </AccordionTrigger>
-                    <AccordionContent className="px-6 pb-4">
-                      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3">
+                    <AccordionContent className="px-4 pb-3">
+                      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-2">
                         {server.tools
                           .filter(
                             (tool: Tool) =>
@@ -268,7 +294,7 @@ export function ToolSelectionStep({
                             return (
                               <div
                                 key={tool.name}
-                                className={`p-3 rounded-lg border transition-all cursor-pointer ${
+                                className={`p-2.5 rounded-lg border transition-all cursor-pointer ${
                                   isSelected
                                     ? "bg-purple-500/20 border-purple-500"
                                     : "bg-gradient-to-br from-slate-800/40 to-slate-900/40 border-slate-600 hover:from-slate-700/60 hover:to-slate-800/60 hover:border-slate-500"
@@ -281,13 +307,13 @@ export function ToolSelectionStep({
                                   <Checkbox
                                     checked={isSelected}
                                     onChange={() => {}}
-                                    className="mt-1"
+                                    className="mt-0.5 border-2 border-slate-400 data-[state=unchecked]:bg-slate-700/50"
                                   />
                                   <div className="flex-1 min-w-0">
-                                    <h4 className="font-medium text-white text-sm truncate">
+                                    <h4 className="font-medium text-white text-xs truncate">
                                       {tool.name}
                                     </h4>
-                                    <p className="text-xs text-slate-400 mt-1 line-clamp-2">
+                                    <p className="text-xs text-slate-400 mt-0.5 line-clamp-2">
                                       {tool.description}
                                     </p>
                                   </div>
@@ -308,18 +334,18 @@ export function ToolSelectionStep({
             <Button
               variant="outline"
               onClick={onBack}
-              className="flex items-center gap-2"
+              className="flex items-center gap-2 text-sm h-9"
             >
-              <ArrowLeft className="w-4 h-4" />
+              <ArrowLeft className="w-3.5 h-3.5" />
               Back
             </Button>
             <Button
               onClick={onNext}
               disabled={!canProceed}
-              className="flex items-center gap-2"
+              className="flex items-center gap-2 text-sm h-9"
             >
               Next: Configure
-              <ArrowRight className="w-4 h-4" />
+              <ArrowRight className="w-3.5 h-3.5" />
             </Button>
           </div>
         </CardContent>

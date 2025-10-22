@@ -183,14 +183,14 @@ export function DeploymentStep({
     : 0;
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-4">
       <Card className="bg-slate-800/50 border-slate-700">
-        <CardHeader>
-          <CardTitle className="text-white flex items-center gap-2">
-            <Rocket className="w-5 h-5 text-purple-400" />
+        <CardHeader className="pb-3">
+          <CardTitle className="text-white flex items-center gap-2 text-base">
+            <Rocket className="w-4 h-4 text-purple-400" />
             Create Your Custom Server
           </CardTitle>
-          <p className="text-slate-400">
+          <p className="text-slate-400 text-sm">
             {!isDeploying && !deploymentResult
               ? "Ready to create your custom MCP server. This process will generate the server code, package it, and register it according to your configuration."
               : isDeploying
@@ -200,30 +200,30 @@ export function DeploymentStep({
               : "❌ Server creation failed. Please check the details below and try again."}
           </p>
         </CardHeader>
-        <CardContent className="space-y-6">
+        <CardContent className="space-y-4">
           {/* Deployment Progress */}
           {(isDeploying || deploymentResult) && (
-            <div className="space-y-4">
-              <div className="space-y-2">
+            <div className="space-y-3">
+              <div className="space-y-1.5">
                 <div className="flex justify-between items-center">
-                  <span className="text-slate-300 font-medium">
+                  <span className="text-slate-300 font-medium text-sm">
                     Creation Progress
                   </span>
-                  <span className="text-slate-400">{progress}%</span>
+                  <span className="text-slate-400 text-xs">{progress}%</span>
                 </div>
                 <Progress value={progress} className="h-2" />
               </div>
 
-              <div className="space-y-3">
+              <div className="space-y-2">
                 {deploymentStatuses.map((status, index) => (
                   <div
                     key={index}
-                    className="flex items-center gap-3 p-3 bg-slate-700/30 rounded-lg"
+                    className="flex items-center gap-2.5 p-2.5 bg-slate-700/30 rounded-lg"
                   >
                     {getStepIcon(status.status)}
                     <div className="flex-1">
-                      <p className="text-white font-medium">{status.step}</p>
-                      <p className="text-slate-400 text-sm">{status.message}</p>
+                      <p className="text-white font-medium text-sm">{status.step}</p>
+                      <p className="text-slate-400 text-xs">{status.message}</p>
                     </div>
                     <Badge
                       variant={
@@ -235,7 +235,7 @@ export function DeploymentStep({
                           ? "destructive"
                           : "outline"
                       }
-                      className="capitalize"
+                      className="capitalize text-xs px-1.5 py-0.5"
                     >
                       {status.status}
                     </Badge>
@@ -266,16 +266,16 @@ export function DeploymentStep({
               )}
 
               {deploymentResult.success && (
-                <div className="grid grid-cols-1 gap-4">
+                <div className="grid grid-cols-1 gap-3">
                   <Card className="bg-slate-700/30 border-slate-600">
-                    <CardContent className="p-4">
-                      <div className="flex items-center gap-2 mb-2">
-                        <Terminal className="w-4 h-4 text-green-400" />
-                        <span className="font-medium text-white">
+                    <CardContent className="p-3">
+                      <div className="flex items-center gap-2 mb-1.5">
+                        <Terminal className="w-3.5 h-3.5 text-green-400" />
+                        <span className="font-medium text-white text-sm">
                           Server ID (for MCP configuration)
                         </span>
                       </div>
-                      <p className="text-slate-300 text-sm font-mono bg-slate-800 p-2 rounded">
+                      <p className="text-slate-300 text-xs font-mono bg-slate-800 p-2 rounded">
                         {config.name.toLowerCase().replace(/\s+/g, "-")}
                       </p>
                     </CardContent>
@@ -284,16 +284,16 @@ export function DeploymentStep({
               )}
 
               {deploymentResult.success && deploymentResult.downloadUrl && (
-                <div className="space-y-4">
-                  <div className="flex flex-wrap gap-3">
+                <div className="space-y-3">
+                  <div className="flex flex-wrap gap-2">
                     <Button
                       variant="outline"
-                      className="flex items-center gap-2"
+                      className="flex items-center gap-2 text-sm h-9"
                       onClick={() =>
                         window.open(deploymentResult.downloadUrl, "_blank")
                       }
                     >
-                      <Download className="w-4 h-4" />
+                      <Download className="w-3.5 h-3.5" />
                       Download Package
                     </Button>
                   </div>
@@ -330,27 +330,27 @@ export function DeploymentStep({
 
           {/* Server Configuration Summary */}
           {!isDeploying && !deploymentResult && (
-            <div className="space-y-4">
-              <h3 className="text-lg font-semibold text-white">
+            <div className="space-y-3">
+              <h3 className="text-base font-semibold text-white">
                 Server Summary
               </h3>
 
-              <div className="bg-slate-700/30 p-4 rounded-lg space-y-3">
+              <div className="bg-slate-700/30 p-3 rounded-lg space-y-2.5">
                 <div className="flex justify-between items-center">
-                  <span className="text-slate-300">Server Name</span>
-                  <span className="text-white font-medium">{config.name}</span>
+                  <span className="text-slate-300 text-sm">Server Name</span>
+                  <span className="text-white font-medium text-sm">{config.name}</span>
                 </div>
 
                 <div className="flex justify-between items-center">
-                  <span className="text-slate-300">Configuration Type</span>
-                  <Badge variant="secondary" className="capitalize">
+                  <span className="text-slate-300 text-sm">Configuration Type</span>
+                  <Badge variant="secondary" className="capitalize text-xs px-1.5 py-0.5">
                     {config.deploymentConfig.type}
                   </Badge>
                 </div>
 
                 <div className="flex justify-between items-center">
-                  <span className="text-slate-300">Total Tools</span>
-                  <span className="text-white font-medium">
+                  <span className="text-slate-300 text-sm">Total Tools</span>
+                  <span className="text-white font-medium text-sm">
                     {config.selectedServers.reduce(
                       (total, server) => total + server.tools.length,
                       0
@@ -366,10 +366,10 @@ export function DeploymentStep({
             <Button
               variant="outline"
               onClick={onBack}
-              className="flex items-center gap-2"
+              className="flex items-center gap-2 text-sm h-9"
               disabled={isDeploying}
             >
-              <ArrowLeft className="w-4 h-4" />
+              <ArrowLeft className="w-3.5 h-3.5" />
               Back
             </Button>
 
@@ -377,16 +377,16 @@ export function DeploymentStep({
               <Button
                 onClick={startDeployment}
                 disabled={isDeploying}
-                className="flex items-center gap-2"
+                className="flex items-center gap-2 text-sm h-9"
               >
                 {isDeploying ? (
                   <>
-                    <Loader2 className="w-4 h-4 animate-spin" />
+                    <Loader2 className="w-3.5 h-3.5 animate-spin" />
                     Creating...
                   </>
                 ) : (
                   <>
-                    <Rocket className="w-4 h-4" />
+                    <Rocket className="w-3.5 h-3.5" />
                     Create Server
                   </>
                 )}
@@ -396,7 +396,7 @@ export function DeploymentStep({
             {deploymentResult?.success && (
               <Button
                 onClick={() => (window.location.href = "/")}
-                className="flex items-center gap-2"
+                className="flex items-center gap-2 text-sm h-9"
               >
                 <CheckCircle className="w-4 h-4" />
                 Return to Hub

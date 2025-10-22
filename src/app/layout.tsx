@@ -86,8 +86,13 @@ export default async function RootLayout({
             <FeedbackButton />
           </div>
           <Toaster />
-          <SpeedInsights />
-          <Analytics />
+          {/* Only load Vercel analytics in production */}
+          {process.env.NODE_ENV === "production" && (
+            <>
+              <SpeedInsights />
+              <Analytics />
+            </>
+          )}
         </NextAuthSessionProvider>
       </body>
     </html>

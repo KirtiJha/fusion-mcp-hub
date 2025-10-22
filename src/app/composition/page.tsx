@@ -26,9 +26,12 @@ import {
   Zap,
   Users,
   Wand2,
+  Info,
+  ArrowRight,
 } from "lucide-react";
 import { Navigation } from "@/components/navigation";
 import { Footer } from "@/components/Footer";
+import Link from "next/link";
 import { WorkflowTemplateCard } from "@/components/composition/WorkflowTemplateCard";
 import { TemplateFormModal } from "@/components/composition/TemplateFormModal";
 import { FilterPanel } from "@/components/composition/FilterPanel";
@@ -67,6 +70,7 @@ export default function SmartCompositionPage() {
   );
   const { analyzeCompatibility, clearAnalysis } = compatibility;
   const { servers } = useServers();
+  const [mounted, setMounted] = useState(false);
   const [activeTab, setActiveTab] = useState("intent");
   const [selectedTemplate, setSelectedTemplate] =
     useState<WorkflowTemplate | null>(null);
@@ -75,6 +79,11 @@ export default function SmartCompositionPage() {
     new Set()
   );
   const { selectedServers } = ui.uiState;
+
+  // Avoid hydration mismatch
+  useEffect(() => {
+    setMounted(true);
+  }, []);
 
   // Dialog states
   const [showSaveProfileDialog, setShowSaveProfileDialog] = useState(false);
@@ -812,19 +821,65 @@ export default function SmartCompositionPage() {
                 <Sparkles className="w-4 h-4 mr-2" />
                 Smart Server Composition Engine
               </div>
-              <h1 className="text-4xl md:text-5xl font-bold text-white mb-6">
+              <h1 className="text-3xl md:text-4xl font-bold text-white mb-4">
                 Intelligent MCP Workflow
                 <span className="bg-gradient-to-r from-blue-400 to-purple-400 bg-clip-text text-transparent">
                   {" "}
                   Builder
                 </span>
               </h1>
-              <p className="text-xl text-slate-300 max-w-3xl mx-auto">
+              <p className="text-lg text-slate-300 max-w-3xl mx-auto">
                 Create powerful development workflows by intelligently combining
                 MCP servers. Get AI-powered recommendations, conflict detection,
                 and ready-to-use templates.
               </p>
             </MotionDiv>
+
+            {/* AI Configuration Info Banner */}
+            {mounted && (
+              <MotionDiv
+                initial={{ opacity: 0, y: 20 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ delay: 0.15 }}
+                className="mb-8"
+              >
+                <Card className="bg-gradient-to-r from-blue-500/10 to-purple-500/10 border-blue-500/20 backdrop-blur-sm">
+                  <CardContent className="pt-6">
+                    <div className="flex items-start gap-4">
+                      <div className="flex-shrink-0 mt-1">
+                        <div className="w-10 h-10 rounded-full bg-blue-500/20 flex items-center justify-center">
+                          <Info className="w-5 h-5 text-blue-400" />
+                        </div>
+                      </div>
+                      <div className="flex-1">
+                        <h3 className="text-base font-semibold text-white mb-2 flex items-center gap-2">
+                          <Sparkles className="w-4 h-4 text-blue-400" />
+                          AI-Powered Smart Composition
+                        </h3>
+                        <p className="text-sm text-slate-300 mb-3">
+                          Smart Composition uses AI to analyze your workflow
+                          requirements and recommend the best MCP servers and
+                          tools. For optimal results, configure your preferred
+                          LLM provider (OpenAI, Anthropic, WatsonX, or Azure
+                          OpenAI) in Settings.
+                        </p>
+                        <Link href="/settings?tab=ai-config">
+                          <Button
+                            variant="outline"
+                            size="sm"
+                            className="bg-blue-500/10 border-blue-500/30 text-blue-400 hover:bg-blue-500/20 hover:border-blue-500/50 hover:text-blue-300"
+                          >
+                            <Settings className="w-4 h-4 mr-2" />
+                            Configure AI Provider
+                            <ArrowRight className="w-4 h-4 ml-2" />
+                          </Button>
+                        </Link>
+                      </div>
+                    </div>
+                  </CardContent>
+                </Card>
+              </MotionDiv>
+            )}
 
             {/* Quick Stats */}
             <MotionDiv

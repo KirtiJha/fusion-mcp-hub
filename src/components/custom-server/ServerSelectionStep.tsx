@@ -262,33 +262,33 @@ export function ServerSelectionStep({
   };
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-4">
       <Card className="bg-slate-800/50 border-slate-700">
-        <CardHeader>
-          <CardTitle className="text-white flex items-center gap-2">
-            <Server className="w-5 h-5 text-purple-400" />
+        <CardHeader className="pb-3">
+          <CardTitle className="text-white flex items-center gap-2 text-base">
+            <Server className="w-4 h-4 text-purple-400" />
             Select MCP Servers
           </CardTitle>
-          <p className="text-slate-400">
+          <p className="text-slate-400 text-sm">
             Choose the MCP servers you want to include in your custom server.
             You&apos;ll be able to select specific tools from each server in the
             next step.
           </p>
         </CardHeader>
-        <CardContent className="space-y-6">
+        <CardContent className="space-y-4">
           {/* Search and Filter */}
-          <div className="flex gap-4">
+          <div className="flex gap-3">
             <div className="relative flex-1">
-              <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-slate-400 w-4 h-4" />
+              <Search className="absolute left-2.5 top-1/2 transform -translate-y-1/2 text-slate-400 w-3.5 h-3.5" />
               <Input
                 placeholder="Search servers..."
                 value={searchTerm}
                 onChange={(e) => setSearchTerm(e.target.value)}
-                className="pl-10 bg-slate-700 border-slate-600 text-white"
+                className="pl-9 bg-slate-700 border-slate-600 text-white text-sm h-9"
               />
             </div>
             <Select value={filterCategory} onValueChange={setFilterCategory}>
-              <SelectTrigger className="w-48 bg-slate-700 border-slate-600 text-white">
+              <SelectTrigger className="w-44 bg-slate-700 border-slate-600 text-white text-sm h-9">
                 <SelectValue placeholder="Select category" />
               </SelectTrigger>
               <SelectContent className="bg-slate-800 border-slate-600">
@@ -303,20 +303,20 @@ export function ServerSelectionStep({
           </div>
 
           {/* Server Grid */}
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3">
             {filteredServers.map((server) => {
               const selected = isServerSelected(server.id);
               return (
                 <div
                   key={server.id}
-                  className={`relative p-4 border rounded-xl cursor-pointer transition-all ${
+                  className={`relative p-3 border rounded-lg cursor-pointer transition-all ${
                     selected
                       ? "bg-purple-500/10 border-purple-500/50 ring-1 ring-purple-500/20"
                       : "bg-gradient-to-br from-slate-800/40 to-slate-900/40 border-slate-600 hover:from-slate-700/60 hover:to-slate-800/60 hover:border-slate-500"
                   }`}
                   onClick={() => onServerSelect(server, !selected)}
                 >
-                  <div className="flex items-start justify-between mb-3">
+                  <div className="flex items-start justify-between mb-2">
                     <div className="flex items-center gap-2">
                       {(() => {
                         const techIcon = getTechIcon(
@@ -326,10 +326,10 @@ export function ServerSelectionStep({
                         const IconComponent = techIcon.icon;
                         return (
                           <div
-                            className={`w-8 h-8 rounded-lg ${techIcon.bgColor} flex items-center justify-center`}
+                            className={`w-7 h-7 rounded-lg ${techIcon.bgColor} flex items-center justify-center`}
                           >
                             <IconComponent
-                              className={`w-4 h-4 ${techIcon.color}`}
+                              className={`w-3.5 h-3.5 ${techIcon.color}`}
                             />
                           </div>
                         );
@@ -344,24 +344,24 @@ export function ServerSelectionStep({
                     </div>
                     <Badge
                       variant="secondary"
-                      className="bg-slate-600 text-slate-200"
+                      className="bg-slate-600 text-slate-200 text-xs px-1.5 py-0.5"
                     >
                       {server.tools.length} tools
                     </Badge>
                   </div>
 
-                  <h3 className="font-semibold text-white mb-2">
+                  <h3 className="font-semibold text-white mb-1.5 text-sm">
                     {server.name}
                   </h3>
-                  <p className="text-sm text-slate-400 mb-3 line-clamp-2">
+                  <p className="text-xs text-slate-400 mb-2 line-clamp-2">
                     {server.description}
                   </p>
 
-                  <div className="flex flex-wrap gap-1 mb-3">
-                    <Badge variant="outline" className="text-xs">
+                  <div className="flex flex-wrap gap-1 mb-2">
+                    <Badge variant="outline" className="text-xs px-1.5 py-0.5">
                       {server.category}
                     </Badge>
-                    <Badge variant="outline" className="text-xs">
+                    <Badge variant="outline" className="text-xs px-1.5 py-0.5">
                       {server.language}
                     </Badge>
                   </div>
@@ -376,9 +376,9 @@ export function ServerSelectionStep({
           </div>
 
           {filteredServers.length === 0 && (
-            <div className="text-center py-12">
-              <Server className="w-12 h-12 text-slate-600 mx-auto mb-4" />
-              <p className="text-slate-400">
+            <div className="text-center py-8">
+              <Server className="w-10 h-10 text-slate-600 mx-auto mb-3" />
+              <p className="text-slate-400 text-sm">
                 No servers found matching your criteria.
               </p>
             </div>
@@ -386,11 +386,11 @@ export function ServerSelectionStep({
 
           {/* Selection Summary */}
           {selectedServers.length > 0 && (
-            <div className="bg-slate-700/30 rounded-lg p-4">
-              <h4 className="font-medium text-white mb-2">
+            <div className="bg-slate-700/30 rounded-lg p-3">
+              <h4 className="font-medium text-white mb-2 text-sm">
                 Selected Servers ({selectedServers.length})
               </h4>
-              <div className="flex flex-wrap gap-2">
+              <div className="flex flex-wrap gap-1.5">
                 {selectedServers.map((server) => {
                   const serverInfo = servers.find(
                     (s) => s.id === server.serverId
@@ -399,7 +399,7 @@ export function ServerSelectionStep({
                     <Badge
                       key={server.serverId}
                       variant="secondary"
-                      className="bg-purple-500/20 text-purple-200 border-purple-500/30"
+                      className="bg-purple-500/20 text-purple-200 border-purple-500/30 text-xs px-2 py-0.5"
                     >
                       {serverInfo?.icon} {server.serverName}
                     </Badge>
@@ -417,13 +417,13 @@ export function ServerSelectionStep({
                   {/* Header */}
                   {(!mcpConfigLoaded || showUploadSection) && (
                     <div className="text-center space-y-2">
-                      <AlertCircle className="w-12 h-12 text-blue-400 mx-auto" />
-                      <h3 className="text-lg font-semibold text-white">
+                      <AlertCircle className="w-10 h-10 text-blue-400 mx-auto" />
+                      <h3 className="text-base font-semibold text-white">
                         {showUploadSection
                           ? "Re-upload your mcp.json configuration"
                           : "Upload your mcp.json configuration"}
                       </h3>
-                      <p className="text-sm text-slate-400">
+                      <p className="text-xs text-slate-400">
                         Upload your mcp.json to validate which source servers
                         are configured and get setup instructions for missing
                         ones.
@@ -600,10 +600,10 @@ export function ServerSelectionStep({
             <Button
               onClick={onNext}
               disabled={!canProceed}
-              className="flex items-center gap-2"
+              className="flex items-center gap-2 text-sm h-9"
             >
               Next: Select Tools
-              <ArrowRight className="w-4 h-4" />
+              <ArrowRight className="w-3.5 h-3.5" />
             </Button>
           </div>
         </CardContent>

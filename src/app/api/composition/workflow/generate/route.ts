@@ -4,6 +4,7 @@ import { ObjectId } from "mongodb";
 import { workflowAnalysisService } from "@/services/workflowAnalysisService";
 import { serverService } from "@/services/server-service";
 import type { SelectedServer, SelectedTool } from "@/types/custom-server";
+import { auth } from "@/auth";
 
 // Import server generation functions from custom-servers route
 // These are the same functions used in /api/custom-servers
@@ -144,6 +145,10 @@ function generateMcpConfig(config: {
 
 export async function POST(request: NextRequest) {
   try {
+    // Get user session for LLM configuration
+    const session = await auth();
+    const userId = session?.user?.id;
+
     const body = await request.json();
     const {
       description,
@@ -177,11 +182,13 @@ export async function POST(request: NextRequest) {
 
     // Re-analyze to get fresh recommendations using AI
     const intent = await workflowAnalysisService.analyzeIntentWithAI(
-      description
+      description,
+      userId
     );
     let recommendations = await workflowAnalysisService.recommendTools(
       intent,
-      allServers
+      allServers,
+      userId
     );
 
     // Filter to only selected recommendations if provided

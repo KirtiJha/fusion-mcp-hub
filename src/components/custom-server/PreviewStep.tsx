@@ -103,56 +103,56 @@ app.listen(PORT, () => {
   };
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-4">
       <Card className="bg-slate-800/50 border-slate-700">
-        <CardHeader>
-          <CardTitle className="text-white flex items-center gap-2">
-            <Eye className="w-5 h-5 text-purple-400" />
+        <CardHeader className="pb-3">
+          <CardTitle className="text-white flex items-center gap-2 text-base">
+            <Eye className="w-4 h-4 text-purple-400" />
             Preview Your Custom Server
           </CardTitle>
-          <p className="text-slate-400">
+          <p className="text-slate-400 text-sm">
             Review your custom MCP server configuration before deployment.
           </p>
         </CardHeader>
-        <CardContent className="space-y-6">
+        <CardContent className="space-y-4">
           {/* Server Overview */}
-          <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-            <div className="space-y-4">
-              <h3 className="text-lg font-semibold text-white flex items-center gap-2">
-                <Server className="w-5 h-5" />
+          <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
+            <div className="space-y-3">
+              <h3 className="text-base font-semibold text-white flex items-center gap-2">
+                <Server className="w-4 h-4" />
                 Server Details
               </h3>
 
               <div
-                className={`p-4 rounded-lg bg-gradient-to-r ${config.color}`}
+                className={`p-3 rounded-lg bg-gradient-to-r ${config.color}`}
               >
-                <div className="flex items-center gap-3 text-white">
-                  <span className="text-2xl">{config.icon}</span>
+                <div className="flex items-center gap-2.5 text-white">
+                  <span className="text-xl">{config.icon}</span>
                   <div>
-                    <h4 className="font-bold text-lg">{config.name}</h4>
-                    <p className="text-white/80 text-sm">{config.category}</p>
+                    <h4 className="font-bold text-base">{config.name}</h4>
+                    <p className="text-white/80 text-xs">{config.category}</p>
                   </div>
                 </div>
               </div>
 
-              <div className="bg-slate-700/30 p-4 rounded-lg">
-                <p className="text-slate-300 text-sm leading-relaxed">
+              <div className="bg-slate-700/30 p-3 rounded-lg">
+                <p className="text-slate-300 text-xs leading-relaxed">
                   {config.description}
                 </p>
               </div>
 
-              <div className="grid grid-cols-2 gap-4">
-                <div className="bg-slate-700/30 p-3 rounded-lg text-center">
-                  <p className="text-2xl font-bold text-purple-400">
+              <div className="grid grid-cols-2 gap-3">
+                <div className="bg-slate-700/30 p-2.5 rounded-lg text-center">
+                  <p className="text-xl font-bold text-purple-400">
                     {selectedServers.length}
                   </p>
-                  <p className="text-slate-400 text-sm">Source Servers</p>
+                  <p className="text-slate-400 text-xs">Source Servers</p>
                 </div>
-                <div className="bg-slate-700/30 p-3 rounded-lg text-center">
-                  <p className="text-2xl font-bold text-purple-400">
+                <div className="bg-slate-700/30 p-2.5 rounded-lg text-center">
+                  <p className="text-xl font-bold text-purple-400">
                     {totalTools}
                   </p>
-                  <p className="text-slate-400 text-sm">Selected Tools</p>
+                  <p className="text-slate-400 text-xs">Selected Tools</p>
                 </div>
               </div>
             </div>
@@ -208,12 +208,12 @@ app.listen(PORT, () => {
           <Separator className="bg-slate-600" />
 
           {/* Selected Servers and Tools */}
-          <div className="space-y-4">
-            <h3 className="text-lg font-semibold text-white">
+          <div className="space-y-3">
+            <h3 className="text-base font-semibold text-white">
               Selected Servers & Tools
             </h3>
 
-            <div className="space-y-3">
+            <div className="space-y-2.5">
               {config.selectedServers.map((serverConfig) => {
                 const server = servers.find(
                   (s) => s.id === serverConfig.serverId
@@ -223,23 +223,23 @@ app.listen(PORT, () => {
                 return (
                   <div
                     key={server.id}
-                    className="bg-slate-700/30 p-4 rounded-lg"
+                    className="bg-slate-700/30 p-3 rounded-lg"
                   >
-                    <div className="flex items-center justify-between mb-3">
-                      <div className="flex items-center gap-3">
-                        <span className="text-xl">{server.icon}</span>
+                    <div className="flex items-center justify-between mb-2">
+                      <div className="flex items-center gap-2.5">
+                        <span className="text-lg">{server.icon}</span>
                         <div>
-                          <h4 className="font-semibold text-white">
+                          <h4 className="font-semibold text-white text-sm">
                             {server.name}
                           </h4>
-                          <p className="text-slate-400 text-sm">
+                          <p className="text-slate-400 text-xs">
                             {server.category}
                           </p>
                         </div>
                       </div>
-                      <div className="flex items-center gap-2">
-                        <Badge variant="secondary">
-                          {serverConfig.tools.length} tools selected
+                      <div className="flex items-center gap-1.5">
+                        <Badge variant="secondary" className="text-xs px-1.5 py-0.5">
+                          {serverConfig.tools.length} tools
                         </Badge>
                         {(server.hostingType === "remote" ||
                           server.hostingType === "both") && (
@@ -259,7 +259,7 @@ app.listen(PORT, () => {
                         <Badge
                           key={tool.name}
                           variant="outline"
-                          className="text-xs"
+                          className="text-xs px-1.5 py-0.5"
                         >
                           {tool.name}
                         </Badge>
@@ -274,34 +274,34 @@ app.listen(PORT, () => {
           <Separator className="bg-slate-600" />
 
           {/* Generated Code Preview */}
-          <div className="space-y-4">
+          <div className="space-y-3">
             <div className="flex items-center justify-between">
-              <h3 className="text-lg font-semibold text-white flex items-center gap-2">
-                <Code className="w-5 h-5" />
+              <h3 className="text-base font-semibold text-white flex items-center gap-2">
+                <Code className="w-4 h-4" />
                 Generated Server Code
               </h3>
               <Button
                 variant="outline"
                 size="sm"
                 onClick={copyCode}
-                className="flex items-center gap-2"
+                className="flex items-center gap-1.5 text-xs h-8"
               >
                 {copiedCode ? (
                   <>
-                    <Check className="w-4 h-4" />
+                    <Check className="w-3.5 h-3.5" />
                     Copied!
                   </>
                 ) : (
                   <>
-                    <Copy className="w-4 h-4" />
+                    <Copy className="w-3.5 h-3.5" />
                     Copy Code
                   </>
                 )}
               </Button>
             </div>
 
-            <div className="bg-slate-900 border border-slate-700 rounded-lg p-4 max-h-64 overflow-y-auto">
-              <pre className="text-slate-300 text-sm">
+            <div className="bg-slate-900 border border-slate-700 rounded-lg p-3 max-h-64 overflow-y-auto">
+              <pre className="text-slate-300 text-xs">
                 <code>{generateServerCode()}</code>
               </pre>
             </div>
@@ -312,14 +312,14 @@ app.listen(PORT, () => {
             <Button
               variant="outline"
               onClick={onBack}
-              className="flex items-center gap-2"
+              className="flex items-center gap-2 text-sm h-9"
             >
-              <ArrowLeft className="w-4 h-4" />
+              <ArrowLeft className="w-3.5 h-3.5" />
               Back
             </Button>
-            <Button onClick={onNext} className="flex items-center gap-2">
+            <Button onClick={onNext} className="flex items-center gap-2 text-sm h-9">
               Create Server
-              <ArrowRight className="w-4 h-4" />
+              <ArrowRight className="w-3.5 h-3.5" />
             </Button>
           </div>
         </CardContent>

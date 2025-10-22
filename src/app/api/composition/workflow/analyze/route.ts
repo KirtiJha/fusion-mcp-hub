@@ -1,9 +1,14 @@
 import { NextRequest, NextResponse } from "next/server";
 import { workflowAnalysisService } from "@/services/workflowAnalysisService";
 import { serverService } from "@/services/server-service";
+import { auth } from "@/auth";
 
 export async function POST(request: NextRequest) {
   try {
+    // Get user session for LLM configuration
+    const session = await auth();
+    const userId = session?.user?.id;
+
     const body = await request.json();
     const { description } = body;
 
@@ -30,15 +35,17 @@ export async function POST(request: NextRequest) {
     // Fetch all servers from MongoDB
     const { servers } = await serverService.getAllServers({ limit: 100 });
 
-    // Analyze the intent using AI (falls back to pattern matching if WatsonX not configured)
+    // Analyze the intent using AI (falls back to pattern matching if no LLM configured)
     const intent = await workflowAnalysisService.analyzeIntentWithAI(
-      description
+      description,
+      userId
     );
 
     // Get tool recommendations
     const recommendations = await workflowAnalysisService.recommendTools(
       intent,
-      servers
+      servers,
+      userId
     );
 
     // Generate complete workflow
