@@ -1,18 +1,29 @@
 "use client";
 
+import Link from "next/link";
 import {
   Github,
   ExternalLink,
   Mail,
   Globe,
   Code,
-  Database,
-  Bot,
   Heart,
   ArrowUp,
+  ChevronDown,
+  Layers,
+  BookOpen,
+  Wrench,
 } from "lucide-react";
 import { Logo } from "@/components/Logo";
-import { MotionDiv, MotionButton } from "@/lib/motion";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuLabel,
+  DropdownMenuSeparator,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
+import { Button } from "@/components/ui/button";
 
 export function Footer() {
   const scrollToTop = () => {
@@ -21,21 +32,20 @@ export function Footer() {
 
   const footerLinks = {
     product: [
-      { name: "MCP Servers", href: "/servers" },
-      { name: "Documentation", href: "/docs" },
-      { name: "Custom Server Builder", href: "/custom-server" },
-      { name: "Server Composition", href: "/composition" },
+      { name: "MCP Servers", href: "/", icon: Layers },
+      { name: "Documentation", href: "/docs", icon: BookOpen },
+      { name: "Custom Server Builder", href: "/custom-server", icon: Wrench },
+      { name: "Server Composition", href: "/composition", icon: Code },
     ],
     resources: [
       {
-        name: "GitHub",
+        name: "GitHub Repository",
         href: "https://github.com/ibm/fusion-mcp-hub",
         icon: Github,
         external: true,
       },
       { name: "About Us", href: "/about", icon: Globe },
       { name: "Support", href: "/support", icon: Mail },
-      { name: "Documentation", href: "/docs", icon: Code },
     ],
     technologies: [
       {
@@ -58,180 +68,159 @@ export function Footer() {
   };
 
   return (
-    <footer className="relative overflow-hidden">
-      {/* Background gradient */}
-      <div className="absolute inset-0 bg-gradient-to-t from-slate-900/60 to-slate-800/20 backdrop-blur-xl" />
-
-      <div className="relative">
-        {/* Main footer content */}
-        <div className="max-w-6xl mx-auto px-4 py-8">
-          <div className="grid grid-cols-1 lg:grid-cols-4 gap-6 mb-6">
-            {/* Brand section */}
-            <div className="lg:col-span-1">
-              <MotionDiv
-                initial={{ opacity: 0, y: 20 }}
-                whileInView={{ opacity: 1, y: 0 }}
-                transition={{ duration: 0.6 }}
-                viewport={{ once: true }}
-                className="space-y-4"
-              >
-                <div className="flex items-center space-x-3">
-                  <Logo size="sm" animated={false} />
-                  <div>
-                    <h3 className="text-lg font-bold text-white">
-                      <span className="text-white">Fu</span>
-                      <span className="text-gradient">sion</span>
-                    </h3>
-                    <p className="text-xs text-blue-300">MCP Hub</p>
-                  </div>
-                </div>
-                <p className="text-sm text-gray-400 leading-relaxed">
-                  Your comprehensive hub for Model Context Protocol servers.
-                </p>
-                <div className="flex space-x-3">
-                  {[
-                    { icon: Code, color: "text-blue-400" },
-                    { icon: Database, color: "text-green-400" },
-                    { icon: Bot, color: "text-purple-400" },
-                  ].map((item, index) => (
-                    <MotionDiv
-                      key={index}
-                      whileHover={{ scale: 1.1, rotate: 5 }}
-                      className={`w-8 h-8 rounded-lg bg-gradient-to-br from-slate-700/40 to-slate-800/40 backdrop-blur-sm shadow-lg flex items-center justify-center cursor-pointer ${item.color}`}
-                    >
-                      <item.icon className="w-4 h-4" />
-                    </MotionDiv>
-                  ))}
-                </div>
-              </MotionDiv>
-            </div>
-
-            {/* Links sections */}
-            <div className="lg:col-span-3 grid grid-cols-1 md:grid-cols-3 gap-6">
-              {/* Product links */}
-              <MotionDiv
-                initial={{ opacity: 0, y: 20 }}
-                whileInView={{ opacity: 1, y: 0 }}
-                transition={{ duration: 0.6, delay: 0.1 }}
-                viewport={{ once: true }}
-              >
-                <h4 className="text-sm font-semibold text-white mb-4">
-                  Product
-                </h4>
-                <ul className="space-y-2">
-                  {footerLinks.product.map((link, index) => (
-                    <li key={index}>
-                      <a
-                        href={link.href}
-                        className="text-sm text-gray-400 hover:text-white transition-colors duration-200 flex items-center group"
-                      >
-                        {link.name}
-                      </a>
-                    </li>
-                  ))}
-                </ul>
-              </MotionDiv>
-
-              {/* Resources links */}
-              <MotionDiv
-                initial={{ opacity: 0, y: 20 }}
-                whileInView={{ opacity: 1, y: 0 }}
-                transition={{ duration: 0.6, delay: 0.2 }}
-                viewport={{ once: true }}
-              >
-                <h4 className="text-sm font-semibold text-white mb-4">
-                  Resources
-                </h4>
-                <ul className="space-y-2">
-                  {footerLinks.resources.map((link, index) => (
-                    <li key={index}>
-                      <a
-                        href={link.href}
-                        target={link.external ? "_blank" : undefined}
-                        rel={link.external ? "noopener noreferrer" : undefined}
-                        className="text-sm text-gray-400 hover:text-white transition-colors duration-200 flex items-center group"
-                      >
-                        {link.icon && <link.icon className="w-3 h-3 mr-2" />}
-                        {link.name}
-                        {link.external && (
-                          <ExternalLink className="w-3 h-3 ml-1 opacity-0 group-hover:opacity-100 transition-opacity" />
-                        )}
-                      </a>
-                    </li>
-                  ))}
-                </ul>
-              </MotionDiv>
-
-              {/* Technologies links */}
-              <MotionDiv
-                initial={{ opacity: 0, y: 20 }}
-                whileInView={{ opacity: 1, y: 0 }}
-                transition={{ duration: 0.6, delay: 0.3 }}
-                viewport={{ once: true }}
-              >
-                <h4 className="text-sm font-semibold text-white mb-4">
-                  Technologies
-                </h4>
-                <ul className="space-y-2">
-                  {footerLinks.technologies.map((link, index) => (
-                    <li key={index}>
-                      <a
-                        href={link.href}
-                        target={link.external ? "_blank" : undefined}
-                        rel={link.external ? "noopener noreferrer" : undefined}
-                        className="text-sm text-gray-400 hover:text-white transition-colors duration-200 flex items-center group"
-                      >
-                        {link.name}
-                        {link.external && (
-                          <ExternalLink className="w-3 h-3 ml-1 opacity-0 group-hover:opacity-100 transition-opacity" />
-                        )}
-                      </a>
-                    </li>
-                  ))}
-                </ul>
-              </MotionDiv>
-            </div>
-          </div>
-
-          {/* Separator */}
-          <div className="border-t border-slate-700/30 pt-4">
-            <div className="flex flex-col md:flex-row justify-between items-center space-y-3 md:space-y-0">
-              {/* Copyright */}
-              <MotionDiv
-                initial={{ opacity: 0 }}
-                whileInView={{ opacity: 1 }}
-                transition={{ duration: 0.6, delay: 0.4 }}
-                viewport={{ once: true }}
-                className="flex items-center space-x-2 text-sm text-gray-500"
-              >
-                <span>© 2025 Fusion MCP Hub.</span>
-                <span className="flex items-center">
-                  Built with <Heart className="w-3 h-3 mx-1 text-red-400" /> for
-                  developers.
+    <footer className="border-t border-slate-800/50 backdrop-blur-xl bg-slate-950/80">
+      <div className="max-w-7xl mx-auto px-4">
+        <div className="flex flex-wrap items-center justify-between py-3 gap-4">
+          {/* Left side - Logo and copyright */}
+          <div className="flex items-center gap-6">
+            <Link href="/" className="flex items-center gap-2 group">
+              <Logo size="sm" animated={false} />
+              <div className="flex flex-col">
+                <span className="text-sm font-semibold text-white group-hover:text-blue-400 transition-colors">
+                  Fusion <span className="text-blue-400">MCP Hub</span>
                 </span>
-              </MotionDiv>
-
-              {/* Scroll to top button */}
-              <MotionButton
-                initial={{ opacity: 0 }}
-                whileInView={{ opacity: 1 }}
-                transition={{ duration: 0.6, delay: 0.5 }}
-                viewport={{ once: true }}
-                whileHover={{ scale: 1.05 }}
-                whileTap={{ scale: 0.95 }}
-                onClick={scrollToTop}
-                className="bg-gradient-to-r from-slate-800/60 to-slate-700/60 hover:from-slate-700/80 hover:to-slate-600/80 backdrop-blur-sm shadow-lg rounded-lg px-3 py-2 text-gray-400 hover:text-white transition-all duration-200 flex items-center space-x-2"
-              >
-                <ArrowUp className="w-4 h-4" />
-                <span className="text-sm">Back to top</span>
-              </MotionButton>
+              </div>
+            </Link>
+            <div className="hidden md:flex items-center text-xs text-slate-500">
+              <span>© 2025</span>
+              <span className="mx-2">•</span>
+              <span className="flex items-center gap-1">
+                Built with <Heart className="w-3 h-3 text-red-400" /> for
+                developers
+              </span>
             </div>
           </div>
+
+          {/* Center - Navigation dropdowns */}
+          <div className="flex items-center gap-2">
+            {/* Product Dropdown */}
+            <DropdownMenu>
+              <DropdownMenuTrigger asChild>
+                <Button
+                  variant="ghost"
+                  size="sm"
+                  className="text-slate-400 hover:text-white hover:bg-slate-800/60 h-8 text-xs"
+                >
+                  Product
+                  <ChevronDown className="ml-1 h-3 w-3" />
+                </Button>
+              </DropdownMenuTrigger>
+              <DropdownMenuContent
+                align="center"
+                className="w-56 bg-slate-900/95 backdrop-blur-xl border-slate-700"
+              >
+                <DropdownMenuLabel className="text-slate-400 text-xs">
+                  Product
+                </DropdownMenuLabel>
+                <DropdownMenuSeparator className="bg-slate-700" />
+                {footerLinks.product.map((link, index) => (
+                  <DropdownMenuItem key={index} asChild>
+                    <Link
+                      href={link.href}
+                      className="flex items-center cursor-pointer text-slate-300 hover:text-white hover:bg-slate-800/60"
+                    >
+                      <link.icon className="w-4 h-4 mr-2 text-blue-400" />
+                      <span className="text-sm">{link.name}</span>
+                    </Link>
+                  </DropdownMenuItem>
+                ))}
+              </DropdownMenuContent>
+            </DropdownMenu>
+
+            {/* Resources Dropdown */}
+            <DropdownMenu>
+              <DropdownMenuTrigger asChild>
+                <Button
+                  variant="ghost"
+                  size="sm"
+                  className="text-slate-400 hover:text-white hover:bg-slate-800/60 h-8 text-xs"
+                >
+                  Resources
+                  <ChevronDown className="ml-1 h-3 w-3" />
+                </Button>
+              </DropdownMenuTrigger>
+              <DropdownMenuContent
+                align="center"
+                className="w-56 bg-slate-900/95 backdrop-blur-xl border-slate-700"
+              >
+                <DropdownMenuLabel className="text-slate-400 text-xs">
+                  Resources
+                </DropdownMenuLabel>
+                <DropdownMenuSeparator className="bg-slate-700" />
+                {footerLinks.resources.map((link, index) => (
+                  <DropdownMenuItem key={index} asChild>
+                    <a
+                      href={link.href}
+                      target={link.external ? "_blank" : undefined}
+                      rel={link.external ? "noopener noreferrer" : undefined}
+                      className="flex items-center cursor-pointer text-slate-300 hover:text-white hover:bg-slate-800/60"
+                    >
+                      <link.icon className="w-4 h-4 mr-2 text-green-400" />
+                      <span className="text-sm">{link.name}</span>
+                      {link.external && (
+                        <ExternalLink className="w-3 h-3 ml-auto text-slate-500" />
+                      )}
+                    </a>
+                  </DropdownMenuItem>
+                ))}
+              </DropdownMenuContent>
+            </DropdownMenu>
+
+            {/* Technologies Dropdown */}
+            <DropdownMenu>
+              <DropdownMenuTrigger asChild>
+                <Button
+                  variant="ghost"
+                  size="sm"
+                  className="text-slate-400 hover:text-white hover:bg-slate-800/60 h-8 text-xs"
+                >
+                  Technologies
+                  <ChevronDown className="ml-1 h-3 w-3" />
+                </Button>
+              </DropdownMenuTrigger>
+              <DropdownMenuContent
+                align="center"
+                className="w-64 bg-slate-900/95 backdrop-blur-xl border-slate-700"
+              >
+                <DropdownMenuLabel className="text-slate-400 text-xs">
+                  Powered By
+                </DropdownMenuLabel>
+                <DropdownMenuSeparator className="bg-slate-700" />
+                {footerLinks.technologies.map((link, index) => (
+                  <DropdownMenuItem key={index} asChild>
+                    <a
+                      href={link.href}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="flex items-center cursor-pointer text-slate-300 hover:text-white hover:bg-slate-800/60"
+                    >
+                      <Code className="w-4 h-4 mr-2 text-purple-400" />
+                      <span className="text-sm">{link.name}</span>
+                      <ExternalLink className="w-3 h-3 ml-auto text-slate-500" />
+                    </a>
+                  </DropdownMenuItem>
+                ))}
+              </DropdownMenuContent>
+            </DropdownMenu>
+          </div>
+
+          {/* Right side - Back to top */}
+          <Button
+            onClick={scrollToTop}
+            variant="ghost"
+            size="sm"
+            className="text-slate-400 hover:text-white hover:bg-slate-800/60 h-8 text-xs gap-1"
+          >
+            <ArrowUp className="w-3 h-3" />
+            <span className="hidden sm:inline">Top</span>
+          </Button>
         </div>
 
-        {/* Decorative elements */}
-        <div className="absolute top-0 left-1/4 w-px h-full bg-gradient-to-b from-transparent via-white/10 to-transparent opacity-50" />
-        <div className="absolute top-0 right-1/4 w-px h-full bg-gradient-to-b from-transparent via-white/10 to-transparent opacity-50" />
+        {/* Mobile copyright */}
+        <div className="md:hidden pb-3 text-center text-xs text-slate-500 border-t border-slate-800/30 pt-2">
+          © 2025 • Built with <Heart className="inline w-3 h-3 text-red-400" />{" "}
+          for developers
+        </div>
       </div>
     </footer>
   );

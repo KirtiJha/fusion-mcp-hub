@@ -157,17 +157,18 @@ export function FeedbackButton() {
       {/* Floating Button */}
       <button
         onClick={() => setIsOpen(true)}
-        className="fixed bottom-6 right-6 z-50 group"
+        className="fixed bottom-4 right-4 z-50 group"
         aria-label="Give Feedback"
+        title="Give Feedback"
       >
         <div className="relative">
-          {/* Pulse animation */}
-          <div className="absolute inset-0 bg-blue-500 rounded-full opacity-75 animate-ping" />
+          {/* Pulse animation - only on hover */}
+          <div className="absolute inset-0 bg-blue-500 rounded-full opacity-0 group-hover:opacity-50 animate-pulse transition-opacity" />
 
           {/* Main button */}
-          <div className="relative flex items-center gap-2 bg-gradient-to-r from-blue-600 to-purple-600 hover:from-blue-700 hover:to-purple-700 text-white px-5 py-3 rounded-full shadow-lg hover:shadow-xl transition-all duration-300 transform hover:scale-105">
-            <MessageSquare className="w-5 h-5" />
-            <span className="font-medium hidden md:inline">Feedback</span>
+          <div className="relative flex items-center justify-center gap-1.5 bg-gradient-to-r from-blue-600 to-purple-600 hover:from-blue-700 hover:to-purple-700 text-white px-3 py-2 rounded-full shadow-md hover:shadow-lg transition-all duration-200 group-hover:scale-105">
+            <MessageSquare className="w-4 h-4" />
+            <span className="text-xs font-medium hidden sm:inline">Feedback</span>
           </div>
         </div>
       </button>
