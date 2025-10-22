@@ -11,6 +11,8 @@ import { ErrorBoundary } from "@/components/ErrorBoundary";
 import { Toaster } from "sonner";
 import NextAuthSessionProvider from "@/components/SessionProvider";
 import { auth } from "@/auth";
+import { SpeedInsights } from "@vercel/speed-insights/next";
+import { Analytics } from "@vercel/analytics/react";
 
 const inter = Inter({
   subsets: ["latin"],
@@ -84,6 +86,8 @@ export default async function RootLayout({
             <FeedbackButton />
           </div>
           <Toaster />
+          <SpeedInsights />
+          <Analytics />
         </NextAuthSessionProvider>
       </body>
     </html>
