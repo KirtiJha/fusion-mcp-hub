@@ -183,11 +183,14 @@ npx fusion-mcp-cli --help`,
         {
           title: "Authentication Commands",
           content:
-            "Manage authentication and API tokens for accessing your Fusion MCP Hub account.",
+            "Manage authentication and API tokens for accessing your Fusion MCP Hub account. The API URL is required to specify which deployment you're connecting to.",
           codeBlock: {
             language: "bash",
-            code: `# Login with API token
-fmcp auth login
+            code: `# Login with API token (URL required)
+fmcp auth login -u https://fusion-mcp-hub.vercel.app -t <your-token>
+
+# For local development
+fmcp auth login -u http://localhost:3000 -t <your-token>
 
 # Check authentication status
 fmcp auth status
