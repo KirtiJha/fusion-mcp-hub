@@ -86,9 +86,37 @@ export function ToolSelectionStep({
     server: MCPServer,
     selected: boolean
   ) => {
-    server.tools.forEach((tool: Tool) => {
-      handleToolSelect(serverId, tool, selected);
+    const updatedServers = selectedServers.map((s) => {
+      if (s.serverId === serverId) {
+        if (selected) {
+          // Select all tools - add tools that aren't already selected
+          const existingToolNames = new Set(s.tools.map((t) => t.name));
+          const newTools = server.tools
+            .filter((tool: Tool) => !existingToolNames.has(tool.name))
+            .map((tool: Tool) => ({
+              name: tool.name,
+              description: tool.description,
+              parameters: tool.parameters || [],
+              example: tool.example,
+              serverId,
+              serverName: s.serverName,
+            }));
+          return {
+            ...s,
+            tools: [...s.tools, ...newTools],
+          };
+        } else {
+          // Deselect all tools
+          return {
+            ...s,
+            tools: [],
+          };
+        }
+      }
+      return s;
     });
+
+    onSelectionChange(updatedServers);
   };
 
   const isToolSelected = (serverId: string, toolName: string): boolean => {
@@ -211,19 +239,21 @@ export function ToolSelectionStep({
                     value={server.id}
                     className="bg-gradient-to-br from-slate-800/40 to-slate-900/40 border border-slate-600 rounded-xl overflow-hidden hover:from-slate-700/60 hover:to-slate-800/60 transition-all"
                   >
-                    <AccordionTrigger className="px-6 py-4 hover:no-underline">
-                      <div className="flex items-center justify-between w-full pr-4">
-                        <div className="flex items-center gap-3">
-                          <span className="text-2xl">{server.icon}</span>
-                          <div className="text-left">
-                            <h3 className="font-semibold text-white">
-                              {server.name}
-                            </h3>
-                            <p className="text-slate-400 text-sm">
-                              {server.category}
-                            </p>
+                    <div className="px-6 py-4">
+                      <div className="flex items-center justify-between w-full">
+                        <AccordionTrigger className="flex-1 hover:no-underline py-0 pr-4">
+                          <div className="flex items-center gap-3">
+                            <span className="text-2xl">{server.icon}</span>
+                            <div className="text-left">
+                              <h3 className="font-semibold text-white">
+                                {server.name}
+                              </h3>
+                              <p className="text-slate-400 text-sm">
+                                {server.category}
+                              </p>
+                            </div>
                           </div>
-                        </div>
+                        </AccordionTrigger>
                         <div className="flex items-center gap-3">
                           <Badge variant="outline" className="text-slate-300">
                             {selectedToolsCount}/{server.tools.length} tools
@@ -238,7 +268,7 @@ export function ToolSelectionStep({
                                   !!checked
                                 )
                               }
-                              onClick={(e) => e.stopPropagation()}
+                              className="border-slate-400 data-[state=unchecked]:border-slate-400 data-[state=unchecked]:bg-slate-700/50"
                             />
                             <span className="text-sm text-slate-400">
                               Select All
@@ -246,7 +276,7 @@ export function ToolSelectionStep({
                           </div>
                         </div>
                       </div>
-                    </AccordionTrigger>
+                    </div>
                     <AccordionContent className="px-6 pb-4">
                       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3">
                         {server.tools
@@ -281,7 +311,7 @@ export function ToolSelectionStep({
                                   <Checkbox
                                     checked={isSelected}
                                     onChange={() => {}}
-                                    className="mt-1"
+                                    className="mt-1 border-slate-400 data-[state=unchecked]:border-slate-400 data-[state=unchecked]:bg-slate-700/50"
                                   />
                                   <div className="flex-1 min-w-0">
                                     <h4 className="font-medium text-white text-sm truncate">

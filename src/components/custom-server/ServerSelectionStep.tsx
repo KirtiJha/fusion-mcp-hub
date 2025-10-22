@@ -339,7 +339,7 @@ export function ServerSelectionStep({
                         onCheckedChange={(checked: boolean) =>
                           onServerSelect(server, checked)
                         }
-                        className="border-slate-500"
+                        className="border-slate-400 data-[state=unchecked]:border-slate-400 data-[state=unchecked]:bg-slate-700/50"
                       />
                     </div>
                     <Badge
