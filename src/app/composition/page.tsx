@@ -2,7 +2,7 @@
 
 import { useState, useEffect, useMemo } from "react";
 import { useSession } from "next-auth/react";
-import { MotionDiv,AnimatePresence } from "@/lib/motion";
+import { MotionDiv, AnimatePresence } from "@/lib/motion";
 import {
   Card,
   CardContent,
@@ -821,14 +821,14 @@ export default function SmartCompositionPage() {
                 <Sparkles className="w-4 h-4 mr-2" />
                 Smart Server Composition Engine
               </div>
-              <h1 className="text-3xl md:text-4xl font-bold text-white mb-4">
+              <h1 className="text-4xl md:text-5xl font-bold text-white mb-6">
                 Intelligent MCP Workflow
                 <span className="bg-gradient-to-r from-blue-400 to-purple-400 bg-clip-text text-transparent">
                   {" "}
                   Builder
                 </span>
               </h1>
-              <p className="text-lg text-slate-300 max-w-3xl mx-auto">
+              <p className="text-xl text-slate-300 max-w-3xl mx-auto">
                 Create powerful development workflows by intelligently combining
                 MCP servers. Get AI-powered recommendations, conflict detection,
                 and ready-to-use templates.
@@ -852,11 +852,11 @@ export default function SmartCompositionPage() {
                         </div>
                       </div>
                       <div className="flex-1">
-                        <h3 className="text-base font-semibold text-white mb-2 flex items-center gap-2">
-                          <Sparkles className="w-4 h-4 text-blue-400" />
+                        <h3 className="text-lg font-semibold text-white mb-2 flex items-center gap-2">
+                          <Sparkles className="w-5 h-5 text-blue-400" />
                           AI-Powered Smart Composition
                         </h3>
-                        <p className="text-sm text-slate-300 mb-3">
+                        <p className="text-slate-300 mb-3">
                           Smart Composition uses AI to analyze your workflow
                           requirements and recommend the best MCP servers and
                           tools. For optimal results, configure your preferred

@@ -290,10 +290,10 @@ function CustomServerPage() {
         <div className="container mx-auto px-4 py-8">
           {/* Header */}
           <div className="text-center mb-8">
-            <h1 className="text-3xl font-bold text-white mb-4">
+            <h1 className="text-4xl font-bold text-white mb-4">
               Custom MCP Server Builder
             </h1>
-            <p className="text-base text-slate-300 max-w-2xl mx-auto mb-6">
+            <p className="text-xl text-slate-300 max-w-2xl mx-auto mb-6">
               Create your own custom MCP server by selecting specific tools from
               multiple servers and packaging them as a unified solution.
             </p>
@@ -344,7 +344,7 @@ function CustomServerPage() {
                             }
                           >
                             <div
-                              className={`w-10 h-10 rounded-full flex items-center justify-center mb-2 border-2 transition-all ${
+                              className={`w-12 h-12 rounded-full flex items-center justify-center mb-2 border-2 transition-all ${
                                 status === "completed"
                                   ? "bg-green-500 border-green-500 text-white"
                                   : status === "current"
@@ -353,9 +353,9 @@ function CustomServerPage() {
                               }`}
                             >
                               {status === "completed" ? (
-                                <CheckCircle className="w-5 h-5" />
+                                <CheckCircle className="w-6 h-6" />
                               ) : (
-                                <Icon className="w-5 h-5" />
+                                <Icon className="w-6 h-6" />
                               )}
                             </div>
                             <div className="text-center">

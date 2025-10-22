@@ -40,10 +40,10 @@ function SettingsContent() {
         <section className="pt-24 pb-12">
           <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
             <div className="text-center mb-12">
-              <h1 className="text-3xl md:text-4xl font-bold text-white mb-4">
+              <h1 className="text-4xl md:text-5xl font-bold text-white mb-4">
                 Settings
               </h1>
-              <p className="text-slate-400 text-base">
+              <p className="text-slate-400 text-lg">
                 Manage your account settings and preferences
               </p>
             </div>

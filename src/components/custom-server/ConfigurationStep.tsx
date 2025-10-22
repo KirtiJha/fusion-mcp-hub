@@ -169,27 +169,27 @@ export function ConfigurationStep({
   };
 
   return (
-    <div className="space-y-4">
+    <div className="space-y-6">
       <Card className="bg-slate-800/50 border-slate-700">
-        <CardHeader className="pb-3">
-          <CardTitle className="text-white flex items-center gap-2 text-base">
-            <Settings className="w-4 h-4 text-purple-400" />
+        <CardHeader>
+          <CardTitle className="text-white flex items-center gap-2">
+            <Settings className="w-5 h-5 text-purple-400" />
             Configure Your Custom Server
           </CardTitle>
-          <p className="text-slate-400 text-sm">
+          <p className="text-slate-400">
             Set up the basic configuration for your custom MCP server.
           </p>
         </CardHeader>
-        <CardContent className="space-y-4">
-          <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
+        <CardContent className="space-y-6">
+          <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
             {/* Basic Information */}
-            <div className="space-y-3">
-              <h3 className="text-base font-semibold text-white">
+            <div className="space-y-4">
+              <h3 className="text-lg font-semibold text-white">
                 Basic Information
               </h3>
 
-              <div className="space-y-1.5">
-                <Label htmlFor="server-name" className="text-slate-300 text-sm">
+              <div className="space-y-2">
+                <Label htmlFor="server-name" className="text-slate-300">
                   Server Name *
                 </Label>
                 <Input
@@ -197,17 +197,17 @@ export function ConfigurationStep({
                   placeholder="My Custom MCP Server"
                   value={config.name || ""}
                   onChange={(e) => handleInputChange("name", e.target.value)}
-                  className={`bg-slate-700 border-slate-600 text-white text-sm h-9 ${
+                  className={`bg-slate-700 border-slate-600 text-white ${
                     errors.name ? "border-red-500" : ""
                   }`}
                 />
                 {errors.name && (
-                  <p className="text-xs text-red-400">{errors.name}</p>
+                  <p className="text-sm text-red-400">{errors.name}</p>
                 )}
               </div>
 
-              <div className="space-y-1.5">
-                <Label htmlFor="description" className="text-slate-300 text-sm">
+              <div className="space-y-2">
+                <Label htmlFor="description" className="text-slate-300">
                   Description *
                 </Label>
                 <Textarea
@@ -217,17 +217,17 @@ export function ConfigurationStep({
                   onChange={(e) =>
                     handleInputChange("description", e.target.value)
                   }
-                  className={`bg-slate-700 border-slate-600 text-white text-sm min-h-20 ${
+                  className={`bg-slate-700 border-slate-600 text-white min-h-20 ${
                     errors.description ? "border-red-500" : ""
                   }`}
                 />
                 {errors.description && (
-                  <p className="text-xs text-red-400">{errors.description}</p>
+                  <p className="text-sm text-red-400">{errors.description}</p>
                 )}
               </div>
 
-              <div className="space-y-1.5">
-                <Label htmlFor="category" className="text-slate-300 text-sm">
+              <div className="space-y-2">
+                <Label htmlFor="category" className="text-slate-300">
                   Category
                 </Label>
                 <Select
@@ -236,7 +236,7 @@ export function ConfigurationStep({
                     handleInputChange("category", value)
                   }
                 >
-                  <SelectTrigger className="bg-slate-700 border-slate-600 text-white text-sm h-9">
+                  <SelectTrigger className="bg-slate-700 border-slate-600 text-white">
                     <SelectValue placeholder="Select category" />
                   </SelectTrigger>
                   <SelectContent className="bg-slate-800 border-slate-600">
@@ -251,23 +251,23 @@ export function ConfigurationStep({
             </div>
 
             {/* Appearance */}
-            <div className="space-y-3">
-              <h3 className="text-base font-semibold text-white">Appearance</h3>
+            <div className="space-y-4">
+              <h3 className="text-lg font-semibold text-white">Appearance</h3>
 
-              <div className="space-y-1.5">
-                <Label htmlFor="icon" className="text-slate-300 text-sm">
+              <div className="space-y-2">
+                <Label htmlFor="icon" className="text-slate-300">
                   Icon
                 </Label>
                 <Select
                   value={config.icon || "🔧"}
                   onValueChange={(value) => handleInputChange("icon", value)}
                 >
-                  <SelectTrigger className="bg-slate-700 border-slate-600 text-white text-sm h-9">
+                  <SelectTrigger className="bg-slate-700 border-slate-600 text-white">
                     <SelectValue placeholder="Select icon" />
                   </SelectTrigger>
                   <SelectContent className="bg-slate-800 border-slate-600">
                     {ICON_OPTIONS.map((icon) => (
-                      <SelectItem key={icon.value} value={icon.value} className="text-sm">
+                      <SelectItem key={icon.value} value={icon.value}>
                         {icon.label}
                       </SelectItem>
                     ))}
@@ -275,22 +275,22 @@ export function ConfigurationStep({
                 </Select>
               </div>
 
-              <div className="space-y-1.5">
-                <Label htmlFor="color" className="text-slate-300 text-sm">
+              <div className="space-y-2">
+                <Label htmlFor="color" className="text-slate-300">
                   Color Theme
                 </Label>
                 <Select
                   value={config.color || "from-purple-500 to-indigo-600"}
                   onValueChange={(value) => handleInputChange("color", value)}
                 >
-                  <SelectTrigger className="bg-slate-700 border-slate-600 text-white text-sm h-9">
+                  <SelectTrigger className="bg-slate-700 border-slate-600 text-white">
                     <SelectValue placeholder="Select color theme" />
                   </SelectTrigger>
                   <SelectContent className="bg-slate-800 border-slate-600">
                     {COLOR_OPTIONS.map((color) => (
-                      <SelectItem key={color.value} value={color.value} className="text-sm">
+                      <SelectItem key={color.value} value={color.value}>
                         <div className="flex items-center gap-2">
-                          <div className={`w-3 h-3 rounded ${color.preview}`} />
+                          <div className={`w-4 h-4 rounded ${color.preview}`} />
                           {color.label}
                         </div>
                       </SelectItem>
@@ -300,16 +300,16 @@ export function ConfigurationStep({
               </div>
 
               {/* Preview */}
-              <div className="p-3 bg-slate-700/30 rounded-lg">
-                <p className="text-xs text-slate-300 mb-2">Preview:</p>
+              <div className="p-4 bg-slate-700/30 rounded-lg">
+                <p className="text-sm text-slate-300 mb-2">Preview:</p>
                 <div
-                  className={`p-2.5 rounded-lg bg-gradient-to-r ${
+                  className={`p-3 rounded-lg bg-gradient-to-r ${
                     config.color || "from-purple-500 to-indigo-600"
                   }`}
                 >
                   <div className="flex items-center gap-2 text-white">
-                    <span className="text-lg">{config.icon || "🔧"}</span>
-                    <span className="font-semibold text-sm">
+                    <span className="text-xl">{config.icon || "🔧"}</span>
+                    <span className="font-semibold">
                       {config.name || "My Custom Server"}
                     </span>
                   </div>
@@ -487,17 +487,17 @@ export function ConfigurationStep({
         <Button
           variant="outline"
           onClick={onBack}
-          className="flex items-center gap-2 text-sm h-9"
+          className="flex items-center gap-2"
         >
-          <ArrowLeft className="w-3.5 h-3.5" />
+          <ArrowLeft className="w-4 h-4" />
           Back
         </Button>
         <Button
           onClick={validateAndProceed}
-          className="flex items-center gap-2 text-sm h-9"
+          className="flex items-center gap-2"
         >
           Next: Preview
-          <ArrowRight className="w-3.5 h-3.5" />
+          <ArrowRight className="w-4 h-4" />
         </Button>
       </div>
     </div>

@@ -59,10 +59,10 @@ export function Hero({ servers = [], isLoading = false }: HeroProps) {
             <div className="flex items-center justify-center mb-6">
               <Logo size="lg" animated={true} className="mr-4" />
               <div className="text-left">
-                <h1 className="text-3xl sm:text-4xl lg:text-5xl font-black leading-tight">
+                <h1 className="text-4xl sm:text-5xl lg:text-6xl font-black leading-tight">
                   <span className="text-white">Fu</span>
                   <span className="text-gradient">sion</span>
-                  <span className="block text-base sm:text-lg lg:text-xl font-light text-blue-400 mt-1">
+                  <span className="block text-lg sm:text-xl lg:text-2xl font-light text-blue-400 mt-1">
                     MCP Hub
                   </span>
                 </h1>
@@ -75,7 +75,7 @@ export function Hero({ servers = [], isLoading = false }: HeroProps) {
             initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.8, delay: 0.5 }}
-            className="text-base text-gray-300 max-w-3xl mx-auto mb-8 leading-relaxed text-center"
+            className="text-lg text-gray-300 max-w-3xl mx-auto mb-8 leading-relaxed text-center"
           >
             Your hub for{" "}
             <span className="text-blue-400 font-semibold">
