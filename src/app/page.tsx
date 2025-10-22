@@ -2,6 +2,7 @@ import { Hero } from "@/components/Hero";
 import { Footer } from "@/components/Footer";
 import { Navigation } from "@/components/navigation";
 import { ServerGrid } from "@/components/ServerGrid";
+import { CustomServerInstructions } from "@/components/CustomServerInstructions";
 import { getServers } from "@/lib/server-data";
 import { auth } from "@/auth";
 
@@ -17,9 +18,12 @@ export default async function Home() {
   return (
     <div className="min-h-screen bg-gray-950">
       <Navigation />
-      
+
       {/* Hero Section with server stats */}
       <Hero servers={servers} isLoading={false} />
+
+      {/* How to Use Custom Servers - Collapsible Instructions */}
+      <CustomServerInstructions />
 
       {/* Server Grid - Client Component for interactivity */}
       <ServerGrid initialServers={servers} initialSession={session} />
