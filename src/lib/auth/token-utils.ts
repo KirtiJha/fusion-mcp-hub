@@ -1,6 +1,6 @@
 import { NextRequest } from "next/server";
 import { getDatabase } from "@/lib/db/mongodb";
-import { decryptToken } from "@/lib/token-encryption";
+import { decryptToken, hashToken, isEncryptedToken } from "@/lib/token-encryption";
 
 export interface TokenVerificationResult {
   valid: boolean;
@@ -37,18 +37,25 @@ export async function verifyApiToken(
 
     let tokenDoc = null;
     
+    // Hash the incoming token for comparison with old hashed tokens
+    const hashedToken = hashToken(token);
+    
     // Check each token (both encrypted and old hashed tokens)
     for (const doc of tokens) {
-      try {
-        // Try to decrypt if it's an encrypted token
+      // Check if stored token is encrypted format
+      if (isEncryptedToken(doc.token)) {
+        // Try to decrypt and compare
         const decryptedToken = decryptToken(doc.token);
         if (decryptedToken && decryptedToken === token) {
           tokenDoc = doc;
           break;
         }
-      } catch {
-        // Skip tokens that can't be decrypted
-        continue;
+      } else {
+        // Old hashed token - compare hashes
+        if (doc.token === hashedToken) {
+          tokenDoc = doc;
+          break;
+        }
       }
     }
 
