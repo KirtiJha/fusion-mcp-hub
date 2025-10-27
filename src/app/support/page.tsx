@@ -1,34 +1,29 @@
 "use client";
 
-import { MotionDiv,MotionA } from "@/lib/motion";
+import { MotionDiv } from "@/lib/motion";
 import {
-  Mail,
   MessageCircle,
-  Github,
   BookOpen,
   HelpCircle,
   Zap,
+  Bug,
+  Lightbulb,
+  Users,
+  Sparkles,
 } from "lucide-react";
 import Link from "next/link";
 
 export default function SupportPage() {
   const supportChannels = [
     {
-      icon: Github,
-      title: "GitHub Issues",
+      icon: MessageCircle,
+      title: "Submit Feedback",
       description:
-        "Report bugs, request features, or contribute to the project",
-      link: "https://github.com/ibm/fusion-mcp-hub/issues",
-      color: "from-gray-600 to-gray-800",
-      external: true,
-    },
-    {
-      icon: Mail,
-      title: "Email Support",
-      description: "Get help from our support team via email",
-      link: "mailto:support@ibm.com",
+        "Share bugs, feature requests, questions, or general feedback directly through our feedback system",
+      link: "/settings?tab=feedback",
       color: "from-blue-600 to-blue-800",
       external: false,
+      badge: "Primary",
     },
     {
       icon: BookOpen,
@@ -39,12 +34,39 @@ export default function SupportPage() {
       external: false,
     },
     {
-      icon: MessageCircle,
-      title: "Community Forum",
-      description: "Join discussions with other developers",
+      icon: Users,
+      title: "Community Hub",
+      description: "Join discussions and get help from other developers",
       link: "/community",
       color: "from-green-600 to-green-800",
       external: false,
+    },
+  ];
+
+  const feedbackTypes = [
+    {
+      icon: Bug,
+      title: "Bug Reports",
+      description: "Report issues or unexpected behavior",
+      color: "text-red-400",
+    },
+    {
+      icon: Lightbulb,
+      title: "Feature Requests",
+      description: "Suggest new features or improvements",
+      color: "text-yellow-400",
+    },
+    {
+      icon: HelpCircle,
+      title: "Questions",
+      description: "Ask for help or clarification",
+      color: "text-blue-400",
+    },
+    {
+      icon: Sparkles,
+      title: "General Feedback",
+      description: "Share your thoughts and ideas",
+      color: "text-purple-400",
     },
   ];
 
@@ -65,14 +87,14 @@ export default function SupportPage() {
         "Yes! Use our Custom Server Builder to select tools from multiple servers and create your own composed server. You can download it as a ready-to-use package.",
     },
     {
-      question: "What authentication methods are supported?",
+      question: "How do I use the CLI (fmcp)?",
       answer:
-        "We support GitHub OAuth for enterprise authentication. Additional authentication methods may be available depending on your organization's setup.",
+        'The Fusion MCP CLI (fmcp) is designed exclusively for managing custom servers you create. Use commands like "fmcp pull", "fmcp push", and "fmcp config" to manage your custom servers. Note: The CLI does not work with community servers from the catalog.',
     },
     {
-      question: "How do I update my server configurations?",
+      question: "How do I report bugs or request features?",
       answer:
-        "You can manage your servers from the Admin panel or the Custom Server management page. Download updated configuration files as needed.",
+        "Use our feedback system by going to Settings → Feedback tab, or click the Submit Feedback button on this page. For community help, post in the Community Hub.",
     },
   ];
 
@@ -113,40 +135,78 @@ export default function SupportPage() {
             <Zap className="w-8 h-8 mr-3 text-yellow-400" />
             Get in Touch
           </h2>
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-6 mb-12">
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-6 mb-12">
             {supportChannels.map((channel, index) => (
-              <MotionA
+              <Link
                 key={index}
                 href={channel.link}
                 target={channel.external ? "_blank" : undefined}
                 rel={channel.external ? "noopener noreferrer" : undefined}
-                initial={{ opacity: 0, y: 20 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ delay: 0.3 + index * 0.1 }}
-                whileHover={{ scale: 1.02, y: -4 }}
-                className="group relative overflow-hidden bg-slate-800/50 border border-slate-700 rounded-xl p-6 hover:border-slate-600 transition-all"
               >
-                <div
-                  className={`absolute inset-0 bg-gradient-to-br ${channel.color} opacity-0 group-hover:opacity-10 transition-opacity`}
-                />
-                <div className="relative">
-                  <div className="flex items-start space-x-4">
-                    <div
-                      className={`p-3 rounded-lg bg-gradient-to-br ${channel.color}`}
-                    >
-                      <channel.icon className="w-6 h-6 text-white" />
-                    </div>
-                    <div className="flex-1">
-                      <h3 className="text-lg font-semibold text-white mb-2 group-hover:text-blue-400 transition-colors">
-                        {channel.title}
-                      </h3>
-                      <p className="text-sm text-gray-400">
-                        {channel.description}
-                      </p>
+                <MotionDiv
+                  initial={{ opacity: 0, y: 20 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  transition={{ delay: 0.3 + index * 0.1 }}
+                  whileHover={{ scale: 1.02, y: -4 }}
+                  className="group relative overflow-hidden bg-slate-800/50 border border-slate-700 rounded-xl p-6 hover:border-slate-600 transition-all"
+                >
+                  <div
+                    className={`absolute inset-0 bg-gradient-to-br ${channel.color} opacity-0 group-hover:opacity-10 transition-opacity`}
+                  />
+                  <div className="relative">
+                    {channel.badge && (
+                      <div className="absolute -top-2 -right-2 bg-gradient-to-r from-blue-600 to-purple-600 text-white text-xs font-bold px-2 py-1 rounded-full">
+                        {channel.badge}
+                      </div>
+                    )}
+                    <div className="flex items-start space-x-4">
+                      <div
+                        className={`p-3 rounded-lg bg-gradient-to-br ${channel.color}`}
+                      >
+                        <channel.icon className="w-6 h-6 text-white" />
+                      </div>
+                      <div className="flex-1">
+                        <h3 className="text-lg font-semibold text-white mb-2 group-hover:text-blue-400 transition-colors">
+                          {channel.title}
+                        </h3>
+                        <p className="text-sm text-gray-400">
+                          {channel.description}
+                        </p>
+                      </div>
                     </div>
                   </div>
-                </div>
-              </MotionA>
+                </MotionDiv>
+              </Link>
+            ))}
+          </div>
+        </MotionDiv>
+
+        {/* What Can You Submit Section */}
+        <MotionDiv
+          initial={{ opacity: 0, y: 20 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ delay: 0.6 }}
+          className="mb-12"
+        >
+          <h2 className="text-3xl font-bold text-white mb-8 flex items-center">
+            <MessageCircle className="w-8 h-8 mr-3 text-blue-400" />
+            What Can You Submit?
+          </h2>
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+            {feedbackTypes.map((type, index) => (
+              <MotionDiv
+                key={index}
+                initial={{ opacity: 0, y: 20 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ delay: 0.7 + index * 0.1 }}
+                className="bg-slate-800/50 border border-slate-700 rounded-xl p-6 hover:border-slate-600 transition-all text-center"
+              >
+                <type.icon className={`w-12 h-12 mx-auto mb-4 ${type.color}`} />
+                <h3 className="text-lg font-semibold text-white mb-2">
+                  {type.title}
+                </h3>
+                <p className="text-sm text-gray-400">{type.description}</p>
+              </MotionDiv>
             ))}
           </div>
         </MotionDiv>
@@ -155,7 +215,7 @@ export default function SupportPage() {
         <MotionDiv
           initial={{ opacity: 0, y: 20 }}
           animate={{ opacity: 1, y: 0 }}
-          transition={{ delay: 0.6 }}
+          transition={{ delay: 0.9 }}
         >
           <h2 className="text-3xl font-bold text-white mb-8">
             Frequently Asked Questions
@@ -166,7 +226,7 @@ export default function SupportPage() {
                 key={index}
                 initial={{ opacity: 0, y: 20 }}
                 animate={{ opacity: 1, y: 0 }}
-                transition={{ delay: 0.7 + index * 0.1 }}
+                transition={{ delay: 1 + index * 0.1 }}
                 className="bg-slate-800/50 border border-slate-700 rounded-xl p-6 hover:border-slate-600 transition-all"
               >
                 <h3 className="text-lg font-semibold text-white mb-3 flex items-start">
@@ -183,23 +243,33 @@ export default function SupportPage() {
         <MotionDiv
           initial={{ opacity: 0, y: 20 }}
           animate={{ opacity: 1, y: 0 }}
-          transition={{ delay: 1 }}
+          transition={{ delay: 1.5 }}
           className="mt-12 bg-gradient-to-br from-blue-600/20 to-purple-600/20 border border-blue-500/30 rounded-xl p-8 text-center"
         >
           <h3 className="text-2xl font-bold text-white mb-4">
             Still Need Help?
           </h3>
           <p className="text-gray-300 mb-6 max-w-2xl mx-auto">
-            Our documentation contains detailed guides, tutorials, and API
-            references to help you get the most out of Fusion MCP Hub.
+            Share your feedback, report bugs, or request features through our
+            feedback system. You can also browse our comprehensive documentation
+            for guides and tutorials.
           </p>
-          <Link
-            href="/docs"
-            className="inline-flex items-center space-x-2 bg-gradient-to-r from-blue-600 to-purple-600 text-white px-6 py-3 rounded-lg hover:shadow-lg hover:shadow-blue-500/25 transition-all"
-          >
-            <BookOpen className="w-5 h-5" />
-            <span>Browse Documentation</span>
-          </Link>
+          <div className="flex flex-col sm:flex-row gap-4 justify-center">
+            <Link
+              href="/settings?tab=feedback"
+              className="inline-flex items-center justify-center space-x-2 bg-gradient-to-r from-blue-600 to-purple-600 text-white px-6 py-3 rounded-lg hover:shadow-lg hover:shadow-blue-500/25 transition-all"
+            >
+              <MessageCircle className="w-5 h-5" />
+              <span>Submit Feedback</span>
+            </Link>
+            <Link
+              href="/docs"
+              className="inline-flex items-center justify-center space-x-2 bg-slate-700 text-white px-6 py-3 rounded-lg hover:bg-slate-600 transition-all"
+            >
+              <BookOpen className="w-5 h-5" />
+              <span>Browse Documentation</span>
+            </Link>
+          </div>
         </MotionDiv>
       </div>
     </div>

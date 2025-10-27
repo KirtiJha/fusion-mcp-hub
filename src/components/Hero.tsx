@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import Link from "next/link";
 import {
   Code,
   Database,
@@ -12,7 +13,7 @@ import {
 } from "lucide-react";
 import { Logo } from "@/components/Logo";
 import type { MCPServer } from "@/types/community";
-import { MotionDiv, MotionP, MotionA } from "@/lib/motion";
+import { MotionDiv, MotionP } from "@/lib/motion";
 
 interface HeroProps {
   servers?: MCPServer[];
@@ -132,34 +133,36 @@ export function Hero({ servers = [], isLoading = false }: HeroProps) {
             transition={{ duration: 0.8, delay: 1 }}
             className="flex flex-col sm:flex-row gap-3 justify-center items-center mb-12"
           >
-            <MotionA
-              href="/composition"
-              whileHover={{ scale: 1.05 }}
-              whileTap={{ scale: 0.95 }}
-              className="group relative px-8 py-4 bg-gradient-to-r from-blue-500 via-purple-500 to-pink-500 rounded-xl font-semibold text-white shadow-xl hover:shadow-purple-500/25 transition-all duration-300 overflow-hidden"
-            >
-              <div className="absolute inset-0 bg-gradient-to-r from-blue-600 via-purple-600 to-pink-600 opacity-0 group-hover:opacity-100 transition-opacity duration-300"></div>
-              <div className="relative flex items-center">
-                <Sparkles className="w-5 h-5 mr-3 group-hover:animate-spin" />
-                Smart Composition Engine
-                <Zap className="ml-3 w-5 h-5 group-hover:scale-110 transition-transform" />
-              </div>
-              <div className="relative text-xs text-blue-100 mt-1 text-center">
-                AI-Powered Workflow Builder
-              </div>
-            </MotionA>
+            <Link href="/composition">
+              <MotionDiv
+                whileHover={{ scale: 1.05 }}
+                whileTap={{ scale: 0.95 }}
+                className="group relative px-8 py-4 bg-gradient-to-r from-blue-500 via-purple-500 to-pink-500 rounded-xl font-semibold text-white shadow-xl hover:shadow-purple-500/25 transition-all duration-300 overflow-hidden"
+              >
+                <div className="absolute inset-0 bg-gradient-to-r from-blue-600 via-purple-600 to-pink-600 opacity-0 group-hover:opacity-100 transition-opacity duration-300"></div>
+                <div className="relative flex items-center">
+                  <Sparkles className="w-5 h-5 mr-3 group-hover:animate-spin" />
+                  Smart Composition Engine
+                  <Zap className="ml-3 w-5 h-5 group-hover:scale-110 transition-transform" />
+                </div>
+                <div className="relative text-xs text-blue-100 mt-1 text-center">
+                  AI-Powered Workflow Builder
+                </div>
+              </MotionDiv>
+            </Link>
 
-            <MotionA
-              href="/servers"
-              whileHover={{ scale: 1.05 }}
-              whileTap={{ scale: 0.95 }}
-              className="group bg-gradient-to-r from-slate-800/60 to-slate-700/60 hover:from-slate-700/80 hover:to-slate-600/80 backdrop-blur-sm shadow-lg px-6 py-3 rounded-xl font-semibold text-gray-200 transition-all duration-300"
-            >
-              <div className="flex items-center">
-                <Code className="w-4 h-4 mr-2 text-green-400" />
-                Browse Servers
-              </div>
-            </MotionA>
+            <Link href="/servers">
+              <MotionDiv
+                whileHover={{ scale: 1.05 }}
+                whileTap={{ scale: 0.95 }}
+                className="group bg-gradient-to-r from-slate-800/60 to-slate-700/60 hover:from-slate-700/80 hover:to-slate-600/80 backdrop-blur-sm shadow-lg px-6 py-3 rounded-xl font-semibold text-gray-200 transition-all duration-300"
+              >
+                <div className="flex items-center">
+                  <Code className="w-4 h-4 mr-2 text-green-400" />
+                  Browse Servers
+                </div>
+              </MotionDiv>
+            </Link>
           </MotionDiv>
 
           {/* Stats */}
