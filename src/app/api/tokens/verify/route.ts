@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { getDatabase } from "@/lib/db/mongodb";
-import crypto from "crypto";
+import { decryptToken, hashToken, isEncryptedToken } from "@/lib/token-encryption";
 
 /**
  * Verify API token
@@ -18,17 +18,28 @@ export async function POST(request: NextRequest) {
       );
     }
 
-    // Hash the provided token to compare with stored hash
-    const hashedToken = crypto.createHash("sha256").update(token).digest("hex");
-
     const db = await getDatabase();
     const collection = db.collection("api_tokens");
 
-    // Find token by hash
-    const tokenDoc = await collection.findOne({
-      token: hashedToken,
-      isActive: true,
-    });
+    // Get all active tokens for comparison
+    const tokens = await collection.find({ isActive: true }).toArray();
+
+    let tokenDoc = null;
+    
+    // Check each token (both encrypted and old hashed tokens)
+    for (const doc of tokens) {
+      try {
+        // Try to decrypt if it's an encrypted token
+        const decryptedToken = decryptToken(doc.token);
+        if (decryptedToken && decryptedToken === token) {
+          tokenDoc = doc;
+          break;
+        }
+      } catch {
+        // Skip tokens that can't be decrypted
+        continue;
+      }
+    }
 
     if (!tokenDoc) {
       return NextResponse.json(

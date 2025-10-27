@@ -32,19 +32,30 @@ export async function GET() {
       .sort({ createdAt: -1 })
       .toArray();
 
-    const tokenList = tokens.map((token) => ({
-      id: token._id.toString(),
-      name: token.name,
-      tokenPreview: token.token.substring(0, 10) + "...", // Show first 10 chars of hash
-      lastUsed: token.lastUsed?.toISOString(),
-      expiresAt: token.expiresAt?.toISOString(),
-      createdAt: token.createdAt.toISOString(),
-      isActive: token.isActive,
-      isExpired:
-        token.expiresAt && new Date(token.expiresAt) < new Date()
-          ? true
-          : false,
-    }));
+    // Filter out expired and inactive tokens - only show active, non-expired tokens
+    const currentDate = new Date();
+    const tokenList = tokens
+      .filter((token) => {
+        // Filter out inactive tokens
+        if (!token.isActive) {
+          return false;
+        }
+        // Filter out expired tokens
+        if (token.expiresAt && new Date(token.expiresAt) < currentDate) {
+          return false;
+        }
+        return true;
+      })
+      .map((token) => ({
+        id: token._id.toString(),
+        name: token.name,
+        tokenPreview: token.token.substring(0, 10) + "...", // Show first 10 chars of hash
+        lastUsed: token.lastUsed?.toISOString(),
+        expiresAt: token.expiresAt?.toISOString(),
+        createdAt: token.createdAt.toISOString(),
+        isActive: token.isActive,
+        isExpired: false, // All shown tokens are non-expired
+      }));
 
     return NextResponse.json({
       success: true,
@@ -110,20 +121,14 @@ export async function DELETE(request: NextRequest) {
       );
     }
 
-    // Soft delete - set isActive to false
-    await collection.updateOne(
-      { _id: new ObjectId(tokenId) },
-      {
-        $set: {
-          isActive: false,
-          updatedAt: new Date(),
-        },
-      }
-    );
+    // Hard delete - remove from MongoDB completely
+    await collection.deleteOne({
+      _id: new ObjectId(tokenId),
+    });
 
     return NextResponse.json({
       success: true,
-      message: "Token revoked successfully",
+      message: "Token deleted successfully",
     });
   } catch (error) {
     console.error("Error deleting token:", error);

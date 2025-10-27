@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { auth } from "@/auth";
 import { getDatabase } from "@/lib/db/mongodb";
 import crypto from "crypto";
+import { encryptToken } from "@/lib/token-encryption";
 
 /**
  * Generate API token
@@ -31,8 +32,8 @@ export async function POST(request: NextRequest) {
     const randomPart = crypto.randomBytes(32).toString("hex");
     const token = `mcp_${randomPart}`;
 
-    // Hash the token for storage (we'll store the hash, return the plain token once)
-    const hashedToken = crypto.createHash("sha256").update(token).digest("hex");
+    // Encrypt the token for storage (we can decrypt it later for copying)
+    const encryptedToken = encryptToken(token);
 
     // Calculate expiration date if specified
     let expiresAt: Date | undefined;
@@ -49,7 +50,7 @@ export async function POST(request: NextRequest) {
       userId: session.user.id,
       userEmail: session.user.email,
       name: name.trim(),
-      token: hashedToken, // Store hashed version
+      token: encryptedToken, // Store encrypted version
       lastUsed: null,
       expiresAt: expiresAt || null,
       createdAt: new Date(),

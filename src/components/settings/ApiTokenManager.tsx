@@ -36,6 +36,7 @@ interface ApiToken {
   id: string;
   name: string;
   tokenPreview: string;
+  token?: string; // Full token (only available for active tokens when needed)
   lastUsed?: string;
   expiresAt?: string;
   createdAt: string;
@@ -54,7 +55,7 @@ export function ApiTokenManager() {
   const [tokenToDelete, setTokenToDelete] = useState<string | null>(null);
   const [error, setError] = useState("");
   const [success, setSuccess] = useState("");
-  const [copied, setCopied] = useState(false);
+  const [copiedTokenId, setCopiedTokenId] = useState<string | null>(null);
 
   useEffect(() => {
     fetchTokens();
@@ -120,26 +121,60 @@ export function ApiTokenManager() {
       const result = await response.json();
 
       if (result.success) {
-        setSuccess("Token revoked successfully");
+        setSuccess("Token deleted successfully");
         fetchTokens();
         setTimeout(() => setSuccess(""), 3000);
       } else {
-        setError(result.error || "Failed to revoke token");
+        setError(result.error || "Failed to delete token");
       }
     } catch {
-      setError("Failed to revoke token");
+      setError("Failed to delete token");
     } finally {
       setTokenToDelete(null);
     }
   };
 
-  const copyToClipboard = (text: string) => {
+  const handleCopyToken = async (tokenId: string) => {
+    try {
+      const response = await fetch(`/api/tokens/copy?id=${tokenId}`);
+      const result = await response.json();
+
+      if (result.success) {
+        await navigator.clipboard.writeText(result.data.token);
+        setCopiedTokenId(tokenId);
+        setSuccess("Token copied to clipboard");
+        setTimeout(() => {
+          setCopiedTokenId(null);
+          setSuccess("");
+        }, 2000);
+      } else {
+        // Show specific error message for old tokens
+        setError(result.error || "Failed to copy token");
+        setTimeout(() => setError(""), 5000);
+      }
+    } catch {
+      setError("Failed to copy token");
+      setTimeout(() => setError(""), 3000);
+    }
+  };
+
+  const copyToClipboard = (text: string, tokenId?: string) => {
     navigator.clipboard.writeText(text);
-    setCopied(true);
-    setTimeout(() => setCopied(false), 2000);
+    if (tokenId) {
+      setCopiedTokenId(tokenId);
+      setTimeout(() => setCopiedTokenId(null), 2000);
+    } else {
+      // For new token dialog
+      setCopiedTokenId("new");
+      setTimeout(() => setCopiedTokenId(null), 2000);
+    }
   };
 
   const formatDate = (dateString: string) => {
+    // Fix hydration issue: only format on client side
+    if (typeof window === "undefined") {
+      return dateString;
+    }
     return new Date(dateString).toLocaleDateString("en-US", {
       year: "numeric",
       month: "short",
@@ -160,7 +195,8 @@ export function ApiTokenManager() {
                 API Tokens
               </CardTitle>
               <CardDescription className="text-slate-400 mt-2">
-                Generate tokens for CLI authentication and API access
+                Generate tokens for CLI authentication and API access. Click the
+                copy icon to copy a token for use in your CLI.
               </CardDescription>
             </div>
             <Button
@@ -216,32 +252,21 @@ export function ApiTokenManager() {
                         <h4 className="font-medium text-slate-100">
                           {token.name}
                         </h4>
-                        {token.isExpired ? (
-                          <Badge
-                            variant="outline"
-                            className="border-red-500 text-red-300"
-                          >
-                            Expired
-                          </Badge>
-                        ) : token.isActive ? (
-                          <Badge
-                            variant="outline"
-                            className="border-green-500 text-green-300"
-                          >
-                            Active
-                          </Badge>
-                        ) : (
-                          <Badge
-                            variant="outline"
-                            className="border-gray-500 text-gray-300"
-                          >
-                            Inactive
-                          </Badge>
-                        )}
+                        <Badge
+                          variant="outline"
+                          className="border-green-500 text-green-300"
+                        >
+                          Active
+                        </Badge>
                       </div>
-                      <p className="text-sm text-slate-400 font-mono mb-2">
-                        {token.tokenPreview}
-                      </p>
+                      <div className="bg-slate-900/50 rounded px-3 py-2 mb-2">
+                        <p className="text-xs text-slate-500 mb-1">
+                          Token Preview • Use copy button to get full token
+                        </p>
+                        <p className="text-sm text-slate-300 font-mono">
+                          {token.tokenPreview}
+                        </p>
+                      </div>
                       <div className="flex items-center gap-4 text-xs text-slate-500">
                         <span>Created: {formatDate(token.createdAt)}</span>
                         {token.lastUsed && (
@@ -250,19 +275,35 @@ export function ApiTokenManager() {
                             Last used: {formatDate(token.lastUsed)}
                           </span>
                         )}
-                        {token.expiresAt && !token.isExpired && (
+                        {token.expiresAt && (
                           <span>Expires: {formatDate(token.expiresAt)}</span>
                         )}
                       </div>
                     </div>
-                    <Button
-                      variant="ghost"
-                      size="sm"
-                      onClick={() => setTokenToDelete(token.id)}
-                      className="text-red-400 hover:text-red-300 hover:bg-red-500/10"
-                    >
-                      <Trash2 className="w-4 h-4" />
-                    </Button>
+                    <div className="flex items-center gap-2">
+                      <Button
+                        variant="ghost"
+                        size="sm"
+                        onClick={() => handleCopyToken(token.id)}
+                        className="text-blue-400 hover:text-blue-300 hover:bg-blue-500/10"
+                        title="Copy full token to clipboard"
+                      >
+                        {copiedTokenId === token.id ? (
+                          <CheckCircle className="w-4 h-4" />
+                        ) : (
+                          <Copy className="w-4 h-4" />
+                        )}
+                      </Button>
+                      <Button
+                        variant="ghost"
+                        size="sm"
+                        onClick={() => setTokenToDelete(token.id)}
+                        className="text-red-400 hover:text-red-300 hover:bg-red-500/10"
+                        title="Delete token"
+                      >
+                        <Trash2 className="w-4 h-4" />
+                      </Button>
+                    </div>
                   </div>
                 </div>
               ))}
@@ -359,7 +400,7 @@ export function ApiTokenManager() {
               className="w-full mt-3 bg-blue-600 hover:bg-blue-700"
             >
               <Copy className="w-4 h-4 mr-2" />
-              {copied ? "Copied!" : "Copy Token"}
+              {copiedTokenId === "new" ? "Copied!" : "Copy Token"}
             </Button>
           </div>
           <DialogFooter>
@@ -381,11 +422,11 @@ export function ApiTokenManager() {
         <DialogContent className="bg-slate-800 border-slate-700">
           <DialogHeader>
             <DialogTitle className="text-slate-100">
-              Revoke API Token?
+              Delete API Token?
             </DialogTitle>
             <DialogDescription className="text-slate-400">
-              This will immediately revoke the token. Any applications using
-              this token will lose access.
+              This will permanently delete the token. Any applications using
+              this token will lose access immediately.
             </DialogDescription>
           </DialogHeader>
           <DialogFooter>
@@ -400,7 +441,7 @@ export function ApiTokenManager() {
               onClick={() => tokenToDelete && handleDeleteToken(tokenToDelete)}
               className="bg-red-600 hover:bg-red-700"
             >
-              Revoke Token
+              Delete Token
             </Button>
           </DialogFooter>
         </DialogContent>
