@@ -13,6 +13,7 @@ import {
   Workflow,
   Sparkles,
   Mail,
+  Terminal,
 } from "lucide-react";
 import { FcGoogle } from "react-icons/fc";
 import { signIn } from "next-auth/react";
@@ -164,6 +165,12 @@ export default function LoginPage() {
       title: "Custom Server Builder",
       description:
         "Create, configure, and manage your own MCP servers with intuitive tools",
+    },
+    {
+      icon: <Terminal className="w-6 h-6 text-orange-400" />,
+      title: "Powerful CLI (fmcp)",
+      description:
+        "Manage custom servers via command-line with pull, push, version control, and automated config",
     },
     {
       icon: <Code className="w-6 h-6 text-green-400" />,

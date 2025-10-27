@@ -159,12 +159,12 @@ export default function DocsPage() {
       title: "CLI Reference (fmcp)",
       icon: Terminal,
       color: "from-orange-500 to-red-500",
-      description: "Command-line interface for automation and CI/CD. All examples use 'fmcp' alias - add it with: alias fmcp=\"npx fusion-mcp-cli\"",
+      description: "Command-line interface for custom server automation and CI/CD. Note: CLI only works with custom servers you create, not community servers.",
       subsections: [
         {
           title: "Installation & Setup",
           content:
-            "Get started with the Fusion MCP CLI. Run instantly with npx (no installation required) or install globally if preferred.",
+            "Get started with the Fusion MCP CLI. The CLI is designed exclusively for managing custom servers you create - it cannot be used with community servers directly. Run instantly with npx (no installation required) or install globally if preferred.",
           codeBlock: {
             language: "bash",
             code: `# Run with npx (recommended - no installation needed)
@@ -224,10 +224,10 @@ fmcp workspace current`,
         {
           title: "Server Management: List & Info",
           content:
-            "Browse and inspect available MCP servers in your workspace.",
+            "Browse and inspect custom servers in your workspace. These commands only work with custom servers you've created - community servers are not accessible via CLI.",
           codeBlock: {
             language: "bash",
-            code: `# List all servers
+            code: `# List all custom servers
 fmcp server list
 
 # List with short IDs (easier to copy)
@@ -243,7 +243,7 @@ fmcp server info <server-id>`,
         {
           title: "Server Management: Pull (Download)",
           content:
-            "Download MCP servers to your local machine for development and customization.",
+            "Download your custom MCP servers to your local machine for development and customization. Only custom servers can be pulled - community servers must be added to a custom server first.",
           codeBlock: {
             language: "bash",
             code: `# Pull to default location (./servers)

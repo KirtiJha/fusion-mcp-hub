@@ -82,11 +82,15 @@ export function Hero({ servers = [], isLoading = false }: HeroProps) {
               Model Context Protocol servers
             </span>
             . Discover pre-built servers, create custom combinations, and
-            download{" "}
+            manage them with our{" "}
             <span className="text-purple-400 font-semibold">
+              powerful CLI
+            </span>{" "}
+            or download{" "}
+            <span className="text-green-400 font-semibold">
               ready-to-use packages
             </span>{" "}
-            to extend your AI tools with specialized capabilities.
+            to extend your AI tools.
           </MotionP>
 
           {/* Feature Pills */}

@@ -50,8 +50,14 @@ export function CustomServerInstructions() {
                     <strong className="text-blue-400">
                       Command Line Interface (CLI)
                     </strong>{" "}
-                    for enhanced developer workflow:
+                    for enhanced developer workflow.
                   </p>
+                  
+                  <div className="bg-blue-500/10 border border-blue-500/30 rounded-lg p-3 mb-6">
+                    <p className="text-sm text-blue-200">
+                      <strong className="text-blue-400">📝 Important:</strong> The CLI is designed exclusively for <strong>custom servers</strong> that you create. Community servers are for browsing and selecting tools only - they cannot be directly managed via CLI.
+                    </p>
+                  </div>
 
                   {/* Two methods tabs/sections */}
                   <div className="space-y-6">
