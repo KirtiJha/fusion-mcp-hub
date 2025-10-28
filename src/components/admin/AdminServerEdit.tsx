@@ -255,7 +255,7 @@ export function AdminServerEdit({
                     />
                   </div>
 
-                  <div className="grid grid-cols-3 gap-4">
+                  <div className="grid grid-cols-4 gap-4">
                     <div className="space-y-2">
                       <Label htmlFor="language">Language</Label>
                       <Input
@@ -277,6 +277,25 @@ export function AdminServerEdit({
                         }
                         placeholder="Development"
                       />
+                    </div>
+                    <div className="space-y-2">
+                      <Label htmlFor="hostingType">Hosting Type</Label>
+                      <select
+                        id="hostingType"
+                        title="Hosting Type"
+                        value={formData.hostingType || "local"}
+                        onChange={(e) =>
+                          setFormData({
+                            ...formData,
+                            hostingType: e.target.value as "local" | "remote" | "both",
+                          })
+                        }
+                        className="flex h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-sm ring-offset-background focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
+                      >
+                        <option value="local">Local</option>
+                        <option value="remote">Remote</option>
+                        <option value="both">Both</option>
+                      </select>
                     </div>
                     <div className="space-y-2">
                       <Label htmlFor="license">License</Label>
@@ -430,28 +449,124 @@ export function AdminServerEdit({
 
             {/* Installation Tab */}
             <TabsContent value="installation" className="space-y-4 mt-0">
-              {/* Remote Server Configuration */}
+              {/* Local Configuration */}
               <Card>
                 <CardHeader>
-                  <CardTitle>Remote Server Configuration</CardTitle>
+                  <CardTitle>Local Installation Configuration</CardTitle>
                   <CardDescription>
-                    Configure remote HTTP endpoint for hosted servers
+                    Configuration for local installation (hostingType: local or both)
                   </CardDescription>
                 </CardHeader>
                 <CardContent className="space-y-4">
                   <div className="space-y-2">
-                    <Label htmlFor="httpEndpoint">HTTP Endpoint (optional)</Label>
+                    <Label htmlFor="localPrerequisites">
+                      Local Prerequisites (optional)
+                    </Label>
+                    <Textarea
+                      id="localPrerequisites"
+                      value={formData.configurationJson?.local?.prerequisites || ""}
+                      onChange={(e) =>
+                        setFormData({
+                          ...formData,
+                          configurationJson: {
+                            ...formData.configurationJson,
+                            local: {
+                              ...formData.configurationJson?.local,
+                              prerequisites: e.target.value,
+                              configJson: formData.configurationJson?.local?.configJson || "",
+                            },
+                          },
+                        })
+                      }
+                      placeholder="Prerequisites or instructions before installation..."
+                      rows={3}
+                      className="font-mono text-sm"
+                    />
+                  </div>
+                  <div className="space-y-2">
+                    <Label htmlFor="localConfigJson">
+                      Local Configuration JSON *
+                    </Label>
+                    <Textarea
+                      id="localConfigJson"
+                      value={formData.configurationJson?.local?.configJson || ""}
+                      onChange={(e) =>
+                        setFormData({
+                          ...formData,
+                          configurationJson: {
+                            ...formData.configurationJson,
+                            local: {
+                              ...formData.configurationJson?.local,
+                              configJson: e.target.value,
+                              prerequisites: formData.configurationJson?.local?.prerequisites || "",
+                            },
+                          },
+                        })
+                      }
+                      placeholder={`{\n  "mcpServers": {\n    "${server.id}": {\n      "command": "npx",\n      "args": ["-y", "@username/${server.id}"],\n      "env": {}\n    }\n  }\n}`}
+                      rows={10}
+                      className="font-mono text-sm"
+                    />
+                    <p className="text-xs text-muted-foreground">
+                      The JSON configuration to add to MCP client config files
+                    </p>
+                  </div>
+                  <div className="space-y-2">
+                    <Label htmlFor="localNotes">
+                      Additional Notes (optional)
+                    </Label>
+                    <Textarea
+                      id="localNotes"
+                      value={formData.configurationJson?.local?.notes || ""}
+                      onChange={(e) =>
+                        setFormData({
+                          ...formData,
+                          configurationJson: {
+                            ...formData.configurationJson,
+                            local: {
+                              ...formData.configurationJson?.local,
+                              notes: e.target.value,
+                              configJson: formData.configurationJson?.local?.configJson || "",
+                              prerequisites: formData.configurationJson?.local?.prerequisites || "",
+                            },
+                          },
+                        })
+                      }
+                      placeholder="Environment variables, additional setup notes..."
+                      rows={3}
+                      className="font-mono text-sm"
+                    />
+                  </div>
+                </CardContent>
+              </Card>
+
+              {/* Remote Configuration */}
+              <Card>
+                <CardHeader>
+                  <CardTitle>Remote Installation Configuration</CardTitle>
+                  <CardDescription>
+                    Configuration for remote installation (hostingType: remote or both)
+                  </CardDescription>
+                </CardHeader>
+                <CardContent className="space-y-4">
+                  <div className="space-y-2">
+                    <Label htmlFor="httpEndpoint">
+                      HTTP Endpoint
+                    </Label>
                     <Input
                       id="httpEndpoint"
                       value={formData.httpEndpoint || ""}
                       onChange={(e) =>
-                        setFormData({ ...formData, httpEndpoint: e.target.value })
+                        setFormData({
+                          ...formData,
+                          httpEndpoint: e.target.value,
+                        })
                       }
                       placeholder="https://your-server.com/mcp"
                       className="font-mono text-sm"
                     />
                     <p className="text-xs text-muted-foreground">
-                      For remote servers with hostingType=&quot;remote&quot;, provide the HTTP endpoint URL
+                      Remote HTTP endpoint URL for the server
                     </p>
                   </div>
                   <div className="flex items-center space-x-2">
@@ -460,7 +575,10 @@ export function AdminServerEdit({
                       id="supportsHttp"
                       checked={formData.supportsHttp || false}
                       onChange={(e) =>
-                        setFormData({ ...formData, supportsHttp: e.target.checked })
+                        setFormData({
+                          ...formData,
+                          supportsHttp: e.target.checked,
+                        })
                       }
                       className="rounded border-gray-300"
                       aria-label="Supports HTTP transport"
@@ -469,16 +587,96 @@ export function AdminServerEdit({
                       Supports HTTP transport
                     </Label>
                   </div>
+                  <div className="space-y-2">
+                    <Label htmlFor="remotePrerequisites">
+                      Remote Prerequisites (optional)
+                    </Label>
+                    <Textarea
+                      id="remotePrerequisites"
+                      value={formData.configurationJson?.remote?.prerequisites || ""}
+                      onChange={(e) =>
+                        setFormData({
+                          ...formData,
+                          configurationJson: {
+                            ...formData.configurationJson,
+                            remote: {
+                              ...formData.configurationJson?.remote,
+                              prerequisites: e.target.value,
+                              configJson: formData.configurationJson?.remote?.configJson || "",
+                            },
+                          },
+                        })
+                      }
+                      placeholder="Prerequisites or setup instructions for remote..."
+                      rows={3}
+                      className="font-mono text-sm"
+                    />
+                  </div>
+                  <div className="space-y-2">
+                    <Label htmlFor="remoteConfigJson">
+                      Remote Configuration JSON *
+                    </Label>
+                    <Textarea
+                      id="remoteConfigJson"
+                      value={formData.configurationJson?.remote?.configJson || ""}
+                      onChange={(e) =>
+                        setFormData({
+                          ...formData,
+                          configurationJson: {
+                            ...formData.configurationJson,
+                            remote: {
+                              ...formData.configurationJson?.remote,
+                              configJson: e.target.value,
+                              prerequisites: formData.configurationJson?.remote?.prerequisites || "",
+                            },
+                          },
+                        })
+                      }
+                      placeholder={`{\n  "mcpServers": {\n    "${server.id}": {\n      "type": "http",\n      "url": "${formData.httpEndpoint || "https://server-url/mcp"}",\n      "headers": {\n        "Authorization": "Bearer YOUR_TOKEN"\n      }\n    }\n  }\n}`}
+                      rows={10}
+                      className="font-mono text-sm"
+                    />
+                    <p className="text-xs text-muted-foreground">
+                      The JSON configuration for remote connection
+                    </p>
+                  </div>
+                  <div className="space-y-2">
+                    <Label htmlFor="remoteNotes">
+                      Additional Notes (optional)
+                    </Label>
+                    <Textarea
+                      id="remoteNotes"
+                      value={formData.configurationJson?.remote?.notes || ""}
+                      onChange={(e) =>
+                        setFormData({
+                          ...formData,
+                          configurationJson: {
+                            ...formData.configurationJson,
+                            remote: {
+                              ...formData.configurationJson?.remote,
+                              notes: e.target.value,
+                              configJson: formData.configurationJson?.remote?.configJson || "",
+                              prerequisites: formData.configurationJson?.remote?.prerequisites || "",
+                            },
+                          },
+                        })
+                      }
+                      placeholder="API keys, authentication details, additional notes..."
+                      rows={3}
+                      className="font-mono text-sm"
+                    />
+                  </div>
                 </CardContent>
               </Card>
 
+              {/* Setup Instructions */}
               <Card>
                 <CardHeader>
                   <div className="flex items-center justify-between">
                     <div>
                       <CardTitle>Setup Instructions</CardTitle>
                       <CardDescription>
-                        Step-by-step installation guide (for local installation)
+                        Step-by-step installation guide (shown as additional steps)
                       </CardDescription>
                     </div>
                     <Button onClick={addSetupStep} size="sm">

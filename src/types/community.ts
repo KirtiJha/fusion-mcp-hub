@@ -14,6 +14,19 @@ export interface SetupStep {
   code?: string;
 }
 
+export interface ConfigurationJSON {
+  local?: {
+    prerequisites?: string; // Instructions before installation
+    configJson: string; // The actual JSON config for mcpServers
+    notes?: string; // Additional notes or environment variables
+  };
+  remote?: {
+    prerequisites?: string; // Instructions for remote setup
+    configJson: string; // The actual JSON config for remote connection
+    notes?: string; // Additional notes
+  };
+}
+
 export interface ServerAuthor {
   name: string;
   email?: string;
@@ -111,6 +124,9 @@ export interface MCPServerDocument {
   features: string[];
   useCases: string[];
   setupInstructions: SetupStep[];
+  
+  // Configuration JSON for local and remote
+  configurationJson?: ConfigurationJSON;
 
   // Metadata
   tags: string[];
