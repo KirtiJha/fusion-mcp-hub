@@ -55,7 +55,7 @@ export function CustomServerInstructions() {
                   
                   <div className="bg-blue-500/10 border border-blue-500/30 rounded-lg p-3 mb-6">
                     <p className="text-sm text-blue-200">
-                      <strong className="text-blue-400">📝 Important:</strong> The CLI is designed exclusively for <strong>custom servers</strong> that you create. Community servers are for browsing and selecting tools only - they cannot be directly managed via CLI.
+                      <strong className="text-blue-400">📝 Important:</strong> The CLI supports both <strong>custom servers</strong> (full development workflow) and <strong>community servers</strong> (installation and configuration). Use custom server commands for your own servers, and community commands for pre-built integrations.
                     </p>
                   </div>
 

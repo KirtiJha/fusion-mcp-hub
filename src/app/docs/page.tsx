@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useState, useMemo, useEffect } from "react";
 import { MotionDiv,AnimatePresence } from "@/lib/motion";
 import {
   Book,
@@ -18,32 +18,22 @@ import {
   ExternalLink,
   ChevronDown,
   GitBranch,
+  Search,
+  X,
 } from "lucide-react";
 import Link from "next/link";
 import { Navigation } from "@/components/navigation";
 import { Footer } from "@/components/Footer";
 
-export default function DocsPage() {
-  const [activeSection, setActiveSection] = useState<string | null>(null);
-  const [activeSubsections, setActiveSubsections] = useState<{
-    [key: string]: number | null;
-  }>({});
-
-  const toggleSubsection = (sectionId: string, subsectionIndex: number) => {
-    setActiveSubsections((prev) => ({
-      ...prev,
-      [sectionId]: prev[sectionId] === subsectionIndex ? null : subsectionIndex,
-    }));
-  };
-
-  const docSections = [
-    {
-      id: "getting-started",
-      title: "Getting Started",
-      icon: Zap,
-      color: "from-yellow-500 to-orange-500",
-      description: "Quick start guide to begin using Fusion MCP Hub",
-      subsections: [
+// Static documentation sections data
+const docSections = [
+  {
+    id: "getting-started",
+    title: "Getting Started",
+    icon: Zap,
+    color: "from-yellow-500 to-orange-500",
+    description: "Quick start guide to begin using Fusion MCP Hub",
+    subsections: [
         {
           title: "What is Fusion MCP Hub?",
           content:
@@ -159,12 +149,12 @@ export default function DocsPage() {
       title: "CLI Reference (fmcp)",
       icon: Terminal,
       color: "from-orange-500 to-red-500",
-      description: "Command-line interface for custom server automation and CI/CD. Note: CLI only works with custom servers you create, not community servers.",
+      description: "Command-line interface for managing both custom and community MCP servers with workspace integration. Custom servers support full development workflow (create, pull, push), while community servers support installation and configuration. Install with `npm install -g fusion-mcp-cli`.",
       subsections: [
         {
           title: "Installation & Setup",
           content:
-            "Get started with the Fusion MCP CLI. The CLI is designed exclusively for managing custom servers you create - it cannot be used with community servers directly. Run instantly with npx (no installation required) or install globally if preferred.",
+            "Get started with the Fusion MCP CLI. Manage both custom servers (full development workflow) and community servers (installation and configuration). Run instantly with npx (no installation required) or install globally if preferred.",
           codeBlock: {
             language: "bash",
             code: `# Run with npx (recommended - no installation needed)
@@ -483,12 +473,20 @@ fmcp auth login | status | logout
 # Workspaces
 fmcp workspace list | info <id> | use <id> | create <name>
 
-# Server Management
+# Custom Server Management
 fmcp server list [--short-id] [-w <workspace-id>]
 fmcp server info <id>
 fmcp server pull <id> [--install] [-o <dir>]
 fmcp server install <id>
 fmcp server push <id> [--patch|--minor|--major] [-m "msg"]
+
+# Community Server Management
+fmcp community list [--short-id] [--category <cat>]
+fmcp community info <server-name>
+fmcp community search <query>
+fmcp community install <server> --tool <tool> [-o <dir>]
+fmcp community configure <url> --tool <tool>
+fmcp community installed
 
 # Configuration (All Tools)
 fmcp config add <id> --tool <claude|bob|copilot> [--project]
@@ -602,6 +600,127 @@ fmcp server pull <id> -o ~/mcp/crm-servers --install
 fmcp server pull <id> -o ~/mcp/analytics-servers --install`,
           },
         },
+        {
+          title: "Community Servers: Browse & Search",
+          content:
+            "Discover and search through our curated collection of community MCP servers including integrations for Salesforce, Notion, GitHub, and more.",
+          codeBlock: {
+            language: "bash",
+            code: `# List all available community servers
+fmcp community list
+
+# Show compact view with IDs only
+fmcp community list --short-id
+
+# Search by name or description
+fmcp community search salesforce
+fmcp community search "notion api"
+
+# Filter by category
+fmcp community list --category business`,
+          },
+        },
+        {
+          title: "Community Servers: Server Details",
+          content:
+            "View comprehensive information about any community server including available tools, setup requirements, and configuration options.",
+          codeBlock: {
+            language: "bash",
+            code: `# Get detailed server information
+fmcp community info salesforce-mc
+
+# Shows:
+# - Server description and version
+# - Available tools/capabilities
+# - Installation requirements
+# - Configuration instructions
+# - Environment variables needed`,
+          },
+        },
+        {
+          title: "Community Servers: Installation",
+          content:
+            "Install community servers with automatic configuration for your preferred AI tool. Supports npm packages, Git repositories, and remote servers.",
+          codeBlock: {
+            language: "bash",
+            code: `# Install from npm registry (most common)
+fmcp community install salesforce-mc --tool claude
+
+# Install from Git repository
+fmcp community install git+https://github.com/user/server --tool bob
+
+# Install remote server (no local files)
+fmcp community install https://api.example.com --tool copilot
+
+# Install to custom directory
+fmcp community install notion-mc --tool claude -o ~/my-servers
+
+# Skip automatic configuration
+fmcp community install github-mc --no-configure`,
+          },
+        },
+        {
+          title: "Community Servers: Configuration",
+          content:
+            "Configure community servers for your AI tools. Particularly useful for remote servers that don't require local installation.",
+          codeBlock: {
+            language: "bash",
+            code: `# Configure for Claude Desktop
+fmcp community configure https://api.example.com --tool claude
+
+# Configure for IBM Bob IDE
+fmcp community configure https://remote-mcp.com --tool bob
+
+# Configure for GitHub Copilot Chat (project-level)
+fmcp community configure https://mcp-service.com --tool copilot --project
+
+# View server metadata
+cat ~/.fusion-mcp/community/<server-name>/metadata.json`,
+          },
+        },
+        {
+          title: "Community Servers: Installed Servers",
+          content:
+            "View all community servers you've installed and manage their configurations across different AI tools.",
+          codeBlock: {
+            language: "bash",
+            code: `# List all installed community servers
+fmcp community installed
+
+# Shows:
+# - Server name and version
+# - Installation directory
+# - Configured tools (Claude, Bob, Copilot)
+# - Installation date and source
+
+# Remove from config if needed
+fmcp config remove <server-name> --tool claude`,
+          },
+        },
+        {
+          title: "Community Servers: Complete Workflow",
+          content:
+            "End-to-end example: Discover, install, and start using a community server in under 1 minute.",
+          codeBlock: {
+            language: "bash",
+            code: `# 1. Search for a server
+fmcp community search salesforce
+
+# 2. View server details
+fmcp community info salesforce-mc
+
+# 3. Install with auto-configuration
+fmcp community install salesforce-mc --tool claude
+
+# 4. Verify installation
+fmcp community installed
+
+# 5. Check configuration
+fmcp config list --tool claude
+
+# 6. Restart Claude Desktop and start using Salesforce tools!`,
+          },
+        },
       ],
     },
     {
@@ -703,36 +822,114 @@ POST /api/test-tool`,
     },
   ];
 
-  const resources = [
-    {
-      title: "Official MCP Protocol",
-      description: "Learn about the Model Context Protocol specification",
-      icon: Globe,
-      href: "https://modelcontextprotocol.io",
-      external: true,
-    },
-    {
-      title: "GitHub Repository",
-      description: "View source code and contribute to the project",
-      icon: Code,
-      href: "https://github.com/yourusername/fusion-mcp-hub",
-      external: true,
-    },
-    {
-      title: "Community Support",
-      description: "Join discussions and get help from the community",
-      icon: Users,
-      href: "/community",
-      external: false,
-    },
-    {
-      title: "Support Center",
-      description: "Get technical support and contact our team",
-      icon: Shield,
-      href: "/support",
-      external: false,
-    },
-  ];
+// Static resources data
+const resources = [
+  {
+    title: "Official MCP Protocol",
+    description: "Learn about the Model Context Protocol specification",
+    icon: Globe,
+    href: "https://modelcontextprotocol.io",
+    external: true,
+  },
+  {
+    title: "GitHub Repository",
+    description: "View source code and contribute to the project",
+    icon: Code,
+    href: "https://github.com/yourusername/fusion-mcp-hub",
+    external: true,
+  },
+  {
+    title: "Community Support",
+    description: "Join discussions and get help from the community",
+    icon: Users,
+    href: "/community",
+    external: false,
+  },
+  {
+    title: "Support Center",
+    description: "Get technical support and contact our team",
+    icon: Shield,
+    href: "/support",
+    external: false,
+  },
+];
+
+export default function DocsPage() {
+  const [activeSection, setActiveSection] = useState<string | null>(null);
+  const [activeSubsections, setActiveSubsections] = useState<{
+    [key: string]: number | null;
+  }>({});
+  const [searchQuery, setSearchQuery] = useState("");
+
+  const toggleSubsection = (sectionId: string, subsectionIndex: number) => {
+    setActiveSubsections((prev) => ({
+      ...prev,
+      [sectionId]: prev[sectionId] === subsectionIndex ? null : subsectionIndex,
+    }));
+  };
+
+  // Filter sections and subsections based on search query
+  const filteredSections = useMemo(() => {
+    if (!searchQuery.trim()) {
+      return docSections.map(section => ({ ...section, matchedSubsections: [] }));
+    }
+
+    const query = searchQuery.toLowerCase();
+    
+    return docSections
+      .map((section) => {
+        const matchesSection = 
+          section.title.toLowerCase().includes(query) ||
+          section.description.toLowerCase().includes(query);
+
+        const matchedSubsectionIndices: number[] = [];
+        const filteredSubsections = section.subsections.filter((subsection, idx) => {
+          const matchesTitle = subsection.title.toLowerCase().includes(query);
+          const matchesContent = subsection.content.toLowerCase().includes(query);
+          // eslint-disable-next-line @typescript-eslint/no-explicit-any
+          const matchesCode = (subsection as any).codeBlock?.code?.toLowerCase().includes(query);
+          
+          const isMatch = matchesTitle || matchesContent || matchesCode;
+          if (isMatch && !matchesSection) {
+            matchedSubsectionIndices.push(idx);
+          }
+          return isMatch;
+        });
+
+        // Include section if it matches or has matching subsections
+        if (matchesSection || filteredSubsections.length > 0) {
+          return {
+            ...section,
+            subsections: matchesSection ? section.subsections : filteredSubsections,
+            matchedSubsections: matchedSubsectionIndices,
+          };
+        }
+        
+        return null;
+      })
+      .filter((section): section is NonNullable<typeof section> => section !== null);
+  }, [searchQuery]);
+
+  // Auto-expand sections and subsections when search results change
+  useEffect(() => {
+    if (searchQuery.trim() && filteredSections.length > 0) {
+      // Auto-expand the first matching section
+      const firstSection = filteredSections[0];
+      setActiveSection(firstSection.id);
+      
+      // Auto-expand first matched subsection in the first section
+      if (firstSection.matchedSubsections && firstSection.matchedSubsections.length > 0) {
+        setActiveSubsections({
+          [firstSection.id]: firstSection.matchedSubsections[0],
+        });
+      } else {
+        // If no specific match, open the first subsection
+        setActiveSubsections({
+          [firstSection.id]: 0,
+        });
+      }
+    }
+  }, [filteredSections, searchQuery]);
 
   return (
     <>
@@ -785,9 +982,49 @@ POST /api/test-tool`,
 
           {/* Main Content */}
           <div className="max-w-7xl mx-auto px-6 py-10">
+            {/* Search Bar */}
+            <MotionDiv
+              initial={{ opacity: 0, y: 20 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.5 }}
+              className="mb-8"
+            >
+              <div className="relative max-w-2xl mx-auto">
+                <Search className="absolute left-4 top-1/2 -translate-y-1/2 w-5 h-5 text-gray-400" />
+                <input
+                  type="text"
+                  value={searchQuery}
+                  onChange={(e) => setSearchQuery(e.target.value)}
+                  placeholder="Search commands, topics, or documentation..."
+                  className="w-full pl-12 pr-12 py-3.5 bg-gray-900 border border-gray-800 rounded-xl text-white placeholder-gray-500 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all"
+                />
+                {searchQuery && (
+                  <button
+                    onClick={() => setSearchQuery("")}
+                    className="absolute right-4 top-1/2 -translate-y-1/2 text-gray-400 hover:text-white transition-colors"
+                    aria-label="Clear search"
+                  >
+                    <X className="w-5 h-5" />
+                  </button>
+                )}
+              </div>
+              {searchQuery && (
+                <p className="text-center text-sm text-gray-400 mt-3">
+                  Found {filteredSections.length} section{filteredSections.length !== 1 ? 's' : ''} matching &quot;{searchQuery}&quot;
+                </p>
+              )}
+            </MotionDiv>
+
             {/* Documentation Sections */}
             <div className="space-y-6 mb-12">
-              {docSections.map((section, index) => {
+              {filteredSections.length === 0 ? (
+                <div className="text-center py-16">
+                  <Search className="w-16 h-16 text-gray-600 mx-auto mb-4" />
+                  <h3 className="text-xl font-semibold text-gray-300 mb-2">No results found</h3>
+                  <p className="text-gray-500">Try adjusting your search query or browse all sections below</p>
+                </div>
+              ) : (
+                filteredSections.map((section, index) => {
                 const Icon = section.icon;
                 const isActive = activeSection === section.id;
 
@@ -842,23 +1079,44 @@ POST /api/test-tool`,
                             {section.subsections.map((subsection, idx) => {
                               const isSubsectionActive =
                                 activeSubsections[section.id] === idx;
+                              const isHighlighted = 
+                                searchQuery.trim() && 
+                                section.matchedSubsections && 
+                                section.matchedSubsections.includes(idx);
 
                               return (
                                 <div
                                   key={idx}
-                                  className="border border-gray-800 rounded-lg overflow-hidden bg-gray-800/30"
+                                  className={`border rounded-lg overflow-hidden transition-all ${
+                                    isHighlighted
+                                      ? "border-blue-500/50 bg-blue-500/5 shadow-lg shadow-blue-500/10"
+                                      : "border-gray-800 bg-gray-800/30"
+                                  }`}
                                 >
                                   <button
                                     onClick={() =>
                                       toggleSubsection(section.id, idx)
                                     }
-                                    className="w-full flex items-center justify-between p-3.5 hover:bg-gray-700/30 transition-colors text-left"
+                                    className={`w-full flex items-center justify-between p-3.5 transition-colors text-left ${
+                                      isHighlighted
+                                        ? "hover:bg-blue-500/10"
+                                        : "hover:bg-gray-700/30"
+                                    }`}
                                   >
                                     <div className="flex items-center gap-2.5">
-                                      <Terminal className="w-3.5 h-3.5 text-blue-400 flex-shrink-0" />
-                                      <h3 className="text-sm font-semibold text-white">
+                                      <Terminal className={`w-3.5 h-3.5 flex-shrink-0 ${
+                                        isHighlighted ? "text-blue-400" : "text-blue-400"
+                                      }`} />
+                                      <h3 className={`text-sm font-semibold ${
+                                        isHighlighted ? "text-blue-300" : "text-white"
+                                      }`}>
                                         {subsection.title}
                                       </h3>
+                                      {isHighlighted && (
+                                        <span className="ml-2 px-2 py-0.5 text-[10px] font-medium bg-blue-500/20 text-blue-300 rounded-full">
+                                          Match
+                                        </span>
+                                      )}
                                     </div>
                                     <ChevronDown
                                       className={`w-4 h-4 text-gray-400 transition-transform flex-shrink-0 ${
@@ -881,20 +1139,21 @@ POST /api/test-tool`,
                                             {subsection.content}
                                           </p>
 
-                                          {"codeBlock" in subsection &&
-                                            subsection.codeBlock && (
+                                          {("codeBlock" in subsection &&
+                                            subsection.codeBlock) ? (
                                               <div className="bg-gray-950 border border-gray-700 rounded-lg p-3 font-mono text-xs overflow-x-auto">
                                                 <pre className="text-gray-300">
                                                   <code>
-                                                    {subsection.codeBlock.code}
+                                                    {/* eslint-disable-next-line @typescript-eslint/no-explicit-any */}
+                                                    {(subsection as any).codeBlock.code}
                                                   </code>
                                                 </pre>
                                               </div>
-                                            )}
+                                            ) : null}
 
-                                          {"links" in subsection &&
+                                          {("links" in subsection &&
                                             subsection.links &&
-                                            subsection.links.length > 0 && (
+                                            subsection.links.length > 0) ? (
                                               <div className="flex flex-wrap gap-2.5">
                                                 {subsection.links.map(
                                                   (link, linkIdx) => (
@@ -917,15 +1176,15 @@ POST /api/test-tool`,
                                                     >
                                                       <ArrowRight className="w-3 h-3 group-hover:translate-x-1 transition-transform" />
                                                       {link.name}
-                                                      {"external" in link &&
-                                                        link.external && (
+                                                      {("external" in link &&
+                                                        link.external) ? (
                                                           <ExternalLink className="w-2.5 h-2.5" />
-                                                        )}
+                                                        ) : null}
                                                     </Link>
                                                   )
                                                 )}
                                               </div>
-                                            )}
+                                            ) : null}
                                         </div>
                                       </MotionDiv>
                                     )}
@@ -939,7 +1198,8 @@ POST /api/test-tool`,
                     </AnimatePresence>
                   </MotionDiv>
                 );
-              })}
+              })
+              )}
             </div>
 
             {/* Resources Section */}

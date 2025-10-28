@@ -89,7 +89,7 @@ export default function SupportPage() {
     {
       question: "How do I use the CLI (fmcp)?",
       answer:
-        'The Fusion MCP CLI (fmcp) is designed exclusively for managing custom servers you create. Use commands like "fmcp pull", "fmcp push", and "fmcp config" to manage your custom servers. Note: The CLI does not work with community servers from the catalog.',
+        'The Fusion MCP CLI (fmcp) manages both custom servers (full workflow: pull, push, config) and community servers (install and configure). Use commands like "fmcp server pull", "fmcp server push" for custom servers, or "fmcp community install", "fmcp community list" for pre-built integrations. See Documentation for full CLI reference.',
     },
     {
       question: "How do I report bugs or request features?",
