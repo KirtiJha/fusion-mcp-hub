@@ -30,6 +30,8 @@ export async function getServers(): Promise<MCPServer[]> {
         viewCount: 1,
         tools: 1,
         status: 1,
+        hostingType: 1,
+        connectionModes: 1,
       })
       .toArray();
 

@@ -2,7 +2,7 @@
 
 import { MotionDiv } from "@/lib/motion";
 import { useState } from "react";
-import { Globe, Zap, Monitor } from "lucide-react";
+import { Globe, Zap, Monitor, HardDrive, Cloud } from "lucide-react";
 import type { MCPServer, MCPServerDocument } from "@/types/community";
 import { getTechIcon } from "@/utils/iconMapping";
 
@@ -11,19 +11,6 @@ interface MCPServerCardProps {
   index: number;
   onCardClick: (serverId: string) => void;
 }
-
-// Generate random but consistent usage stats based on server ID
-const getUsageStats = (serverId: string) => {
-  const hash = serverId.split("").reduce((a, b) => {
-    a = (a << 5) - a + b.charCodeAt(0);
-    return a & a;
-  }, 0);
-
-  const base = Math.abs(hash) % 100;
-  const multiplier = ["K", "K", "K"][Math.abs(hash) % 3];
-
-  return `${(base + 10).toFixed(1)}${multiplier}`;
-};
 
 export default function MCPServerCard({
   server,
@@ -35,7 +22,6 @@ export default function MCPServerCard({
   // Get appropriate tech icon
   const techIcon = getTechIcon(server.name, server.category);
   const IconComponent = techIcon.icon;
-  const usageStats = getUsageStats(server.id);
 
   // Extract organization name from server name
   const getOrgHandle = (name: string) => {
@@ -80,47 +66,43 @@ export default function MCPServerCard({
         </div>
 
         {/* Connection Types Badge */}
-        <div className="flex items-center justify-end gap-1 text-xs mb-2">
-          <div className="flex items-center gap-1">
-            {/* Connection Modes */}
+        <div className="flex items-center gap-2 text-xs mb-2">
+          {/* Hosting Type Badge - Prominent Display */}
+          {server.hostingType === "local" && (
+            <span className="flex items-center gap-1 px-2 py-1 bg-blue-500/20 text-blue-400 rounded-md border border-blue-500/30">
+              <HardDrive className="w-3 h-3" />
+              <span className="font-medium">Local</span>
+            </span>
+          )}
+          {server.hostingType === "remote" && (
+            <span className="flex items-center gap-1 px-2 py-1 bg-green-500/20 text-green-400 rounded-md border border-green-500/30">
+              <Cloud className="w-3 h-3" />
+              <span className="font-medium">Remote</span>
+            </span>
+          )}
+          {server.hostingType === "both" && (
+            <span className="flex items-center gap-1 px-2 py-1 bg-emerald-500/20 text-emerald-400 rounded-md border border-emerald-500/30">
+              <Monitor className="w-3 h-3" />
+              <span className="font-medium">Both</span>
+            </span>
+          )}
+
+          {/* Connection Modes - Secondary Info */}
+          <div className="flex items-center gap-1 ml-auto">
             {server.connectionModes?.http?.enabled && (
               <span
-                className="flex items-center gap-1 text-green-400"
+                className="flex items-center gap-1 text-green-400/70"
                 title="HTTP API Available"
               >
                 <Globe className="w-3 h-3" />
-                <span className="hidden sm:inline text-xs">HTTP</span>
               </span>
             )}
             {server.connectionModes?.websocket?.enabled && (
               <span
-                className="flex items-center gap-1 text-blue-400"
+                className="flex items-center gap-1 text-blue-400/70"
                 title="WebSocket Available"
               >
                 <Zap className="w-3 h-3" />
-                <span className="hidden sm:inline text-xs">WS</span>
-              </span>
-            )}
-
-            {/* Hosting Type - Always show if available */}
-            {server.hostingType && (
-              <span className="flex items-center gap-1 text-slate-300 ml-1">
-                {server.hostingType === "remote" ? (
-                  <>
-                    <Globe className="w-3 h-3" />
-                    <span className="hidden sm:inline text-xs">Remote</span>
-                  </>
-                ) : server.hostingType === "both" ? (
-                  <>
-                    <Monitor className="w-3 h-3" />
-                    <span className="hidden sm:inline text-xs">Both</span>
-                  </>
-                ) : (
-                  <>
-                    <Monitor className="w-3 h-3" />
-                    <span className="hidden sm:inline text-xs">Local</span>
-                  </>
-                )}
               </span>
             )}
           </div>
@@ -134,10 +116,6 @@ export default function MCPServerCard({
         {/* Stats and Metadata */}
         <div className="flex items-center justify-between mt-auto">
           <div className="flex items-center gap-3 text-xs text-slate-400">
-            <span className="flex items-center gap-1">
-              <div className="w-1.5 h-1.5 bg-green-400 rounded-full"></div>
-              {usageStats}
-            </span>
             <span className="truncate">{server.tools.length} tools</span>
           </div>
 

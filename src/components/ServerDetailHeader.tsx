@@ -8,6 +8,8 @@ import {
   Eye,
   Cloud,
   User,
+  HardDrive,
+  Monitor,
 } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { motion } from "framer-motion";
@@ -97,10 +99,22 @@ export default function ServerDetailHeader({
               <span className="px-3 py-1 bg-gradient-to-r from-blue-500/20 to-purple-500/20 rounded-full text-sm text-blue-400 shadow-lg backdrop-blur-sm">
                 v{server.version}
               </span>
+              {server.hostingType === "local" && (
+                <Badge className="bg-gradient-to-r from-blue-500/20 to-blue-600/20 text-blue-400 border-blue-500/30">
+                  <HardDrive className="w-3 h-3 mr-1" />
+                  Local
+                </Badge>
+              )}
               {server.hostingType === "remote" && (
                 <Badge className="bg-gradient-to-r from-green-500/20 to-emerald-500/20 text-green-400 border-green-500/30">
                   <Cloud className="w-3 h-3 mr-1" />
                   Remote
+                </Badge>
+              )}
+              {server.hostingType === "both" && (
+                <Badge className="bg-gradient-to-r from-purple-500/20 to-purple-600/20 text-purple-400 border-purple-500/30">
+                  <Monitor className="w-3 h-3 mr-1" />
+                  Both
                 </Badge>
               )}
             </div>
