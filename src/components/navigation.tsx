@@ -26,6 +26,7 @@ import {
   Users,
   ChevronDown,
   Settings,
+  Terminal,
 } from "lucide-react";
 import { Logo } from "@/components/Logo";
 import { WorkspaceSelector } from "@/components/workspace";
@@ -144,6 +145,7 @@ export function Navigation() {
       icon: Wrench,
       show: true,
     },
+    { href: "/cli", label: "CLI", icon: Terminal, show: true },
   ];
 
   return (

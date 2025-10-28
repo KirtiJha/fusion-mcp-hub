@@ -13,6 +13,7 @@ import {
   Layers,
   BookOpen,
   Wrench,
+  Terminal,
 } from "lucide-react";
 import { Logo } from "@/components/Logo";
 import {
@@ -36,6 +37,7 @@ export function Footer() {
       { name: "Documentation", href: "/docs", icon: BookOpen },
       { name: "Custom Server Builder", href: "/custom-server", icon: Wrench },
       { name: "Server Composition", href: "/composition", icon: Code },
+      { name: "CLI Tool", href: "/cli", icon: Terminal },
     ],
     resources: [
       {
