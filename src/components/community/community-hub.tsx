@@ -2,6 +2,7 @@
 
 import { useState, useEffect, useMemo } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
+import { useSession } from "next-auth/react";
 import { Button } from "@/components/ui/button";
 import {
   Card,
@@ -18,7 +19,8 @@ import {
   DialogTrigger,
 } from "@/components/ui/dialog";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { ServerCard, MCPServer } from "./server-card";
+import { ServerCard } from "./server-card";
+import type { MCPServer } from "@/types/community";
 import { SearchAndFilter, SearchFilters } from "./search-and-filter";
 import { ServerSubmissionForm } from "./server-submission-form";
 import {
@@ -47,6 +49,7 @@ export function CommunityHub({
 }: CommunityHubProps) {
   const router = useRouter();
   const searchParams = useSearchParams();
+  const { data: session } = useSession();
   const [servers, setServers] = useState<MCPServer[]>(initialServers);
   const [loading, setLoading] = useState(isLoading);
   const [viewMode, setViewMode] = useState<"grid" | "list">("grid");
@@ -62,6 +65,9 @@ export function CommunityHub({
     featured: null,
     status: "approved",
   });
+
+  // Check if user is admin
+  const isAdmin = session?.user?.role === "admin";
 
   // Update modal state when prop changes
   useEffect(() => {
@@ -91,7 +97,7 @@ export function CommunityHub({
   const popularTags = useMemo(() => {
     const tagCounts = new Map<string, number>();
     servers.forEach((server) => {
-      server.tags.forEach((tag) => {
+      server.tags.forEach((tag: string) => {
         tagCounts.set(tag, (tagCounts.get(tag) || 0) + 1);
       });
     });
@@ -114,7 +120,7 @@ export function CommunityHub({
         const searchableText = [
           server.name,
           server.description,
-          server.authorName,
+          server.author?.name || "",
           ...server.tags,
         ]
           .join(" ")
@@ -141,14 +147,14 @@ export function CommunityHub({
       }
 
       // Rating filter
-      if (filters.rating > 0 && server.rating < filters.rating) {
+      if (filters.rating > 0 && server.ratingAvg < filters.rating) {
         return false;
       }
 
-      // Featured filter
-      if (filters.featured !== null && server.featured !== filters.featured) {
-        return false;
-      }
+      // Featured filter - removed as featured field doesn't exist
+      // if (filters.featured !== null && server.featured !== filters.featured) {
+      //   return false;
+      // }
 
       return true;
     });
@@ -159,18 +165,20 @@ export function CommunityHub({
 
       switch (filters.sortBy) {
         case "downloads":
-          comparison = a.downloads - b.downloads;
+          comparison = a.downloadCount - b.downloadCount;
           break;
         case "rating":
-          comparison = a.rating - b.rating;
+          comparison = a.ratingAvg - b.ratingAvg;
           break;
         case "created":
           comparison =
-            new Date(a.createdAt).getTime() - new Date(b.createdAt).getTime();
+            new Date(a.submittedAt).getTime() -
+            new Date(b.submittedAt).getTime();
           break;
         case "updated":
           comparison =
-            new Date(a.updatedAt).getTime() - new Date(b.updatedAt).getTime();
+            new Date(a.lastUpdated).getTime() -
+            new Date(b.lastUpdated).getTime();
           break;
         case "name":
           comparison = a.name.localeCompare(b.name);
@@ -186,15 +194,16 @@ export function CommunityHub({
   const stats = useMemo(() => {
     const approvedServers = servers.filter((s) => s.status === "approved");
     const totalDownloads = approvedServers.reduce(
-      (sum, s) => sum + s.downloads,
+      (sum, s) => sum + s.downloadCount,
       0
     );
     const averageRating =
       approvedServers.length > 0
-        ? approvedServers.reduce((sum, s) => sum + s.rating, 0) /
+        ? approvedServers.reduce((sum, s) => sum + s.ratingAvg, 0) /
           approvedServers.length
         : 0;
-    const featuredCount = approvedServers.filter((s) => s.featured).length;
+    // Featured count removed as featured field doesn't exist
+    const featuredCount = 0;
 
     return {
       totalServers: approvedServers.length,
@@ -304,8 +313,12 @@ export function CommunityHub({
       // Update local server data
       setServers((prev) =>
         prev.map((server) =>
-          server._id === serverId
-            ? { ...server, rating: rating, ratingCount: server.ratingCount + 1 }
+          server.id === serverId
+            ? {
+                ...server,
+                ratingAvg: rating,
+                ratingCount: server.ratingCount + 1,
+              }
             : server
         )
       );
@@ -332,8 +345,8 @@ export function CommunityHub({
       // Update local download count
       setServers((prev) =>
         prev.map((server) =>
-          server._id === serverId
-            ? { ...server, downloads: server.downloads + 1 }
+          server.id === serverId
+            ? { ...server, downloadCount: server.downloadCount + 1 }
             : server
         )
       );
@@ -506,16 +519,18 @@ export function CommunityHub({
             loading={loading}
             onRate={handleRateServer}
             onDownload={handleDownloadServer}
+            isAdmin={isAdmin}
           />
         </TabsContent>
 
         <TabsContent value="featured" className="space-y-6">
           <ServersGrid
-            servers={filteredServers.filter((s) => s.featured)}
+            servers={filteredServers}
             viewMode={viewMode}
             loading={loading}
             onRate={handleRateServer}
             onDownload={handleDownloadServer}
+            isAdmin={isAdmin}
           />
         </TabsContent>
 
@@ -524,14 +539,15 @@ export function CommunityHub({
             servers={filteredServers
               .sort(
                 (a, b) =>
-                  new Date(b.createdAt).getTime() -
-                  new Date(a.createdAt).getTime()
+                  new Date(b.submittedAt).getTime() -
+                  new Date(a.submittedAt).getTime()
               )
               .slice(0, 20)}
             viewMode={viewMode}
             loading={loading}
             onRate={handleRateServer}
             onDownload={handleDownloadServer}
+            isAdmin={isAdmin}
           />
         </TabsContent>
       </Tabs>
@@ -545,12 +561,14 @@ function ServersGrid({
   loading,
   onRate,
   onDownload,
+  isAdmin = false,
 }: {
   servers: MCPServer[];
   viewMode: "grid" | "list";
   loading: boolean;
   onRate: (serverId: string, rating: number) => Promise<void>;
   onDownload: (serverId: string) => Promise<void>;
+  isAdmin?: boolean;
 }) {
   if (loading) {
     return (
@@ -582,11 +600,12 @@ function ServersGrid({
       <div className="space-y-4">
         {servers.map((server) => (
           <ServerCard
-            key={server._id}
+            key={server.id}
             server={server}
             variant="list"
             onRate={onRate}
             onDownload={onDownload}
+            showAdminActions={isAdmin}
           />
         ))}
       </div>
@@ -597,11 +616,12 @@ function ServersGrid({
     <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
       {servers.map((server) => (
         <ServerCard
-          key={server._id}
+          key={server.id}
           server={server}
           variant="grid"
           onRate={onRate}
           onDownload={onDownload}
+          showAdminActions={isAdmin}
         />
       ))}
     </div>

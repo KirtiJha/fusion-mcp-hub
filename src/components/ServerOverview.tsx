@@ -1,7 +1,7 @@
 "use client";
 
 import { MotionDiv } from "@/lib/motion";
-import { Zap } from "lucide-react";
+import { Zap, Lightbulb } from "lucide-react";
 import type { MCPServer } from "@/types/community";
 
 interface ServerOverviewProps {
@@ -9,6 +9,7 @@ interface ServerOverviewProps {
 }
 
 export default function ServerOverview({ server }: ServerOverviewProps) {
+
   const features = server.features.map((feature) => ({
     icon: Zap, // Default icon for all features; can be customized if needed
     title: feature,
@@ -80,6 +81,33 @@ export default function ServerOverview({ server }: ServerOverviewProps) {
               ))}
             </div>
           </div>
+
+          {/* Use Cases */}
+          {server.useCases && server.useCases.length > 0 && (
+            <div>
+              <h2 className="text-xl font-semibold text-white mb-6">
+                Use Cases
+              </h2>
+              <div className="space-y-3">
+                {server.useCases.map((useCase, index) => (
+                  <MotionDiv
+                    key={index}
+                    initial={{ opacity: 0, x: -20 }}
+                    animate={{ opacity: 1, x: 0 }}
+                    transition={{ delay: index * 0.1 }}
+                    className="p-4 rounded-xl bg-gradient-to-br from-slate-800/40 to-slate-900/40 backdrop-blur-xl shadow-lg"
+                  >
+                    <div className="flex items-start gap-3">
+                      <Lightbulb className="w-5 h-5 text-yellow-400 flex-shrink-0 mt-0.5" />
+                      <p className="text-white/80 text-sm leading-relaxed">
+                        {useCase}
+                      </p>
+                    </div>
+                  </MotionDiv>
+                ))}
+              </div>
+            </div>
+          )}
         </div>
 
         {/* Sidebar */}

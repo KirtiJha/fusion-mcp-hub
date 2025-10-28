@@ -1,32 +1,54 @@
 "use client";
 
-import { ArrowLeft, Github, Star, Download } from "lucide-react";
+import {
+  ArrowLeft,
+  Github,
+  Star,
+  Download,
+  Eye,
+  Cloud,
+  User,
+} from "lucide-react";
 import { useRouter } from "next/navigation";
 import { motion } from "framer-motion";
 import type { MCPServer } from "@/types/community";
-import { useGitHubStats, formatNumber } from "@/hooks/useGitHubStats";
+import { Badge } from "@/components/ui/badge";
 
 interface ServerDetailHeaderProps {
   server: MCPServer;
   IconComponent: React.ComponentType<{ className?: string }>;
 }
 
+// Helper function to format numbers
+const formatNumber = (num: number): string => {
+  if (num >= 1000000) {
+    return (num / 1000000).toFixed(1) + "M";
+  }
+  if (num >= 1000) {
+    return (num / 1000).toFixed(1) + "k";
+  }
+  return num.toString();
+};
+
+// Helper function to format date as relative time
+const formatRelativeTime = (date: Date): string => {
+  const now = new Date();
+  const diffMs = now.getTime() - date.getTime();
+  const diffDays = Math.floor(diffMs / (1000 * 60 * 60 * 24));
+
+  if (diffDays === 0) return "Today";
+  if (diffDays === 1) return "Yesterday";
+  if (diffDays < 7) return `${diffDays} days ago`;
+  if (diffDays < 30) return `${Math.floor(diffDays / 7)} weeks ago`;
+  if (diffDays < 365) return `${Math.floor(diffDays / 30)} months ago`;
+  return `${Math.floor(diffDays / 365)} years ago`;
+};
+
 export default function ServerDetailHeader({
   server,
   IconComponent,
 }: ServerDetailHeaderProps) {
   const router = useRouter();
-  const githubStats = useGitHubStats(server.githubUrl);
-
-  // Use GitHub stats if available, otherwise fallback to generated stats
-  const stats = {
-    downloads: githubStats.loading
-      ? "..."
-      : formatNumber(githubStats.downloads || 0),
-    rating: 4.8, // Keep rating as static for now
-    stars: githubStats.loading ? "..." : githubStats.stars.toString(),
-    lastUpdate: githubStats.loading ? "Loading..." : githubStats.lastUpdate,
-  };
 
   return (
     <motion.header
@@ -70,34 +92,67 @@ export default function ServerDetailHeader({
           </div>
 
           <div className="flex-1">
-            <div className="flex items-center gap-3 mb-2">
+            <div className="flex items-center gap-3 mb-2 flex-wrap">
               <h1 className="text-3xl font-bold text-white">{server.name}</h1>
               <span className="px-3 py-1 bg-gradient-to-r from-blue-500/20 to-purple-500/20 rounded-full text-sm text-blue-400 shadow-lg backdrop-blur-sm">
                 v{server.version}
               </span>
+              {server.hostingType === "remote" && (
+                <Badge className="bg-gradient-to-r from-green-500/20 to-emerald-500/20 text-green-400 border-green-500/30">
+                  <Cloud className="w-3 h-3 mr-1" />
+                  Remote
+                </Badge>
+              )}
             </div>
 
-            <p className="text-white/70 text-lg mb-4 max-w-2xl">
+            <p className="text-white/70 text-lg mb-2 max-w-2xl">
               {server.description}
             </p>
 
-            <div className="flex items-center gap-6 text-sm">
+            {/* Author Info */}
+            {server.author && (
+              <div className="flex items-center gap-2 mb-4 text-sm text-white/60">
+                <User className="w-4 h-4" />
+                <span>by</span>
+                {server.author.githubUsername ? (
+                  <a
+                    href={`https://github.com/${server.author.githubUsername}`}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="text-blue-400 hover:text-blue-300 transition-colors"
+                  >
+                    {server.author.name}
+                  </a>
+                ) : (
+                  <span className="text-white/80">{server.author.name}</span>
+                )}
+              </div>
+            )}
+
+            <div className="flex items-center gap-6 text-sm flex-wrap">
               <div className="flex items-center gap-2">
                 <Download className="w-4 h-4 text-white/60" />
                 <span className="text-white/80">
-                  {stats.downloads} downloads
+                  {formatNumber(server.downloadCount || 0)} downloads
+                </span>
+              </div>
+              <div className="flex items-center gap-2">
+                <Eye className="w-4 h-4 text-white/60" />
+                <span className="text-white/80">
+                  {formatNumber(server.viewCount || 0)} views
                 </span>
               </div>
               <div className="flex items-center gap-2">
                 <Star className="w-4 h-4 text-yellow-400" />
                 <span className="text-white/80">
-                  {stats.rating} ({stats.stars} stars)
+                  {(server.ratingAvg || 0).toFixed(1)} (
+                  {server.ratingCount || 0} ratings)
                 </span>
               </div>
               <div className="flex items-center gap-2">
                 <span className="w-2 h-2 bg-green-400 rounded-full"></span>
                 <span className="text-white/80">
-                  Updated {stats.lastUpdate}
+                  Updated {formatRelativeTime(new Date(server.lastUpdated))}
                 </span>
               </div>
               <div className="px-3 py-1 bg-white/10 rounded-full">
