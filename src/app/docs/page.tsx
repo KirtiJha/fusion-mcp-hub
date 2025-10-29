@@ -515,10 +515,13 @@ IBM Bob IDE (Project):
 <project-root>/.Bob/mcp.json
 
 GitHub Copilot Chat (User-wide):
-~/.config/Code/User/settings.json
+~/Library/Application Support/Code/User/mcp.json
 
 GitHub Copilot Chat (Project):
-<project-root>/.vscode/mcp.json`,
+<project-root>/.vscode/mcp.json
+
+Default Server Storage:
+~/.fusion-mcp/servers/`,
           },
         },
         {
