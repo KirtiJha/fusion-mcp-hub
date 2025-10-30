@@ -79,6 +79,7 @@ export interface MCPServerDocument {
   websocketEndpoint?: string;
   supportsHttp?: boolean;
   supportsWebSocket?: boolean;
+  authHeader?: string; // Custom auth header name (e.g., "CONTEXT7_API_KEY", defaults to "Authorization")
 
   // Hosting configuration
   hostingType?: HostingType;

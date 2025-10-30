@@ -27,6 +27,7 @@ import {
   ChevronDown,
   Settings,
   Terminal,
+  Play,
 } from "lucide-react";
 import { Logo } from "@/components/Logo";
 import { WorkspaceSelector } from "@/components/workspace";
@@ -138,6 +139,7 @@ export function Navigation() {
 
   const navLinks = [
     { href: "/", label: "Home", icon: Home, show: true },
+    { href: "/playground", label: "Playground", icon: Play, show: true },
     { href: "/composition", label: "Composition", icon: Sparkles, show: true },
     {
       href: "/custom-server",

@@ -1,0 +1,369 @@
+import { ChatWatsonx } from "@langchain/community/chat_models/ibm";
+import { DynamicStructuredTool } from "@langchain/core/tools";
+import { z } from "zod";
+import { createAgent } from "langchain";
+import { BaseMessage, HumanMessage, AIMessage } from "@langchain/core/messages";
+import {
+  AIModelConfig,
+  Message,
+  StreamChunk,
+  PlaygroundServerConfig,
+} from "@/types/playground";
+import { MCPClientManager } from "./mcp-client";
+
+export class LangGraphChatAgent {
+  private mcpManager: MCPClientManager;
+  private modelConfig: AIModelConfig;
+  private agent: ReturnType<typeof createAgent> | null = null;
+  private serverConfigs: PlaygroundServerConfig[] = [];
+
+  constructor(mcpManager: MCPClientManager, modelConfig: AIModelConfig) {
+    this.mcpManager = mcpManager;
+    this.modelConfig = modelConfig;
+  }
+
+  async setupTools(serverConfigs: PlaygroundServerConfig[]): Promise<void> {
+    this.serverConfigs = serverConfigs;
+    const tools: DynamicStructuredTool[] = [];
+
+    console.log(
+      "[LangGraphAgent] Setting up tools for",
+      serverConfigs.length,
+      "servers"
+    );
+
+    // Convert MCP tools to LangChain tools
+    for (const serverConfig of serverConfigs) {
+      if (!serverConfig.enabled) continue;
+
+      try {
+        const mcpTools = await this.mcpManager.listTools(
+          serverConfig.server.id
+        );
+
+        console.log(
+          `[LangGraphAgent] Found ${mcpTools.length} tools for ${serverConfig.server.name}`
+        );
+
+        for (const mcpTool of mcpTools) {
+          const toolDef = mcpTool as {
+            name: string;
+            description?: string;
+            inputSchema?: {
+              type: string;
+              properties?: Record<string, unknown>;
+              required?: string[];
+            };
+          };
+
+          // Check if this tool is selected
+          if (!serverConfig.selectedTools.includes(toolDef.name)) {
+            continue;
+          }
+
+          const serverId = serverConfig.server.id;
+          const toolName = toolDef.name;
+          const serverName = serverConfig.server.name;
+
+          // Convert JSON Schema to Zod schema
+          const zodSchema = this.convertSchemaToZod(toolDef.inputSchema);
+
+          // Create LangChain DynamicStructuredTool
+          const langchainTool = new DynamicStructuredTool({
+            name: toolDef.name,
+            description:
+              toolDef.description ||
+              `Execute ${toolDef.name} from ${serverName}`,
+            schema: zodSchema as z.ZodObject<Record<string, z.ZodType>>,
+            func: async (input: Record<string, unknown> | string) => {
+              console.log(
+                `[LangGraphAgent] Executing tool: ${toolName}`,
+                input
+              );
+              try {
+                // Handle case where input might be a JSON string
+                let parsedInput = input;
+                if (typeof input === 'string') {
+                  try {
+                    parsedInput = JSON.parse(input);
+                  } catch {
+                    console.warn(`[LangGraphAgent] Could not parse input as JSON, using as-is`);
+                  }
+                }
+                
+                // Call MCP tool through the manager
+                const result = await this.mcpManager.callTool(
+                  serverId,
+                  toolName,
+                  parsedInput as Record<string, unknown>
+                );
+                // Return string result as expected by LangChain
+                return JSON.stringify(result);
+              } catch (error) {
+                console.error(`[LangGraphAgent] Tool execution error:`, error);
+                throw error;
+              }
+            },
+          });
+
+          tools.push(langchainTool);
+        }
+      } catch (error) {
+        console.error(
+          `[LangGraphAgent] Failed to setup tools for ${serverConfig.server.name}:`,
+          error
+        );
+      }
+    }
+
+    console.log(`[LangGraphAgent] Created ${tools.length} LangChain tools`);
+
+    // If no tools are available, add a dummy tool
+    // WatsonX requires at least one tool in the tools array
+    if (tools.length === 0) {
+      console.log("[LangGraphAgent] No tools selected, adding dummy tool");
+      const dummyTool = new DynamicStructuredTool({
+        name: "no_tool_available",
+        description: "No tools are currently available. This is a placeholder.",
+        schema: z.object({
+          message: z
+            .string()
+            .describe("A message indicating no tools are available"),
+        }),
+        func: async () => {
+          return "No tools are currently available. Please select some MCP servers and tools to use them.";
+        },
+      });
+      tools.push(dummyTool);
+    }
+
+    // Create ChatWatsonx model
+    const model = this.createModel();
+
+    // Create ReAct agent with the model and tools
+    console.log(
+      "[LangGraphAgent] Creating ReAct agent with",
+      tools.length,
+      "tools"
+    );
+    this.agent = createAgent({
+      model: model,
+      tools: tools,
+      systemPrompt: `You are a helpful AI assistant with access to tools through the Model Context Protocol (MCP).
+
+CRITICAL: When using tools, if one tool's output is needed as input for another tool, you MUST call them one at a time, not together. Wait for the first tool's result before calling the next tool.
+
+For example, with Context7 tools:
+- First, call "resolve-library-id" to get the library ID
+- Wait for its response
+- Then call "get-library-docs" using the actual ID from the previous response
+- NEVER call both tools in the same step or use placeholder values`,
+    });
+
+    console.log("[LangGraphAgent] Agent created successfully");
+  }
+
+  private createModel(): ChatWatsonx {
+    if (this.modelConfig.provider === "watsonx") {
+      console.log("[LangGraphAgent] Creating ChatWatsonx model:", {
+        model: this.modelConfig.modelId,
+        hasApiKey: !!this.modelConfig.apiKey,
+        hasProjectId: !!this.modelConfig.projectId,
+      });
+
+      return new ChatWatsonx({
+        model: this.modelConfig.modelId,
+        watsonxAIAuthType: "iam",
+        watsonxAIApikey: this.modelConfig.apiKey!,
+        serviceUrl:
+          this.modelConfig.endpoint || "https://us-south.ml.cloud.ibm.com",
+        projectId: this.modelConfig.projectId!,
+        version: "2023-05-29",
+        maxTokens: this.modelConfig.maxTokens || 4096,
+        temperature: this.modelConfig.temperature || 0.7,
+        topP: this.modelConfig.topP || 0.9,
+      });
+    }
+
+    throw new Error(`Unsupported provider: ${this.modelConfig.provider}`);
+  }
+
+  async *streamChat(messages: Message[]): AsyncGenerator<StreamChunk> {
+    if (!this.agent) {
+      yield {
+        type: "error",
+        error: "Agent not initialized. Call setupTools first.",
+      };
+      return;
+    }
+
+    try {
+      // Get the last user message
+      const lastUserMessage = messages.filter((m) => m.role === "user").pop();
+      if (!lastUserMessage) {
+        yield {
+          type: "error",
+          error: "No user message found",
+        };
+        return;
+      }
+
+      console.log(
+        "[LangGraphAgent] Starting stream for message:",
+        lastUserMessage.content.substring(0, 100)
+      );
+
+      // Convert messages to LangChain format
+      const langchainMessages: BaseMessage[] = messages.map((msg) => {
+        if (msg.role === "user") {
+          return new HumanMessage(msg.content);
+        } else {
+          return new AIMessage(msg.content);
+        }
+      });
+
+      // Stream the agent response
+      const stream = await this.agent.stream(
+        {
+          messages: langchainMessages,
+        },
+        {
+          streamMode: "values",
+        }
+      );
+
+      console.log("[LangGraphAgent] Stream started");
+
+      // Process stream events
+      for await (const event of stream) {
+        console.log("[LangGraphAgent] Received event:", Object.keys(event));
+
+        if (event.messages && event.messages.length > 0) {
+          const lastMessage = event.messages[event.messages.length - 1];
+
+          // Handle AI message chunks
+          if (lastMessage._getType() === "ai") {
+            const aiMsg = lastMessage as AIMessage;
+
+            // Yield text content
+            if (aiMsg.content && typeof aiMsg.content === "string") {
+              yield {
+                type: "text",
+                content: aiMsg.content,
+              };
+            }
+
+            // Handle tool calls
+            if (aiMsg.tool_calls && aiMsg.tool_calls.length > 0) {
+              for (const toolCall of aiMsg.tool_calls) {
+                const serverInfo = this.getServerInfoForTool(toolCall.name);
+
+                yield {
+                  type: "tool_call",
+                  toolCall: {
+                    id: toolCall.id || `call_${Date.now()}`,
+                    toolName: toolCall.name,
+                    serverName: serverInfo.serverName,
+                    serverId: serverInfo.serverId,
+                    arguments: toolCall.args,
+                    timestamp: Date.now(),
+                    status: "running",
+                  },
+                };
+              }
+            }
+          }
+
+          // Handle tool messages (tool results)
+          if (lastMessage._getType() === "tool") {
+            // eslint-disable-next-line @typescript-eslint/no-explicit-any
+            const toolMsg = lastMessage as any;
+
+            yield {
+              type: "tool_result",
+              toolResult: {
+                toolCallId: toolMsg.tool_call_id || "",
+                result: toolMsg.content,
+                error: undefined,
+              },
+            };
+          }
+        }
+      }
+
+      yield { type: "done" };
+    } catch (error) {
+      console.error("[LangGraphAgent] Stream error:", error);
+      yield {
+        type: "error",
+        error: error instanceof Error ? error.message : String(error),
+      };
+    }
+  }
+
+  private getServerInfoForTool(toolName: string): {
+    serverName: string;
+    serverId: string;
+  } {
+    for (const serverConfig of this.serverConfigs) {
+      if (serverConfig.selectedTools.includes(toolName)) {
+        return {
+          serverName: serverConfig.server.name,
+          serverId: serverConfig.server.id,
+        };
+      }
+    }
+    return { serverName: "Unknown", serverId: "unknown" };
+  }
+
+  private convertSchemaToZod(inputSchema?: {
+    type: string;
+    properties?: Record<string, unknown>;
+    required?: string[];
+  }): z.ZodObject<Record<string, z.ZodType>> {
+    if (!inputSchema || !inputSchema.properties) {
+      return z.object({});
+    }
+
+    const zodFields: Record<string, z.ZodType> = {};
+    const required = inputSchema.required || [];
+
+    for (const [key, value] of Object.entries(inputSchema.properties)) {
+      const propSchema = value as { type?: string; description?: string };
+      let zodType: z.ZodType = z.string();
+
+      switch (propSchema.type) {
+        case "string":
+          zodType = z.string();
+          break;
+        case "number":
+        case "integer":
+          zodType = z.number();
+          break;
+        case "boolean":
+          zodType = z.boolean();
+          break;
+        case "array":
+          zodType = z.array(z.unknown());
+          break;
+        case "object":
+          zodType = z.record(z.unknown());
+          break;
+        default:
+          zodType = z.unknown();
+      }
+
+      if (propSchema.description) {
+        zodType = zodType.describe(propSchema.description);
+      }
+
+      if (!required.includes(key)) {
+        zodType = zodType.optional();
+      }
+
+      zodFields[key] = zodType;
+    }
+
+    return z.object(zodFields);
+  }
+}
