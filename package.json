@@ -23,6 +23,11 @@
     "promote-admin": "node scripts/promote-admin.js",
     "create-indexes": "node scripts/create-user-indexes.js"
   },
+  "overrides": {
+    "@browserbasehq/stagehand": {
+      "openai": "$openai"
+    }
+  },
   "dependencies": {
     "@auth/core": "0.40.0",
     "@auth/mongodb-adapter": "3.11.0",
@@ -65,7 +70,7 @@
     "ibm-cloud-sdk-core": "^5.4.3",
     "jose": "^6.1.0",
     "jszip": "^3.10.1",
-    "langchain": "0.3.10",
+    "langchain": "1.0.2",
     "lucide-react": "^0.544.0",
     "mongodb": "^6.20.0",
     "next": "15.5.6",
