@@ -34,6 +34,9 @@ export interface FileAttachment {
   url?: string;
 }
 
+// Connection mode for playground
+export type PlaygroundConnectionMode = "server-side" | "client-side" | "proxy";
+
 // Server Configuration for Playground
 export interface PlaygroundServerConfig {
   server: MCPServer;
@@ -45,6 +48,14 @@ export interface PlaygroundServerConfig {
     credentials?: Record<string, string>;
   };
   connectionStatus: "disconnected" | "connecting" | "connected" | "error";
+  connectionMode: PlaygroundConnectionMode; // How to connect to this server
+  localConfig?: {
+    // For local servers
+    port?: number;
+    endpoint?: string;
+    proxyUrl?: string; // ws://localhost:8080 for proxy mode
+    corsEnabled?: boolean;
+  };
   error?: string;
 }
 
@@ -75,7 +86,7 @@ export interface PlaygroundSession {
 
 // Streaming Response Types
 export interface StreamChunk {
-  type: "text" | "tool_call" | "tool_result" | "error" | "done";
+  type: "text" | "tool_call" | "tool_result" | "error" | "done" | "browser_tool_request" | "browser_tool_response";
   content?: string;
   toolCall?: ToolCall;
   toolResult?: {
@@ -84,6 +95,19 @@ export interface StreamChunk {
     error?: string;
   };
   error?: string;
+  // For browser-side tool execution
+  browserToolRequest?: {
+    requestId: string;
+    serverId: string;
+    serverName: string;
+    toolName: string;
+    arguments: Record<string, unknown>;
+  };
+  browserToolResponse?: {
+    requestId: string;
+    result: unknown;
+    error?: string;
+  };
 }
 
 // Available AI Models

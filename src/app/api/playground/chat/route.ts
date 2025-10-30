@@ -76,9 +76,18 @@ export async function POST(req: NextRequest) {
         const chatAgent = new LangGraphChatAgent(mcpManager, enrichedModelConfig);
 
         try {
-          // Connect to MCP servers
+          // Connect to MCP servers (only server-side connections)
+          // Client-side and proxy connections are handled by the browser
           for (const serverConfig of serverConfigs) {
             if (serverConfig.enabled) {
+              // Skip non-server-side connections - they run in the browser
+              if (serverConfig.connectionMode !== "server-side") {
+                console.log(
+                  `[API] ⏭️  Skipping ${serverConfig.server.name}: ${serverConfig.connectionMode} mode (handled by browser)`
+                );
+                continue;
+              }
+
               try {
                 console.log(`[API] Connecting to server: ${serverConfig.server.name}`);
                 await mcpManager.connectServer(serverConfig);

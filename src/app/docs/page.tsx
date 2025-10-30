@@ -727,6 +727,178 @@ fmcp config list --tool claude
       ],
     },
     {
+      id: "proxy-reference",
+      title: "Proxy for Local Servers",
+      icon: Server,
+      color: "from-purple-500 to-pink-500",
+      description:
+        "WebSocket proxy for testing local stdio-based MCP servers from your browser. Supports Claude Desktop, IBM Bob IDE, and GitHub Copilot Chat configurations.",
+      subsections: [
+        {
+          title: "What is the Proxy?",
+          content:
+            "The Fusion MCP Proxy bridges browser-based playgrounds to local stdio-based MCP servers. Many MCP servers use stdio transport (spawning a process with stdin/stdout). Browsers can't spawn processes due to security restrictions. The proxy solves this by running on your local machine, spawning MCP servers, and exposing a WebSocket interface at ws://localhost:8080.",
+          links: [{ name: "Full Proxy Documentation", href: "/docs/proxy" }],
+        },
+        {
+          title: "Installation",
+          content:
+            "Install the proxy globally using npm. This provides two commands: fmcp-proxy (short alias ⚡) and fusion-mcp-proxy (full name).",
+          codeBlock: {
+            language: "bash",
+            code: `# Install globally
+npm install -g fusion-mcp-proxy
+
+# Verify installation (use either command)
+fmcp-proxy --version
+# or
+fusion-mcp-proxy --version`,
+          },
+        },
+        {
+          title: "Quick Start",
+          content:
+            "Start the proxy with your preferred MCP client configuration. The proxy will automatically read server configs from Claude Desktop, IBM Bob IDE, or GitHub Copilot Chat.",
+          codeBlock: {
+            language: "bash",
+            code: `# Start with Claude Desktop config
+fmcp-proxy start --client claude
+
+# Start with IBM Bob IDE config
+fmcp-proxy start --client bob
+
+# Start with GitHub Copilot Chat config
+fmcp-proxy start --client copilot
+
+# Auto-detect (tries all supported clients)
+fmcp-proxy start`,
+          },
+        },
+        {
+          title: "Configuration File Locations",
+          content:
+            "The proxy automatically reads from these locations based on the --client flag. You can also specify a custom path with --config.",
+          codeBlock: {
+            language: "text",
+            code: `Claude Desktop:
+~/Library/Application Support/Claude/claude_desktop_config.json
+
+IBM Bob IDE (Global):
+~/Library/Application Support/Bob-IDE/User/globalStorage/
+  ibm.bob-code/settings/mcp_settings.json
+
+IBM Bob IDE (Project):
+<project-root>/.Bob/mcp.json
+
+GitHub Copilot Chat (User):
+~/Library/Application Support/Code/User/mcp.json
+
+GitHub Copilot Chat (Project):
+<project-root>/.vscode/mcp.json`,
+          },
+        },
+        {
+          title: "Custom Config Path",
+          content:
+            "Override the default client config locations with a custom path to your MCP configuration file.",
+          codeBlock: {
+            language: "bash",
+            code: `# Use custom config file
+fmcp-proxy start --config /path/to/mcp.json
+
+# Custom config with custom port
+fmcp-proxy start --config ~/my-mcp.json --port 9000`,
+          },
+        },
+        {
+          title: "Advanced Options",
+          content:
+            "Customize the proxy server with additional options for port, host, authentication, and logging.",
+          codeBlock: {
+            language: "bash",
+            code: `# Custom port
+fmcp-proxy start --port 9000
+
+# Custom host (e.g., for Docker)
+fmcp-proxy start --host 0.0.0.0
+
+# With authentication token
+fmcp-proxy start --token your-secret-token
+
+# Debug logging
+fmcp-proxy start --log-level debug
+
+# Combine options
+fmcp-proxy start --client claude --port 9000 --log-level debug`,
+          },
+        },
+        {
+          title: "Using in Playground",
+          content:
+            "Once the proxy is running, test your local servers from the Fusion MCP Hub playground.",
+          codeBlock: {
+            language: "text",
+            code: `1. Start the proxy: fmcp-proxy start --client claude
+2. Open playground: https://your-hub.vercel.app/playground
+3. Add server connection:
+   - Mode: Proxy (ws://localhost:8080)
+   - Server ID: your-server-name
+4. Test tools in AI chat interface
+
+The proxy automatically spawns your local server and forwards 
+tool calls between the browser and your local process.`,
+          },
+        },
+        {
+          title: "How It Works",
+          content:
+            "Architecture diagram showing the data flow from browser through proxy to local MCP server.",
+          codeBlock: {
+            language: "text",
+            code: `┌──────────────────────────────────────────┐
+│ Browser (Deployed Web App)              │
+│  [Playground UI]                        │
+│         │                                │
+│         │ WebSocket (ws://localhost:8080)│
+│         ▼                                │
+└──────────────────────────────────────────┘
+         │
+         │
+┌────────▼──────────────────────────────────┐
+│ Your Local Machine                        │
+│  [Fusion MCP Proxy]                       │
+│         │                                  │
+│         │ Spawns process & uses stdio     │
+│         ▼                                  │
+│  [Local MCP Server Process]               │
+│    - Reads from stdin                     │
+│    - Writes to stdout                     │
+│    - Executes tools                       │
+└───────────────────────────────────────────┘`,
+          },
+        },
+        {
+          title: "Troubleshooting",
+          content:
+            "Common issues and solutions when working with the proxy server.",
+          codeBlock: {
+            language: "bash",
+            code: `# Config file not found
+fmcp-proxy start --config ~/path/to/mcp.json
+
+# Port already in use
+fmcp-proxy start --port 9000
+
+# Enable debug logging
+fmcp-proxy start --log-level debug
+
+# Check proxy version
+fusion-mcp-proxy --version`,
+          },
+        },
+      ],
+    },
+    {
       id: "authentication",
       title: "Authentication & Security",
       icon: Lock,

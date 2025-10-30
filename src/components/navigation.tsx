@@ -28,6 +28,7 @@ import {
   Settings,
   Terminal,
   Play,
+  Network,
 } from "lucide-react";
 import { Logo } from "@/components/Logo";
 import { WorkspaceSelector } from "@/components/workspace";
@@ -148,6 +149,7 @@ export function Navigation() {
       show: true,
     },
     { href: "/cli", label: "CLI", icon: Terminal, show: true },
+    { href: "/docs/proxy", label: "Proxy", icon: Network, show: true },
   ];
 
   return (

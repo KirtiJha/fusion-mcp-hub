@@ -278,6 +278,102 @@ export function CustomServerInstructions() {
                         </div>
                       </div>
                     </div>
+
+                    {/* Method 3: Local Server Proxy */}
+                    <div className="border-2 border-purple-500/30 rounded-xl p-6 bg-gradient-to-br from-purple-500/5 to-pink-500/5">
+                      <div className="flex items-start justify-between mb-4">
+                        <div>
+                          <h3 className="text-lg font-semibold text-white mb-2 flex items-center gap-2">
+                            <span className="px-2 py-1 bg-purple-500/20 text-purple-400 rounded text-sm font-mono">
+                              proxy
+                            </span>
+                            Local Server Testing
+                            <span className="px-2 py-0.5 bg-purple-500/20 text-purple-400 rounded-full text-xs">
+                              Beta
+                            </span>
+                          </h3>
+                          <p className="text-sm text-slate-400">
+                            Test local stdio-based MCP servers from your browser using WebSocket proxy
+                          </p>
+                        </div>
+                      </div>
+
+                      <div className="space-y-4">
+                        {/* Quick Start */}
+                        <div className="bg-slate-900/50 border border-slate-700/50 rounded-lg p-4">
+                          <h4 className="text-white font-medium mb-3 flex items-center gap-2">
+                            <span className="text-purple-400">⚡</span> Quick Start
+                          </h4>
+                          <div className="space-y-2">
+                            <div className="flex items-start gap-3">
+                              <span className="text-slate-500 text-sm font-mono mt-0.5">1.</span>
+                              <div className="flex-1">
+                                <p className="text-sm text-slate-300 mb-1">Install proxy globally</p>
+                                <code className="block bg-slate-800 px-3 py-2 rounded text-xs text-blue-400 border border-slate-700">
+                                  npm install -g fusion-mcp-proxy
+                                </code>
+                              </div>
+                            </div>
+                            <div className="flex items-start gap-3">
+                              <span className="text-slate-500 text-sm font-mono mt-0.5">2.</span>
+                              <div className="flex-1">
+                                <p className="text-sm text-slate-300 mb-1">Start proxy with your client config</p>
+                                <code className="block bg-slate-800 px-3 py-2 rounded text-xs text-green-400 border border-slate-700">
+                                  fmcp-proxy start --client claude
+                                </code>
+                                <p className="text-xs text-slate-500 mt-1">
+                                  Supports: <code className="text-blue-400">claude</code>, <code className="text-purple-400">bob</code>, <code className="text-green-400">copilot</code>
+                                </p>
+                              </div>
+                            </div>
+                            <div className="flex items-start gap-3">
+                              <span className="text-slate-500 text-sm font-mono mt-0.5">3.</span>
+                              <div className="flex-1">
+                                <p className="text-sm text-slate-300 mb-1">Use in playground at ws://localhost:8080</p>
+                                <code className="block bg-slate-800 px-3 py-2 rounded text-xs text-purple-400 border border-slate-700">
+                                  Playground → Add Local Server → Test
+                                </code>
+                              </div>
+                            </div>
+                          </div>
+                        </div>
+
+                        {/* Supported Clients */}
+                        <div className="grid md:grid-cols-3 gap-3">
+                          <div className="bg-slate-900/30 border border-slate-700/30 rounded-lg p-3">
+                            <div className="text-blue-400 text-xs font-semibold mb-1">Claude Desktop</div>
+                            <p className="text-xs text-slate-400 font-mono">
+                              --client claude
+                            </p>
+                          </div>
+                          <div className="bg-slate-900/30 border border-slate-700/30 rounded-lg p-3">
+                            <div className="text-purple-400 text-xs font-semibold mb-1">IBM Bob IDE</div>
+                            <p className="text-xs text-slate-400 font-mono">
+                              --client bob
+                            </p>
+                          </div>
+                          <div className="bg-slate-900/30 border border-slate-700/30 rounded-lg p-3">
+                            <div className="text-green-400 text-xs font-semibold mb-1">GitHub Copilot</div>
+                            <p className="text-xs text-slate-400 font-mono">
+                              --client copilot
+                            </p>
+                          </div>
+                        </div>
+
+                        {/* CTA */}
+                        <div className="flex items-center justify-between bg-gradient-to-r from-purple-500/10 to-pink-500/10 border border-purple-500/20 rounded-lg p-3">
+                          <span className="text-sm text-slate-300">
+                            <strong className="text-white">Learn more</strong> about proxy setup and configuration
+                          </span>
+                          <Link
+                            href="/docs/proxy"
+                            className="text-sm bg-purple-500/20 hover:bg-purple-500/30 text-purple-400 px-4 py-1.5 rounded-lg transition-colors border border-purple-500/30"
+                          >
+                            Proxy Docs →
+                          </Link>
+                        </div>
+                      </div>
+                    </div>
                   </div>
                 </div>
 

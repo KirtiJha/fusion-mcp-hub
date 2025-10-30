@@ -10,6 +10,10 @@ import {
   PlaygroundServerConfig,
 } from "@/types/playground";
 import { MCPClientManager } from "./mcp-client";
+import {
+  createBrowserBridgeTool,
+  extractBrowserToolRequest,
+} from "./browser-tool-bridge";
 
 export class LangGraphChatAgent {
   private mcpManager: MCPClientManager;
@@ -36,6 +40,51 @@ export class LangGraphChatAgent {
     for (const serverConfig of serverConfigs) {
       if (!serverConfig.enabled) continue;
 
+      // For client-side and proxy servers, create bridge tools
+      // These tools won't execute on server - they'll signal browser to execute
+      if (serverConfig.connectionMode !== "server-side") {
+        console.log(
+          `[LangGraphAgent] Creating bridge tools for ${serverConfig.server.name} (${serverConfig.connectionMode} mode)`
+        );
+
+        // Get tool definitions from server metadata
+        const serverTools = serverConfig.server.tools || [];
+
+        for (const toolDef of serverTools) {
+          if (!serverConfig.selectedTools.includes(toolDef.name)) {
+            continue;
+          }
+
+          // Build enhanced description with parameter hints
+          let enhancedDescription = toolDef.description || `Execute ${toolDef.name}`;
+          if (toolDef.parameters && toolDef.parameters.length > 0) {
+            enhancedDescription += `\n\nParameters: ${toolDef.parameters.join(", ")}`;
+          }
+
+          // Create a bridge tool using DynamicStructuredTool format
+          const bridgeTool = createBrowserBridgeTool(
+            serverConfig,
+            toolDef.name,
+            enhancedDescription
+          );
+
+          // Use flexible schema since we don't have full inputSchema in database
+          // The actual validation happens in the MCP server
+          const langchainTool = new DynamicStructuredTool({
+            name: bridgeTool.name,
+            description: bridgeTool.description,
+            schema: z.record(z.unknown()),
+            func: bridgeTool.func,
+          });
+
+          tools.push(langchainTool);
+          console.log(`[LangGraphAgent] Added bridge tool: ${bridgeTool.name}`);
+        }
+
+        continue; // Skip normal tool setup for non-server-side servers
+      }
+
+      // For server-side servers, create normal tools
       try {
         const mcpTools = await this.mcpManager.listTools(
           serverConfig.server.id
@@ -83,14 +132,16 @@ export class LangGraphChatAgent {
               try {
                 // Handle case where input might be a JSON string
                 let parsedInput = input;
-                if (typeof input === 'string') {
+                if (typeof input === "string") {
                   try {
                     parsedInput = JSON.parse(input);
                   } catch {
-                    console.warn(`[LangGraphAgent] Could not parse input as JSON, using as-is`);
+                    console.warn(
+                      `[LangGraphAgent] Could not parse input as JSON, using as-is`
+                    );
                   }
                 }
-                
+
                 // Call MCP tool through the manager
                 const result = await this.mcpManager.callTool(
                   serverId,
@@ -278,12 +329,35 @@ For example, with Context7 tools:
           if (lastMessage._getType() === "tool") {
             // eslint-disable-next-line @typescript-eslint/no-explicit-any
             const toolMsg = lastMessage as any;
+            const content = toolMsg.content;
+
+            // Check if this is a browser tool request
+            if (
+              typeof content === "string" &&
+              content.includes("__BROWSER_TOOL_REQUEST__")
+            ) {
+              // Extract and yield browser tool request
+              const request = extractBrowserToolRequest(content);
+
+              if (request) {
+                console.log(
+                  "[LangGraphAgent] Browser tool request detected:",
+                  request
+                );
+                yield {
+                  type: "browser_tool_request",
+                  browserToolRequest: request,
+                };
+                // Don't yield tool_result yet - wait for browser response
+                continue;
+              }
+            }
 
             yield {
               type: "tool_result",
               toolResult: {
                 toolCallId: toolMsg.tool_call_id || "",
-                result: toolMsg.content,
+                result: content,
                 error: undefined,
               },
             };

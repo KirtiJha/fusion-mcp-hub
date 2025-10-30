@@ -10,6 +10,7 @@ import {
   AVAILABLE_MODELS,
 } from "@/types/playground";
 import { MCPServer } from "@/types/community";
+import { getHybridMCPManager } from "@/lib/playground/hybrid-mcp-manager";
 
 interface PlaygroundContextType {
   session: PlaygroundSession;
@@ -19,6 +20,7 @@ interface PlaygroundContextType {
   toggleServerEnabled: (serverId: string) => void;
   toggleTool: (serverId: string, toolName: string) => void;
   updateServerAuth: (serverId: string, authConfig: PlaygroundServerConfig["authConfig"]) => void;
+  updateConnectionMode: (serverId: string, connectionMode: PlaygroundServerConfig["connectionMode"], localConfig?: PlaygroundServerConfig["localConfig"]) => void;
   setModelConfig: (config: AIModelConfig) => void;
   sendMessage: (content: string, attachments?: Message["attachments"]) => Promise<void>;
   clearMessages: () => void;
@@ -50,11 +52,34 @@ export function PlaygroundProvider({ children }: { children: React.ReactNode }) 
 
       const tools = preSelectedTools || server.tools?.map((t) => t.name) || [];
 
+      // Determine connection mode based on server type
+      const hybridManager = getHybridMCPManager();
+      const tempConfig: PlaygroundServerConfig = {
+        server,
+        enabled: true,
+        selectedTools: tools,
+        connectionStatus: "disconnected",
+        connectionMode: "server-side", // Temporary for determination
+      };
+      const connectionMode = hybridManager.determineConnectionMode(tempConfig);
+
       const newServerConfig: PlaygroundServerConfig = {
         server,
         enabled: true,
         selectedTools: tools,
         connectionStatus: "disconnected",
+        connectionMode,
+        ...(connectionMode !== "server-side" && {
+          localConfig: {
+            port: server.connectionModes?.http?.port || server.connectionModes?.websocket?.port,
+            endpoint: server.connectionModes?.http?.endpoint || server.connectionModes?.websocket?.endpoint,
+            corsEnabled: false, // User needs to enable this
+            // For proxy mode, set default proxy URL
+            ...(connectionMode === "proxy" && {
+              proxyUrl: "ws://localhost:8080",
+            }),
+          },
+        }),
       };
 
       return {
@@ -105,6 +130,25 @@ export function PlaygroundProvider({ children }: { children: React.ReactNode }) 
         ...prev,
         servers: prev.servers.map((s) =>
           s.server.id === serverId ? { ...s, authConfig } : s
+        ),
+        updatedAt: Date.now(),
+      }));
+    },
+    []
+  );
+
+  const updateConnectionMode = useCallback(
+    (
+      serverId: string,
+      connectionMode: PlaygroundServerConfig["connectionMode"],
+      localConfig?: PlaygroundServerConfig["localConfig"]
+    ) => {
+      setSession((prev) => ({
+        ...prev,
+        servers: prev.servers.map((s) =>
+          s.server.id === serverId
+            ? { ...s, connectionMode, localConfig: localConfig || s.localConfig }
+            : s
         ),
         updatedAt: Date.now(),
       }));
@@ -186,6 +230,9 @@ export function PlaygroundProvider({ children }: { children: React.ReactNode }) 
 
             try {
               const chunk: StreamChunk = JSON.parse(line);
+              
+              // Debug log for all chunks
+              console.log("[PlaygroundContext] Received chunk:", chunk.type, chunk);
 
               if (chunk.type === "text" && chunk.content) {
                 setMessages((prev) =>
@@ -226,6 +273,114 @@ export function PlaygroundProvider({ children }: { children: React.ReactNode }) 
                     };
                   })
                 );
+              } else if (chunk.type === "browser_tool_request" && chunk.browserToolRequest) {
+                // Handle browser-side tool execution
+                const request = chunk.browserToolRequest;
+                console.log("[PlaygroundContext] Browser tool request:", request);
+
+                // Find the server config
+                const serverConfig = session.servers.find(s => s.server.id === request.serverId);
+                
+                if (serverConfig) {
+                  // Execute tool via HybridMCPClientManager
+                  const hybridManager = getHybridMCPManager();
+                  
+                  try {
+                    // Add tool call to messages
+                    setMessages((prev) =>
+                      prev.map((msg) =>
+                        msg.id === assistantMessageId
+                          ? {
+                              ...msg,
+                              toolCalls: [
+                                ...(msg.toolCalls || []),
+                                {
+                                  id: request.requestId,
+                                  toolName: request.toolName,
+                                  serverName: request.serverName,
+                                  serverId: request.serverId,
+                                  arguments: request.arguments,
+                                  timestamp: Date.now(),
+                                  status: "running",
+                                },
+                              ],
+                            }
+                          : msg
+                      )
+                    );
+
+                    // First, ensure we're connected
+                    console.log("[PlaygroundContext] Checking connection status for", request.serverId);
+                    const connectionStatus = hybridManager.getConnectionStatus(serverConfig.server.id);
+                    console.log("[PlaygroundContext] Connection status:", connectionStatus);
+                    
+                    if (connectionStatus !== "connected") {
+                      console.log("[PlaygroundContext] Not connected, attempting to connect...");
+                      console.log("[PlaygroundContext] Server config:", serverConfig);
+                      try {
+                        await hybridManager.connectClientSide(serverConfig);
+                        console.log("[PlaygroundContext] Connection successful!");
+                      } catch (connectError) {
+                        console.error("[PlaygroundContext] Connection failed:", connectError);
+                        throw connectError;
+                      }
+                    }
+
+                    // Execute via browser client
+                    console.log("[PlaygroundContext] Executing tool:", request.toolName);
+                    const result = await hybridManager.callToolClientSide(
+                      serverConfig.server.id,
+                      request.toolName,
+                      request.arguments
+                    );
+
+                    // Update tool call with result
+                    setMessages((prev) =>
+                      prev.map((msg) => {
+                        if (msg.id !== assistantMessageId) return msg;
+
+                        return {
+                          ...msg,
+                          toolCalls: (msg.toolCalls || []).map((tc) =>
+                            tc.id === request.requestId
+                              ? {
+                                  ...tc,
+                                  status: result.isError ? "error" : "success",
+                                  result: result.content,
+                                  error: result.isError ? result.content?.[0]?.text : undefined,
+                                  duration: result.duration,
+                                }
+                              : tc
+                          ),
+                        };
+                      })
+                    );
+
+                    console.log("[PlaygroundContext] Browser tool executed successfully:", result);
+                  } catch (error) {
+                    console.error("[PlaygroundContext] Browser tool execution failed:", error);
+                    
+                    // Update tool call with error
+                    setMessages((prev) =>
+                      prev.map((msg) => {
+                        if (msg.id !== assistantMessageId) return msg;
+
+                        return {
+                          ...msg,
+                          toolCalls: (msg.toolCalls || []).map((tc) =>
+                            tc.id === request.requestId
+                              ? {
+                                  ...tc,
+                                  status: "error",
+                                  error: error instanceof Error ? error.message : String(error),
+                                }
+                              : tc
+                          ),
+                        };
+                      })
+                    );
+                  }
+                }
               } else if (chunk.type === "error") {
                 console.error("Stream error:", chunk.error);
                 setMessages((prev) =>
@@ -281,6 +436,7 @@ export function PlaygroundProvider({ children }: { children: React.ReactNode }) 
         toggleServerEnabled,
         toggleTool,
         updateServerAuth,
+        updateConnectionMode,
         setModelConfig,
         sendMessage,
         clearMessages,

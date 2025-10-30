@@ -20,8 +20,9 @@ import {
   AccordionItem,
   AccordionTrigger,
 } from "@/components/ui/accordion";
-import { Plus, X, Search, Loader2 } from "lucide-react";
+import { Plus, X, Search, Loader2, Cloud, Laptop, Wifi } from "lucide-react";
 import { Input } from "@/components/ui/input";
+import { Badge } from "@/components/ui/badge";
 
 interface ServerToolSelectorProps {
   availableServers: MCPServer[];
@@ -199,6 +200,27 @@ export default function ServerToolSelector({
                   <AccordionTrigger className="flex-1 text-sm font-medium text-white hover:no-underline py-3">
                     <div className="flex items-center space-x-2">
                       <span>{serverConfig.server.name}</span>
+                      
+                      {/* Connection Mode Badge */}
+                      {serverConfig.connectionMode === "server-side" && (
+                        <Badge variant="outline" className="text-xs bg-blue-500/10 text-blue-400 border-blue-500/30">
+                          <Cloud className="w-3 h-3 mr-1" />
+                          Server-Side
+                        </Badge>
+                      )}
+                      {serverConfig.connectionMode === "client-side" && (
+                        <Badge variant="outline" className="text-xs bg-green-500/10 text-green-400 border-green-500/30">
+                          <Laptop className="w-3 h-3 mr-1" />
+                          Client-Side
+                        </Badge>
+                      )}
+                      {serverConfig.connectionMode === "proxy" && (
+                        <Badge variant="outline" className="text-xs bg-purple-500/10 text-purple-400 border-purple-500/30">
+                          <Wifi className="w-3 h-3 mr-1" />
+                          Proxy
+                        </Badge>
+                      )}
+                      
                       <span className="text-xs text-gray-400">
                         ({serverConfig.selectedTools.length}/{tools.length}{" "}
                         tools)
@@ -220,6 +242,34 @@ export default function ServerToolSelector({
 
                 <AccordionContent className="pb-3">
                   <div className="space-y-2 mt-2">
+                    {/* Connection Details */}
+                    <div className="mb-3 p-2 bg-gray-800/50 rounded border border-gray-700">
+                      <div className="text-xs font-medium text-gray-400 mb-1">Connection Mode:</div>
+                      <div className="flex items-center space-x-2">
+                        {serverConfig.connectionMode === "server-side" && (
+                          <>
+                            <Cloud className="w-3 h-3 text-blue-400" />
+                            <span className="text-xs text-blue-400">Server-Side</span>
+                            <span className="text-xs text-gray-500">- API connects to remote server</span>
+                          </>
+                        )}
+                        {serverConfig.connectionMode === "client-side" && (
+                          <>
+                            <Laptop className="w-3 h-3 text-green-400" />
+                            <span className="text-xs text-green-400">Client-Side</span>
+                            <span className="text-xs text-gray-500">- Browser connects to localhost</span>
+                          </>
+                        )}
+                        {serverConfig.connectionMode === "proxy" && (
+                          <>
+                            <Wifi className="w-3 h-3 text-purple-400" />
+                            <span className="text-xs text-purple-400">Proxy</span>
+                            <span className="text-xs text-gray-500">- Via fusion-mcp-proxy</span>
+                          </>
+                        )}
+                      </div>
+                    </div>
+
                     <div className="text-xs text-gray-400 mb-2">
                       Available Tools:
                     </div>
