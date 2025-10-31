@@ -63,9 +63,18 @@ const nextConfig: NextConfig = {
   swcMinify: true,
 
   // Webpack optimizations
-  webpack: (config, { isServer, dev }) => {
-    // Production optimizations only
-    if (!dev && !isServer) {
+  webpack: (config, { isServer }) => {
+    if (isServer) {
+      // Don't bundle ws and other native modules on the server
+      config.externals = config.externals || [];
+      config.externals.push({
+        ws: 'commonjs ws',
+        bufferutil: 'commonjs bufferutil',
+        'utf-8-validate': 'commonjs utf-8-validate',
+      });
+    }
+
+    if (config.optimization) {
       config.optimization = {
         ...config.optimization,
         moduleIds: "deterministic",

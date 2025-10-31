@@ -11,6 +11,7 @@ import {
 } from "@/types/playground";
 import { MCPServer } from "@/types/community";
 import { getHybridMCPManager } from "@/lib/playground/hybrid-mcp-manager";
+import { AgentExecutionMode } from "@/types/playground";
 
 interface PlaygroundContextType {
   session: PlaygroundSession;
@@ -22,6 +23,7 @@ interface PlaygroundContextType {
   updateServerAuth: (serverId: string, authConfig: PlaygroundServerConfig["authConfig"]) => void;
   updateConnectionMode: (serverId: string, connectionMode: PlaygroundServerConfig["connectionMode"], localConfig?: PlaygroundServerConfig["localConfig"]) => void;
   setModelConfig: (config: AIModelConfig) => void;
+  setAgentExecutionMode: (mode: AgentExecutionMode) => void;
   sendMessage: (content: string, attachments?: Message["attachments"]) => Promise<void>;
   clearMessages: () => void;
   messages: Message[];
@@ -36,6 +38,7 @@ export function PlaygroundProvider({ children }: { children: React.ReactNode }) 
     messages: [],
     servers: [],
     modelConfig: AVAILABLE_MODELS[0], // Default to first model
+    agentExecutionMode: "local", // Default to local execution
     createdAt: Date.now(),
     updatedAt: Date.now(),
   });
@@ -164,6 +167,14 @@ export function PlaygroundProvider({ children }: { children: React.ReactNode }) 
     }));
   }, []);
 
+  const setAgentExecutionMode = useCallback((mode: AgentExecutionMode) => {
+    setSession((prev) => ({
+      ...prev,
+      agentExecutionMode: mode,
+      updatedAt: Date.now(),
+    }));
+  }, []);
+
   const sendMessage = useCallback(
     async (content: string, attachments?: Message["attachments"]) => {
       if (!content.trim() || isStreaming) return;
@@ -192,7 +203,14 @@ export function PlaygroundProvider({ children }: { children: React.ReactNode }) 
       setMessages((prev) => [...prev, assistantMessage]);
 
       try {
-        const response = await fetch("/api/playground/chat", {
+        // Choose endpoint based on agent execution mode
+        const endpoint = session.agentExecutionMode === "proxy" 
+          ? "/api/playground/chat-proxy" 
+          : "/api/playground/chat";
+        
+        console.log(`[PlaygroundContext] Using ${session.agentExecutionMode} agent execution via ${endpoint}`);
+
+        const response = await fetch(endpoint, {
           method: "POST",
           headers: {
             "Content-Type": "application/json",
@@ -200,12 +218,15 @@ export function PlaygroundProvider({ children }: { children: React.ReactNode }) 
           body: JSON.stringify({
             messages: [...messages, userMessage],
             serverConfigs: session.servers,
+            connections: session.servers, // For proxy endpoint compatibility
             modelConfig: session.modelConfig,
           }),
         });
 
         if (!response.ok) {
-          throw new Error(`HTTP error! status: ${response.status}`);
+          const errorData = await response.json().catch(() => ({ error: "Unknown error" }));
+          console.error(`[PlaygroundContext] Request failed:`, errorData);
+          throw new Error(errorData.error || `HTTP error! status: ${response.status}`);
         }
 
         const reader = response.body?.getReader();
@@ -229,12 +250,15 @@ export function PlaygroundProvider({ children }: { children: React.ReactNode }) 
             if (!line.trim()) continue;
 
             try {
-              const chunk: StreamChunk = JSON.parse(line);
+              // Strip "data: " prefix if present (from SSE format)
+              const jsonLine = line.startsWith("data: ") ? line.substring(6) : line;
+              const chunk: StreamChunk = JSON.parse(jsonLine);
               
               // Debug log for all chunks
               console.log("[PlaygroundContext] Received chunk:", chunk.type, chunk);
 
-              if (chunk.type === "text" && chunk.content) {
+              // Handle content/text chunks
+              if ((chunk.type === "text" || chunk.type === "content") && chunk.content) {
                 setMessages((prev) =>
                   prev.map((msg) =>
                     msg.id === assistantMessageId
@@ -252,6 +276,49 @@ export function PlaygroundProvider({ children }: { children: React.ReactNode }) 
                         }
                       : msg
                   )
+                );
+              } else if (chunk.type === "tools" && chunk.toolCalls) {
+                // Handle proxy format with array of tool calls
+                const toolCallsArray = chunk.toolCalls;
+                setMessages((prev) =>
+                  prev.map((msg) => {
+                    if (msg.id !== assistantMessageId) return msg;
+                    
+                    const updatedToolCalls = [...(msg.toolCalls || [])];
+                    
+                    for (const tc of toolCallsArray) {
+                      const existingIndex = updatedToolCalls.findIndex(existing => existing.id === tc.id);
+                      if (existingIndex >= 0) {
+                        // Update existing tool call with result
+                        updatedToolCalls[existingIndex] = {
+                          ...updatedToolCalls[existingIndex],
+                          status: tc.error ? "error" : (tc.result ? "success" : "running"),
+                          result: tc.result,
+                          error: tc.error,
+                          duration: tc.duration,
+                        };
+                      } else {
+                        // Add new tool call
+                        updatedToolCalls.push({
+                          id: tc.id,
+                          toolName: tc.name,
+                          serverName: tc.serverId,
+                          serverId: tc.serverId,
+                          arguments: tc.arguments,
+                          timestamp: Date.now(),
+                          status: tc.result ? "success" : (tc.error ? "error" : "running"),
+                          result: tc.result,
+                          error: tc.error,
+                          duration: tc.duration,
+                        });
+                      }
+                    }
+                    
+                    return {
+                      ...msg,
+                      toolCalls: updatedToolCalls,
+                    };
+                  })
                 );
               } else if (chunk.type === "tool_result" && chunk.toolResult) {
                 setMessages((prev) =>
@@ -357,6 +424,22 @@ export function PlaygroundProvider({ children }: { children: React.ReactNode }) 
                     );
 
                     console.log("[PlaygroundContext] Browser tool executed successfully:", result);
+                    
+                    // ✨ POST the result back to the server so the agent can receive it
+                    try {
+                      await fetch("/api/playground/tool-result", {
+                        method: "POST",
+                        headers: { "Content-Type": "application/json" },
+                        body: JSON.stringify({
+                          requestId: request.requestId,
+                          result: result.content,
+                          error: result.isError ? result.content?.[0]?.text : undefined,
+                        }),
+                      });
+                      console.log("[PlaygroundContext] Tool result posted to server");
+                    } catch (postError) {
+                      console.error("[PlaygroundContext] Failed to post tool result:", postError);
+                    }
                   } catch (error) {
                     console.error("[PlaygroundContext] Browser tool execution failed:", error);
                     
@@ -419,7 +502,7 @@ export function PlaygroundProvider({ children }: { children: React.ReactNode }) 
         setIsStreaming(false);
       }
     },
-    [isStreaming, messages, session.servers, session.modelConfig]
+    [isStreaming, messages, session.servers, session.modelConfig, session.agentExecutionMode]
   );
 
   const clearMessages = useCallback(() => {
@@ -438,6 +521,7 @@ export function PlaygroundProvider({ children }: { children: React.ReactNode }) 
         updateServerAuth,
         updateConnectionMode,
         setModelConfig,
+        setAgentExecutionMode,
         sendMessage,
         clearMessages,
         messages,

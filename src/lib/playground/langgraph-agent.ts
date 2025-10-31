@@ -14,6 +14,7 @@ import {
   createBrowserBridgeTool,
   extractBrowserToolRequest,
 } from "./browser-tool-bridge";
+import { browserToolResults } from "./browser-tool-results";
 
 export class LangGraphChatAgent {
   private mcpManager: MCPClientManager;
@@ -117,9 +118,10 @@ export class LangGraphChatAgent {
           // Convert JSON Schema to Zod schema
           const zodSchema = this.convertSchemaToZod(toolDef.inputSchema);
 
-          // Create LangChain DynamicStructuredTool
+          // Create LangChain DynamicStructuredTool with prefixed name for consistency
+          // This matches the bridge tool naming convention: serverId__toolName
           const langchainTool = new DynamicStructuredTool({
-            name: toolDef.name,
+            name: `${serverId}__${toolName}`,
             description:
               toolDef.description ||
               `Execute ${toolDef.name} from ${serverName}`,
@@ -200,15 +202,6 @@ export class LangGraphChatAgent {
     this.agent = createAgent({
       model: model,
       tools: tools,
-      systemPrompt: `You are a helpful AI assistant with access to tools through the Model Context Protocol (MCP).
-
-CRITICAL: When using tools, if one tool's output is needed as input for another tool, you MUST call them one at a time, not together. Wait for the first tool's result before calling the next tool.
-
-For example, with Context7 tools:
-- First, call "resolve-library-id" to get the library ID
-- Wait for its response
-- Then call "get-library-docs" using the actual ID from the previous response
-- NEVER call both tools in the same step or use placeholder values`,
     });
 
     console.log("[LangGraphAgent] Agent created successfully");
@@ -280,6 +273,7 @@ For example, with Context7 tools:
         },
         {
           streamMode: "values",
+          recursionLimit: 50, // Increase from default 25 to handle complex workflows
         }
       );
 
@@ -331,6 +325,18 @@ For example, with Context7 tools:
             const toolMsg = lastMessage as any;
             const content = toolMsg.content;
 
+            // Debug log to see what the agent is receiving
+            console.log("[LangGraphAgent] Tool message content type:", typeof content);
+            console.log("[LangGraphAgent] Tool message content length:", 
+              typeof content === "string" ? content.length : 
+              Array.isArray(content) ? content.length : "N/A"
+            );
+            console.log("[LangGraphAgent] Tool message preview:", 
+              typeof content === "string" ? content.substring(0, 200) :
+              Array.isArray(content) ? JSON.stringify(content[0]).substring(0, 200) :
+              JSON.stringify(content).substring(0, 200)
+            );
+
             // Check if this is a browser tool request
             if (
               typeof content === "string" &&
@@ -348,7 +354,49 @@ For example, with Context7 tools:
                   type: "browser_tool_request",
                   browserToolRequest: request,
                 };
-                // Don't yield tool_result yet - wait for browser response
+                
+                // 🔥 KEY FIX: Wait for the browser to execute and POST the result back
+                console.log(`[LangGraphAgent] Waiting for browser result for ${request.requestId}...`);
+                try {
+                  const actualResult = await browserToolResults.waitForResult(request.requestId, 30000);
+                  console.log(`[LangGraphAgent] Received browser result:`, actualResult);
+                  
+                  // Extract text from MCP result format
+                  let resultText = "";
+                  if (Array.isArray(actualResult)) {
+                    resultText = actualResult
+                      .map((item: { text?: string; type?: string }) => item.text || "")
+                      .filter(Boolean)
+                      .join("\n");
+                  } else if (typeof actualResult === "string") {
+                    resultText = actualResult;
+                  } else {
+                    resultText = JSON.stringify(actualResult);
+                  }
+                  
+                  console.log(`[LangGraphAgent] Extracted result text (${resultText.length} chars)`);
+                  
+                  // Yield the actual result as a tool message
+                  yield {
+                    type: "tool_result",
+                    toolResult: {
+                      toolCallId: request.requestId,
+                      result: resultText,
+                    },
+                  };
+                } catch (waitError) {
+                  console.error(`[LangGraphAgent] Timeout waiting for browser result:`, waitError);
+                  yield {
+                    type: "tool_result",
+                    toolResult: {
+                      toolCallId: request.requestId,
+                      result: null,
+                      error: `Timeout: Browser tool execution did not complete within 30 seconds`,
+                    },
+                  };
+                }
+                
+                // Don't yield the marker as tool result
                 continue;
               }
             }
@@ -379,6 +427,22 @@ For example, with Context7 tools:
     serverName: string;
     serverId: string;
   } {
+    // Handle prefixed tool names: serverId__toolName
+    const parts = toolName.split("__");
+    if (parts.length === 2) {
+      const serverId = parts[0];
+      const serverConfig = this.serverConfigs.find(
+        (config) => config.server.id === serverId
+      );
+      if (serverConfig) {
+        return {
+          serverName: serverConfig.server.name,
+          serverId: serverConfig.server.id,
+        };
+      }
+    }
+
+    // Fallback: search by unprefixed tool name (backward compatibility)
     for (const serverConfig of this.serverConfigs) {
       if (serverConfig.selectedTools.includes(toolName)) {
         return {

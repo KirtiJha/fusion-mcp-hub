@@ -5,6 +5,7 @@ import { useSearchParams } from "next/navigation";
 import { usePlayground } from "@/contexts/PlaygroundContext";
 import ChatInterface from "./ChatInterface";
 import ModelSelector from "./ModelSelector";
+import AgentExecutionModeSelector from "./AgentExecutionModeSelector";
 import ServerToolSelector from "./ServerToolSelector";
 import { MCPServer } from "@/types/community";
 import { Loader2 } from "lucide-react";
@@ -70,11 +71,12 @@ export default function PlaygroundClient() {
               <div className="border-b border-gray-800/50 px-5 py-4 bg-gradient-to-r from-blue-500/5 to-purple-500/5">
                 <h2 className="text-sm font-semibold text-white flex items-center gap-2">
                   <div className="w-2 h-2 bg-blue-500 rounded-full animate-pulse"></div>
-                  AI Model
+                  AI Configuration
                 </h2>
               </div>
-              <div className="p-5">
+              <div className="p-5 space-y-4">
                 <ModelSelector />
+                <AgentExecutionModeSelector />
               </div>
             </div>
 

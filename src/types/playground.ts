@@ -73,6 +73,9 @@ export interface AIModelConfig {
   stream?: boolean;
 }
 
+// Agent Execution Mode
+export type AgentExecutionMode = "local" | "proxy";
+
 // Playground Session
 export interface PlaygroundSession {
   id: string;
@@ -80,15 +83,25 @@ export interface PlaygroundSession {
   messages: Message[];
   servers: PlaygroundServerConfig[];
   modelConfig: AIModelConfig;
+  agentExecutionMode?: AgentExecutionMode; // Where to run the agent
   createdAt: number;
   updatedAt: number;
 }
 
 // Streaming Response Types
 export interface StreamChunk {
-  type: "text" | "tool_call" | "tool_result" | "error" | "done" | "browser_tool_request" | "browser_tool_response";
+  type: "text" | "content" | "tool_call" | "tools" | "tool_result" | "error" | "done" | "browser_tool_request" | "browser_tool_response";
   content?: string;
   toolCall?: ToolCall;
+  toolCalls?: Array<{
+    id: string;
+    name: string;
+    serverId: string;
+    arguments: Record<string, unknown>;
+    result?: unknown;
+    error?: string;
+    duration?: number;
+  }>;
   toolResult?: {
     toolCallId: string;
     result: unknown;
