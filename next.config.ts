@@ -60,8 +60,22 @@ const nextConfig: NextConfig = {
   },
 
   // Webpack optimizations
-  webpack: (config, { isServer }) => {
+  webpack: (config, { isServer, webpack }) => {
+    // Polyfill 'self' for server-side to prevent ReferenceError
     if (isServer) {
+      config.resolve = config.resolve || {};
+      config.resolve.alias = {
+        ...config.resolve.alias,
+      };
+      
+      // Add plugin to define 'self' as undefined on server to prevent ReferenceError
+      config.plugins = config.plugins || [];
+      config.plugins.push(
+        new webpack.DefinePlugin({
+          'typeof self': JSON.stringify('undefined'),
+        })
+      );
+      
       // Don't bundle ws and other native modules on the server
       config.externals = config.externals || [];
       config.externals.push({
