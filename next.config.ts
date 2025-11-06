@@ -71,11 +71,11 @@ const nextConfig: NextConfig = {
   // Webpack optimizations
   webpack: (config, { isServer, webpack }) => {
     if (isServer) {
-      // Define 'self' as 'global' for server-side code
+      // Provide 'self' as 'global' for server-side code
       config.plugins = config.plugins || [];
       config.plugins.push(
-        new webpack.DefinePlugin({
-          'typeof self': '"undefined"',
+        new webpack.ProvidePlugin({
+          self: 'global',
         })
       );
       
