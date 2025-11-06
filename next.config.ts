@@ -1,13 +1,10 @@
 import type { NextConfig } from "next";
 import withBundleAnalyzer from '@next/bundle-analyzer';
-import path from "path";
 
 // Bundle analyzer
 const withAnalyzer = withBundleAnalyzer({
   enabled: process.env.ANALYZE === 'true',
 });
-
-const serverPolyfill = path.resolve(__dirname, "src/polyfills/server-global.ts");
 
 const nextConfig: NextConfig = {
   /* Performance Optimizations */
@@ -74,53 +71,6 @@ const nextConfig: NextConfig = {
   // Webpack optimizations
   webpack: (config, { isServer }) => {
     if (isServer) {
-      // Prepend a server-side polyfill that defines globalThis.self
-      const originalEntry = config.entry;
-      config.entry = async () => {
-        const entries = await originalEntry();
-        if (!entries) {
-          return entries;
-        }
-
-        Object.entries(entries).forEach(([key, value]) => {
-          if (Array.isArray(value)) {
-            if (!value.includes(serverPolyfill)) {
-              entries[key] = [serverPolyfill, ...value];
-            }
-            return;
-          }
-
-          if (typeof value === "string") {
-            if (value !== serverPolyfill) {
-              entries[key] = [serverPolyfill, value];
-            }
-            return;
-          }
-
-          if (value && typeof value === "object" && "import" in value) {
-            const imports = Array.isArray(value.import)
-              ? value.import
-              : value.import
-              ? [value.import]
-              : [];
-
-            if (!imports.includes(serverPolyfill)) {
-              value.import = [serverPolyfill, ...imports];
-            }
-            entries[key] = value;
-          }
-        });
-
-        return entries;
-      };
-
-      // Ensure Node's global object gets used without bundling a polyfill
-      config.resolve = config.resolve || {};
-      config.resolve.fallback = {
-        ...(config.resolve.fallback || {}),
-        global: false,
-      };
-
       // Don't bundle ws and other native modules on the server
       config.externals = config.externals || [];
       config.externals.push({
