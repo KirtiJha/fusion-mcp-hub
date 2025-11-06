@@ -61,18 +61,16 @@ const nextConfig: NextConfig = {
 
   // Webpack optimizations
   webpack: (config, { isServer, webpack }) => {
-    // Polyfill 'self' for server-side to prevent ReferenceError
     if (isServer) {
-      config.resolve = config.resolve || {};
-      config.resolve.alias = {
-        ...config.resolve.alias,
-      };
+      // Provide global polyfills for server-side
+      config.node = config.node || {};
+      config.node.global = true;
       
-      // Add plugin to define 'self' as undefined on server to prevent ReferenceError
+      // Add DefinePlugin to map 'self' to 'global'
       config.plugins = config.plugins || [];
       config.plugins.push(
         new webpack.DefinePlugin({
-          'typeof self': JSON.stringify('undefined'),
+          'self': 'global',
         })
       );
       
