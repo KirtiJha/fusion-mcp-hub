@@ -80,56 +80,6 @@ const nextConfig: NextConfig = {
       });
     }
 
-    if (config.optimization) {
-      config.optimization = {
-        ...config.optimization,
-        moduleIds: "deterministic",
-        runtimeChunk: "single",
-        splitChunks: {
-          chunks: "all",
-          cacheGroups: {
-            default: false,
-            vendors: false,
-            // Vendor chunk for node_modules
-            vendor: {
-              name: "vendor",
-              chunks: "all",
-              test: /node_modules/,
-              priority: 20,
-            },
-            // Common chunk for shared code
-            common: {
-              name: "common",
-              minChunks: 2,
-              chunks: "all",
-              priority: 10,
-              reuseExistingChunk: true,
-              enforce: true,
-            },
-            // Separate chunks for large libraries
-            framer: {
-              test: /[\\/]node_modules[\\/](framer-motion)[\\/]/,
-              name: "framer",
-              chunks: "all",
-              priority: 30,
-            },
-            radix: {
-              test: /[\\/]node_modules[\\/](@radix-ui)[\\/]/,
-              name: "radix",
-              chunks: "all",
-              priority: 30,
-            },
-            langchain: {
-              test: /[\\/]node_modules[\\/](@langchain)[\\/]/,
-              name: "langchain",
-              chunks: "all",
-              priority: 30,
-            },
-          },
-        },
-      };
-    }
-
     // Ensure SVGs can be imported as React components
     config.module.rules.push({
       test: /\.svg$/i,
