@@ -41,6 +41,15 @@ const nextConfig: NextConfig = {
     minimumCacheTTL: 60,
   },
 
+  // Mark server-side only packages as external
+  serverExternalPackages: [
+    '@langchain/core',
+    '@langchain/community',
+    '@langchain/anthropic',
+    '@langchain/langgraph',
+    'langchain',
+  ],
+
   // Configure bundle splitting for better caching
   experimental: {
     optimizePackageImports: [
@@ -57,26 +66,16 @@ const nextConfig: NextConfig = {
     ],
     // Optimize CSS
     optimizeCss: true,
-    // Mark server-side only packages as external
-    serverComponentsExternalPackages: [
-      '@langchain/core',
-      '@langchain/community',
-      '@langchain/anthropic',
-      '@langchain/langgraph',
-      'langchain',
-    ],
   },
 
   // Webpack optimizations
   webpack: (config, { isServer, webpack }) => {
     if (isServer) {
-      // Inject banner to define 'self' as 'global' at the top of each chunk
+      // Define 'self' as 'global' for server-side code
       config.plugins = config.plugins || [];
       config.plugins.push(
-        new webpack.BannerPlugin({
-          banner: 'if (typeof self === "undefined") { var self = global; }',
-          raw: true,
-          entryOnly: false,
+        new webpack.DefinePlugin({
+          'typeof self': '"undefined"',
         })
       );
       
