@@ -145,9 +145,21 @@ function generateMcpConfig(config: {
 
 export async function POST(request: NextRequest) {
   try {
-    // Get user session for LLM configuration
+    // Get user session for authentication and LLM configuration
     const session = await auth();
-    const userId = session?.user?.id;
+    
+    if (!session?.user?.email) {
+      return NextResponse.json(
+        {
+          success: false,
+          error: "Unauthorized. Please log in to create workflow servers.",
+        },
+        { status: 401 }
+      );
+    }
+
+    const userEmail = session.user.email;
+    const userId = session.user.id || session.user.email;
 
     const body = await request.json();
     const {
@@ -159,6 +171,8 @@ export async function POST(request: NextRequest) {
     } = body;
 
     console.log("Workflow generation request:", {
+      userId,
+      userEmail,
       description,
       selectedRecommendations: selectedRecommendations?.length || 0,
       workflowName,
@@ -309,6 +323,8 @@ export async function POST(request: NextRequest) {
     const db = await getDatabase();
     const customServer = {
       id: serverId,
+      userEmail, // ✅ Add user email for ownership tracking
+      userId, // ✅ Add user ID for reference
       name: serverName,
       description: serverDescription,
       category: customServerConfig.category,
@@ -334,6 +350,8 @@ export async function POST(request: NextRequest) {
     // Store workflow metadata separately
     await db.collection("workflow_servers").insertOne({
       serverId,
+      userEmail, // ✅ Add user email for tracking
+      userId, // ✅ Add user ID for reference
       workflowName: serverName,
       intent: intent.rawDescription,
       workflow,
