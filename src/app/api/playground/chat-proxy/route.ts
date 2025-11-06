@@ -186,7 +186,7 @@ export async function POST(req: NextRequest) {
             isClosed = true;
             try {
               controller.close();
-            } catch (error) {
+            } catch {
               // Ignore errors when closing already-closed controller
             }
           }
@@ -323,7 +323,7 @@ async function connectToProxy(url: string): Promise<{
       resolve(ws as never);
     });
 
-    ws.on("error", (error) => {
+    ws.on("error", (error: Error) => {
       console.error("[ProxyAgentChat] Connection error:", error);
       reject(error);
     });
