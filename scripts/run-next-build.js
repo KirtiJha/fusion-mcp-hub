@@ -5,13 +5,19 @@ const path = require("path");
 const { spawnSync } = require("child_process");
 
 const polyfillPath = path.join(__dirname, "..", "polyfills", "server-global.js");
-const quotedRequireOption = `--require "${polyfillPath}"`;
 const existingNodeOptions = process.env.NODE_OPTIONS || "";
 
+// Check if our polyfill is already in NODE_OPTIONS
 if (!existingNodeOptions.includes(polyfillPath)) {
-  process.env.NODE_OPTIONS = `${existingNodeOptions} ${quotedRequireOption}`.trim();
-} else {
-  process.env.NODE_OPTIONS = existingNodeOptions.trim();
+  // Parse existing NODE_OPTIONS to handle multiple --require flags properly
+  const options = existingNodeOptions.trim();
+  
+  // Append our --require at the end with proper spacing
+  if (options) {
+    process.env.NODE_OPTIONS = `${options} --require ${polyfillPath}`;
+  } else {
+    process.env.NODE_OPTIONS = `--require ${polyfillPath}`;
+  }
 }
 
 const nextBin = require.resolve("next/dist/bin/next");
