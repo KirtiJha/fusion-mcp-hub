@@ -9,15 +9,14 @@ const existingNodeOptions = process.env.NODE_OPTIONS || "";
 
 // Check if our polyfill is already in NODE_OPTIONS
 if (!existingNodeOptions.includes(polyfillPath)) {
-  // Parse existing NODE_OPTIONS to handle multiple --require flags properly
-  const options = existingNodeOptions.trim();
+  // In IBM Cirrus/Dynatrace environments, NODE_OPTIONS might be malformed
+  // Clear it and only use our polyfill for the build process
+  console.log("[Build Script] Original NODE_OPTIONS:", existingNodeOptions);
   
-  // Append our --require at the end with proper spacing
-  if (options) {
-    process.env.NODE_OPTIONS = `${options} --require ${polyfillPath}`;
-  } else {
-    process.env.NODE_OPTIONS = `--require ${polyfillPath}`;
-  }
+  // Set only our polyfill - Dynatrace agent isn't needed for the build step
+  process.env.NODE_OPTIONS = `--require ${polyfillPath}`;
+  
+  console.log("[Build Script] New NODE_OPTIONS:", process.env.NODE_OPTIONS);
 }
 
 const nextBin = require.resolve("next/dist/bin/next");
