@@ -137,19 +137,20 @@ export function Navigation() {
 
   const isActive = (path: string) => pathname === path;
   const isAdmin = session?.user?.role === "admin";
+  const isLoggedIn = !!session;
 
   const navLinks = [
     { href: "/", label: "Home", icon: Home, show: true },
-    { href: "/playground", label: "Playground", icon: Play, show: true },
-    { href: "/composition", label: "Composition", icon: Sparkles, show: true },
+    { href: "/playground", label: "Playground", icon: Play, show: isLoggedIn },
+    { href: "/composition", label: "Composition", icon: Sparkles, show: isLoggedIn },
     {
       href: "/custom-server",
       label: "Custom Server",
       icon: Wrench,
-      show: true,
+      show: isLoggedIn,
     },
-    { href: "/cli", label: "CLI", icon: Terminal, show: true },
-    { href: "/docs/proxy", label: "Proxy", icon: Network, show: true },
+    { href: "/cli", label: "CLI", icon: Terminal, show: isLoggedIn },
+    { href: "/docs/proxy", label: "Proxy", icon: Network, show: isLoggedIn },
   ];
 
   return (
