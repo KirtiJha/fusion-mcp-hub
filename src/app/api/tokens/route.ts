@@ -3,6 +3,9 @@ import { auth } from "@/auth";
 import { getDatabase } from "@/lib/db/mongodb";
 import { ObjectId } from "mongodb";
 
+// Force dynamic rendering
+export const dynamic = 'force-dynamic';
+
 /**
  * List user's API tokens
  */

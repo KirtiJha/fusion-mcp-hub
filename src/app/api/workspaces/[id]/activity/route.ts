@@ -2,6 +2,8 @@ import { NextRequest, NextResponse } from "next/server";
 import { auth } from "@/auth";
 import { WorkspaceService } from "@/services/workspaceService";
 
+export const dynamic = 'force-dynamic';
+
 /**
  * GET /api/workspaces/[id]/activity
  * Get workspace activity feed

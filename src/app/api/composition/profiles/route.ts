@@ -3,6 +3,8 @@ import { compositionService } from "@/services/compositionService";
 import { auth } from "@/auth";
 import { getProjectProfilesCollection } from "@/lib/db/mongodb";
 
+export const dynamic = 'force-dynamic';
+
 // GET - Fetch all project profiles for the authenticated user
 export async function GET(request: NextRequest) {
   try {

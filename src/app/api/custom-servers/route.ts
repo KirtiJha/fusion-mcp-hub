@@ -5,6 +5,8 @@ import { SelectedServer, SelectedTool } from "@/types/custom-server";
 import { auth } from "@/auth";
 import { verifyApiToken } from "@/lib/auth/token-utils";
 
+export const dynamic = 'force-dynamic';
+
 // Enable caching for GET requests
 export const revalidate = 30; // Revalidate every 30 seconds (custom servers change more frequently)
 

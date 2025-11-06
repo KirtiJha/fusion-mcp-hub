@@ -6,6 +6,8 @@ import {
   UpdateMemberRoleRequest,
 } from "@/types/workspace";
 
+export const dynamic = 'force-dynamic';
+
 /**
  * GET /api/workspaces/[id]/members
  * Get all members of a workspace

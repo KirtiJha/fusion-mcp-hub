@@ -59,9 +59,6 @@ const nextConfig: NextConfig = {
     optimizeCss: true,
   },
 
-  // Enable modern JavaScript output (SWC minification is default in Next.js 15)
-  swcMinify: true,
-
   // Webpack optimizations
   webpack: (config, { isServer }) => {
     if (isServer) {

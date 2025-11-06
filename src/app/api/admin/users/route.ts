@@ -7,6 +7,8 @@ import {
   getUserByEmail,
 } from "@/lib/db/users";
 
+export const dynamic = 'force-dynamic';
+
 // GET - Get all users (Admin only)
 export async function GET() {
   try {

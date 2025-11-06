@@ -4,6 +4,9 @@ import { getDatabase } from "@/lib/db/mongodb";
 import { ObjectId } from "mongodb";
 import { decryptToken } from "@/lib/token-encryption";
 
+// Force dynamic rendering
+export const dynamic = 'force-dynamic';
+
 /**
  * Get decrypted token for copying
  * Only returns token if user owns it

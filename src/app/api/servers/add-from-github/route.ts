@@ -3,6 +3,8 @@ import { GitHubParserService } from "@/services/github-parser-service";
 import { serverService } from "@/services/server-service";
 import { ObjectId } from "mongodb";
 
+export const dynamic = 'force-dynamic';
+
 export async function POST(request: NextRequest) {
   try {
     const { githubUrl } = await request.json();

@@ -3,6 +3,8 @@ import { auth } from "@/auth";
 import { WorkspaceService } from "@/services/workspaceService";
 import { CreateCommentRequest } from "@/types/workspace";
 
+export const dynamic = 'force-dynamic';
+
 /**
  * GET /api/workspaces/[id]/comments
  * Get workspace comments
