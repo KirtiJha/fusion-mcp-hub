@@ -71,13 +71,21 @@ const nextConfig: NextConfig = {
   // Webpack optimizations
   webpack: (config, { isServer, webpack }) => {
     if (isServer) {
-      // Provide 'self' as 'global' for server-side code
+      // Define global variables for server-side code
       config.plugins = config.plugins || [];
       config.plugins.push(
-        new webpack.ProvidePlugin({
-          self: 'global',
+        new webpack.DefinePlugin({
+          'self': 'global',
+          'window': 'undefined',
         })
       );
+      
+      // Configure node polyfills
+      config.resolve = config.resolve || {};
+      config.resolve.fallback = {
+        ...config.resolve.fallback,
+        global: false,
+      };
       
       // Don't bundle ws and other native modules on the server
       config.externals = config.externals || [];
