@@ -7,20 +7,22 @@ const { spawnSync } = require("child_process");
 const polyfillPath = path.join(__dirname, "..", "polyfills", "server-global.js");
 const existingNodeOptions = process.env.NODE_OPTIONS || "";
 
-// Check if our polyfill is already in NODE_OPTIONS
-if (!existingNodeOptions.includes(polyfillPath)) {
-  // In IBM Cirrus/Dynatrace environments, NODE_OPTIONS might be malformed
-  // Clear it and only use our polyfill for the build process
-  console.log("[Build Script] Original NODE_OPTIONS:", existingNodeOptions);
-  
-  // Set only our polyfill - Dynatrace agent isn't needed for the build step
-  process.env.NODE_OPTIONS = `--require ${polyfillPath}`;
-  
-  console.log("[Build Script] New NODE_OPTIONS:", process.env.NODE_OPTIONS);
-}
+console.log("[Build Script] Original NODE_OPTIONS:", existingNodeOptions);
 
+// Completely unset NODE_OPTIONS to avoid Dynatrace agent conflicts
+// The polyfill will be loaded via a different mechanism
+delete process.env.NODE_OPTIONS;
+
+console.log("[Build Script] NODE_OPTIONS cleared for build process");
+
+// Pass the polyfill directly to the node process via --require flag
 const nextBin = require.resolve("next/dist/bin/next");
-const result = spawnSync(process.execPath, [nextBin, "build"], {
+const result = spawnSync(process.execPath, [
+  `--require`,
+  polyfillPath,
+  nextBin,
+  "build"
+], {
   stdio: "inherit",
   env: process.env,
 });
