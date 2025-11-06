@@ -57,20 +57,26 @@ const nextConfig: NextConfig = {
     ],
     // Optimize CSS
     optimizeCss: true,
+    // Mark server-side only packages as external
+    serverComponentsExternalPackages: [
+      '@langchain/core',
+      '@langchain/community',
+      '@langchain/anthropic',
+      '@langchain/langgraph',
+      'langchain',
+    ],
   },
 
   // Webpack optimizations
   webpack: (config, { isServer, webpack }) => {
     if (isServer) {
-      // Provide global polyfills for server-side
-      config.node = config.node || {};
-      config.node.global = true;
-      
-      // Add DefinePlugin to map 'self' to 'global'
+      // Inject banner to define 'self' as 'global' at the top of each chunk
       config.plugins = config.plugins || [];
       config.plugins.push(
-        new webpack.DefinePlugin({
-          'self': 'global',
+        new webpack.BannerPlugin({
+          banner: 'if (typeof self === "undefined") { var self = global; }',
+          raw: true,
+          entryOnly: false,
         })
       );
       
