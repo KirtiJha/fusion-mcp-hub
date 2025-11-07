@@ -1,9 +1,9 @@
 import { MCPServer } from "@/types/community";
+import { ChatWatsonx } from "@langchain/community/chat_models/ibm";
 import { z } from "zod";
-import { LLMService } from "./llmService";
-import { getDatabase } from "@/lib/db/mongodb";
-import type { LLMConfig } from "@/types/llm";
-import { ObjectId, type Filter, type Document } from "mongodb";
+import { vectorSearchService } from "./vectorSearchService";
+import { workflowGraphService, WorkflowGraph, TaskNode } from "./workflowGraphService";
+import { toolCompatibilityService, WorkflowPattern } from "./toolCompatibilityService";
 
 /**
  * Workflow Analysis Service
@@ -145,6 +145,21 @@ export interface GeneratedWorkflow {
   estimatedExecutionTime: string;
   complexity: string;
   requiredServers: string[];
+  metadata?: {
+    totalTools?: number;
+    totalServers?: number;
+    algorithm?: string;
+    taskCount?: number;
+    graphComplexity?: number;
+    parallelTasks?: number;
+    criticalPathLength?: number;
+    patternsMatched?: number;
+    topPatterns?: Array<{
+      name: string;
+      similarity: number;
+      successRate: number;
+    }>;
+  };
 }
 
 class WorkflowAnalysisService {
@@ -176,51 +191,29 @@ class WorkflowAnalysisService {
   };
 
   /**
-   * Analyzes user intent using configured LLM for better accuracy
-   * Falls back to pattern matching if no LLM is configured
+   * Analyzes user intent using WatsonX LLM for better accuracy
    */
-  async analyzeIntentWithAI(
-    description: string,
-    userId?: string
-  ): Promise<WorkflowIntent> {
+  async analyzeIntentWithAI(description: string): Promise<WorkflowIntent> {
     try {
-      // Get user's LLM configuration
-      let llmConfig: LLMConfig | null = null;
-
-      if (userId) {
-        try {
-          const db = await getDatabase();
-          // Convert string userId to ObjectId  
-          const userObjectId = ObjectId.isValid(userId)
-            ? new ObjectId(userId)
-            : userId;
-          const user = await db
-            .collection("users")
-            .findOne({ _id: userObjectId } as Filter<Document>);
-          if (user?.llmConfig) {
-            llmConfig = user.llmConfig;
-          }
-        } catch (error) {
-          console.warn("Failed to fetch user LLM config:", error);
-        }
-      }
-
-      // If no user config, try to get default from environment
-      if (!llmConfig || !llmConfig.enabled) {
-        llmConfig = LLMService.getDefaultConfig();
-      }
-
-      // If still no valid LLM config, fall back to pattern matching
-      if (!llmConfig || !llmConfig.enabled || llmConfig.provider === "none") {
-        console.warn("No LLM configured, falling back to pattern matching");
+      // Check if WatsonX is configured
+      if (!process.env.WATSONX_API_KEY || !process.env.WATSONX_PROJECT_ID) {
+        console.warn(
+          "WatsonX not configured, falling back to pattern matching"
+        );
         return this.analyzeIntent(description);
       }
 
-      const model = LLMService.createLLM(llmConfig);
-      if (!model) {
-        console.warn("Failed to create LLM, falling back to pattern matching");
-        return this.analyzeIntent(description);
-      }
+      const model = new ChatWatsonx({
+        model: process.env.WATSONX_MODEL_ID || "mistralai/mistral-medium-2505",
+        watsonxAIAuthType: "iam",
+        watsonxAIApikey: process.env.WATSONX_API_KEY,
+        serviceUrl:
+          process.env.WATSONX_URL || "https://us-south.ml.cloud.ibm.com",
+        version: "2024-05-31",
+        projectId: process.env.WATSONX_PROJECT_ID,
+        maxTokens: 1000,
+        temperature: 0.3,
+      });
 
       const structuredLlm = model.withStructuredOutput(IntentAnalysisSchema);
 
@@ -257,22 +250,16 @@ CRITICAL: Be selective. Don't recommend tools that aren't directly needed. Prefe
       return {
         rawDescription: description,
         parsedActions: result.parsedActions,
-        detectedEntities: result.requiredTools.map(
-          (tool: {
-            toolName: string;
-            purpose: string;
-            priority: string;
-          }) => ({
-            type: "action" as const,
-            value: tool.toolName,
-            confidence:
-              tool.priority === "required"
-                ? 1.0
-                : tool.priority === "recommended"
-                ? 0.7
-                : 0.4,
-          })
-        ),
+        detectedEntities: result.requiredTools.map((tool) => ({
+          type: "action" as const,
+          value: tool.toolName,
+          confidence:
+            tool.priority === "required"
+              ? 1.0
+              : tool.priority === "recommended"
+              ? 0.7
+              : 0.4,
+        })),
         keywords: [...result.parsedActions, ...result.detectedSystems],
         complexity: result.complexity,
         estimatedSteps: result.estimatedSteps,
@@ -303,54 +290,583 @@ CRITICAL: Be selective. Don't recommend tools that aren't directly needed. Prefe
   }
 
   /**
-   * Recommends tools using AI to select ONLY the necessary servers and tools
+   * ADVANCED MULTI-STAGE RECOMMENDATION SYSTEM
+   * 
+   * Uses workflow graph decomposition, pattern matching, compatibility analysis,
+   * and multi-factor scoring for superior tool recommendations
+   */
+  async recommendToolsAdvanced(
+    intent: WorkflowIntent,
+    availableServers: MCPServer[]
+  ): Promise<ToolRecommendation[]> {
+    console.log("[WorkflowAnalysis] Starting advanced multi-stage recommendation...");
+    
+    try {
+      // STAGE 1: Decompose workflow into task graph
+      console.log("[WorkflowAnalysis] Stage 1: Decomposing workflow into task graph");
+      const workflowGraph = await workflowGraphService.decomposeWorkflow(intent.rawDescription);
+      console.log(`[WorkflowAnalysis] Generated ${workflowGraph.tasks.length} tasks, complexity: ${workflowGraph.complexity}`);
+      
+      // STAGE 2: Match workflow patterns
+      console.log("[WorkflowAnalysis] Stage 2: Matching workflow patterns");
+      const matchedPatterns = toolCompatibilityService.matchWorkflowPatterns(
+        workflowGraph.tasks,
+        0.6 // Min similarity threshold
+      );
+      console.log(`[WorkflowAnalysis] Matched ${matchedPatterns.length} workflow patterns`);
+      
+      // STAGE 3: Task-specific tool retrieval with multi-factor scoring
+      console.log("[WorkflowAnalysis] Stage 3: Task-specific tool retrieval");
+      const taskRecommendations = await this.getTaskSpecificRecommendations(
+        workflowGraph,
+        matchedPatterns,
+        availableServers
+      );
+      
+      // STAGE 4: Apply compatibility boosting
+      console.log("[WorkflowAnalysis] Stage 4: Applying compatibility boosting");
+      const compatibilityBoosted = this.applyCompatibilityBoosting(taskRecommendations);
+      
+      // STAGE 5: LLM validation and refinement
+      console.log("[WorkflowAnalysis] Stage 5: LLM validation");
+      const validated = await this.validateWithLLM(compatibilityBoosted, intent, availableServers);
+      
+      console.log(`[WorkflowAnalysis] Advanced recommendation complete: ${validated.length} servers recommended`);
+      return validated;
+      
+    } catch (error) {
+      console.error("[WorkflowAnalysis] Advanced recommendation failed, falling back:", error);
+      // Fallback to standard recommendation
+      return this.recommendTools(intent, availableServers);
+    }
+  }
+
+  /**
+   * Get task-specific tool recommendations using vector search and pattern matching
+   */
+  private async getTaskSpecificRecommendations(
+    workflowGraph: WorkflowGraph,
+    matchedPatterns: { pattern: WorkflowPattern; similarity: number }[],
+    availableServers: MCPServer[]
+  ): Promise<Map<string, {
+    server: MCPServer;
+    tools: Map<string, { score: number; reasons: string[]; taskIds: string[] }>;
+    confidence: number;
+  }>> {
+    const serverMap = new Map<string, {
+      server: MCPServer;
+      tools: Map<string, { score: number; reasons: string[]; taskIds: string[] }>;
+      confidence: number;
+    }>();
+
+    // Process each task in the workflow graph
+    for (let taskIndex = 0; taskIndex < workflowGraph.tasks.length; taskIndex++) {
+      const task = workflowGraph.tasks[taskIndex];
+      console.log(`[WorkflowAnalysis] Processing task ${task.id}: ${task.action} ${task.entity}`);
+      
+      // Get tools recommended by patterns
+      const patternTools = toolCompatibilityService.getToolsForTask(task, taskIndex, matchedPatterns);
+      
+      // Get tools from vector search
+      const vectorResults = await vectorSearchService.hybridSearch(
+        task.description,
+        task.keywords,
+        10 // Top 10 per task
+      );
+      
+      // Combine pattern-based and vector-based recommendations
+      for (const vectorResult of vectorResults) {
+        const server = availableServers.find(s => s.id === vectorResult.serverId);
+        if (!server) continue;
+        
+        if (!serverMap.has(server.id)) {
+          serverMap.set(server.id, {
+            server,
+            tools: new Map(),
+            confidence: 0,
+          });
+        }
+        
+        const entry = serverMap.get(server.id)!;
+        
+        if (vectorResult.matchType === "tool" && vectorResult.matchedToolName) {
+          const toolName = vectorResult.matchedToolName;
+          
+          // Calculate multi-factor score
+          const vectorScore = vectorResult.score; // 0-1 from hybrid search
+          
+          // Get pattern-based probability
+          const patternTool = patternTools.find(pt => 
+            pt.tool === `${server.id}.${toolName}` || pt.tool.endsWith(`.${toolName}`)
+          );
+          const patternScore = patternTool?.probability || 0;
+          
+          // Task alignment score (how well tool matches task action/entity)
+          const taskAlignmentScore = this.calculateTaskAlignment(task, vectorResult);
+          
+          // Multi-factor scoring
+          const multiFactorScore = (
+            vectorScore * 0.35 +          // Semantic similarity
+            patternScore * 0.30 +          // Pattern-based probability
+            taskAlignmentScore * 0.25 +    // Task alignment
+            task.confidence * 0.10         // Task interpretation confidence
+          );
+          
+          const normalizedScore = multiFactorScore * 100;
+          
+          // Only include tools with decent scores
+          if (normalizedScore > 20) {
+            const existing = entry.tools.get(toolName);
+            const reasons = [
+              `Task: ${task.action} ${task.entity}`,
+              ...(patternTool?.sources || []),
+            ];
+            
+            if (existing) {
+              // Update with better score
+              if (normalizedScore > existing.score) {
+                existing.score = normalizedScore;
+              }
+              existing.reasons.push(...reasons);
+              existing.taskIds.push(task.id);
+            } else {
+              entry.tools.set(toolName, {
+                score: normalizedScore,
+                reasons,
+                taskIds: [task.id],
+              });
+            }
+            
+            console.log(`[WorkflowAnalysis] Added ${toolName} to ${server.name} (score: ${normalizedScore.toFixed(2)}, task: ${task.id})`);
+          }
+        }
+        
+        // Update server confidence
+        entry.confidence = Math.max(entry.confidence, vectorResult.score);
+      }
+    }
+
+    return serverMap;
+  }
+
+  /**
+   * Calculate how well a tool aligns with a task's action and entity
+   */
+  private calculateTaskAlignment(task: TaskNode, result: { matchedToolDescription?: string }): number {
+    if (!result.matchedToolDescription) return 0.5;
+    
+    const description = result.matchedToolDescription.toLowerCase();
+    const action = task.action.toLowerCase();
+    const entity = task.entity.toLowerCase();
+    
+    let score = 0;
+    
+    // Check if action appears in tool description
+    if (description.includes(action)) {
+      score += 0.5;
+    }
+    
+    // Check if entity appears in tool description
+    if (description.includes(entity)) {
+      score += 0.5;
+    }
+    
+    // Check for keyword matches
+    const matchingKeywords = task.keywords.filter(kw => 
+      description.includes(kw.toLowerCase())
+    ).length;
+    
+    score += Math.min(matchingKeywords / task.keywords.length, 0.3);
+    
+    return Math.min(score, 1.0);
+  }
+
+  /**
+   * Apply compatibility boosting based on tool dependencies
+   */
+  private applyCompatibilityBoosting(
+    serverMap: Map<string, { server: MCPServer; tools: Map<string, { score: number; reasons: string[]; taskIds: string[] }>; confidence: number }>
+  ): ToolRecommendation[] {
+    const recommendations: ToolRecommendation[] = [];
+    
+    // Get all selected tools for dependency analysis
+    const allSelectedTools: string[] = [];
+    for (const [serverId, entry] of serverMap.entries()) {
+      for (const toolName of entry.tools.keys()) {
+        allSelectedTools.push(`${serverId}.${toolName}`);
+      }
+    }
+    
+    for (const [serverId, entry] of serverMap.entries()) {
+      const toolArray = Array.from(entry.tools.entries())
+        .map(([toolName, data]) => {
+          // Calculate dependency boost
+          const dependencyBoost = toolCompatibilityService.calculateDependencyBoost(
+            `${serverId}.${toolName}`,
+            allSelectedTools
+          );
+          
+          // Apply boost to score
+          const boostedScore = data.score + (dependencyBoost * 100);
+          
+          return {
+            toolName,
+            score: Math.min(boostedScore, 100),
+            reasons: data.reasons,
+            taskIds: data.taskIds,
+          };
+        })
+        .filter(t => t.score > 25) // Filter out low-scoring tools after boost
+        .sort((a, b) => b.score - a.score)
+        .slice(0, 8); // Top 8 tools per server
+      
+      if (toolArray.length >= 2 || (toolArray.length === 1 && toolArray[0].score > 70)) {
+        // Calculate server confidence from top 3 tools
+        const top3Scores = toolArray.slice(0, 3).map(t => t.score);
+        const avgScore = top3Scores.reduce((sum, s) => sum + s, 0) / top3Scores.length;
+        const maxScore = Math.max(...top3Scores);
+        const serverConfidence = avgScore * 0.7 + maxScore * 0.3;
+        
+        const tools = toolArray.map(t => {
+          const tool = entry.server.tools.find(st => st.name === t.toolName);
+          return {
+            name: t.toolName,
+            description: tool?.description || t.toolName,
+            parameters: tool?.parameters || [],
+            matchedKeywords: [],
+            usageInWorkflow: t.reasons.join("; "),
+            required: t.score > 70,
+          };
+        });
+        
+        recommendations.push({
+          serverId: entry.server.id,
+          serverName: entry.server.name,
+          tools,
+          reason: `Matches workflow tasks: ${[...new Set(toolArray.flatMap(t => t.taskIds))].join(", ")}`,
+          confidence: serverConfidence,
+          category: entry.server.category || "General",
+        });
+      }
+    }
+    
+    // Sort by confidence
+    recommendations.sort((a, b) => b.confidence - a.confidence);
+    
+    console.log(`[WorkflowAnalysis] Generated ${recommendations.length} server recommendations after compatibility boosting`);
+    return recommendations;
+  }
+
+  /**
+   * Validate recommendations with LLM and adjust confidence
+   */
+  private async validateWithLLM(
+    recommendations: ToolRecommendation[],
+    intent: WorkflowIntent,
+    availableServers: MCPServer[]
+  ): Promise<ToolRecommendation[]> {
+    // If LLM is not available, return as-is
+    if (!process.env.WATSONX_API_KEY || !process.env.WATSONX_PROJECT_ID) {
+      console.log("[WorkflowAnalysis] LLM validation skipped (no credentials)");
+      return recommendations.filter(r => r.confidence > 40).slice(0, 6);
+    }
+    
+    try {
+      // Get LLM recommendations
+      const llmResults = await this.recommendToolsWithAI(intent, availableServers);
+      
+      // Merge with existing recommendations
+      const merged = this.combineRecommendations(
+        recommendations.map(r => ({ ...r, confidence: r.confidence * 0.8 })), // 80% weight
+        llmResults.map(r => ({ ...r, confidence: r.confidence * 0.2 }))        // 20% weight
+      );
+      
+      console.log(`[WorkflowAnalysis] LLM validation complete: ${merged.length} final recommendations`);
+      return merged;
+      
+    } catch (error) {
+      console.error("[WorkflowAnalysis] LLM validation failed:", error);
+      return recommendations.filter(r => r.confidence > 40).slice(0, 6);
+    }
+  }
+
+  /**
+   * Recommends tools using HYBRID APPROACH:
+   * 1. Vector search for semantic similarity (70% weight)
+   * 2. AI/pattern matching for comprehensive analysis (30% weight)
+```
    */
   async recommendTools(
     intent: WorkflowIntent,
-    availableServers: MCPServer[],
-    userId?: string
+    availableServers: MCPServer[]
   ): Promise<ToolRecommendation[]> {
     try {
-      // Get user's LLM configuration
-      let llmConfig: LLMConfig | null = null;
+      // Step 1: Use vector search for semantic similarity
+      const vectorResults = await this.getVectorSearchResults(intent, availableServers);
+      
+      // Step 2: Get traditional AI/pattern recommendations
+      let traditionalResults: ToolRecommendation[] = [];
+      
+      // Try AI-powered recommendation first
+      if (process.env.WATSONX_API_KEY && process.env.WATSONX_PROJECT_ID) {
+        traditionalResults = await this.recommendToolsWithAI(intent, availableServers);
+      } else {
+        // Fallback to pattern matching
+        traditionalResults = await this.recommendToolsWithPatternMatching(intent, availableServers);
+      }
+      
+      // Step 3: Combine results with hybrid scoring (70% vector, 30% traditional)
+      return this.combineRecommendations(vectorResults, traditionalResults);
+      
+    } catch (error) {
+      console.error("Hybrid recommendation failed, using fallback:", error);
+      // Fallback to pattern matching if everything fails
+      return this.recommendToolsWithPatternMatching(intent, availableServers);
+    }
+  }
 
-      if (userId) {
-        try {
-          const db = await getDatabase();
-          // Convert string userId to ObjectId
-          const userObjectId = ObjectId.isValid(userId)
-            ? new ObjectId(userId)
-            : userId;
-          const user = await db
-            .collection("users")
-            .findOne({ _id: userObjectId } as Filter<Document>);
-          if (user?.llmConfig) {
-            llmConfig = user.llmConfig;
+  /**
+   * Get vector search results for semantic similarity
+   */
+  private async getVectorSearchResults(
+    intent: WorkflowIntent,
+    availableServers: MCPServer[]
+  ): Promise<ToolRecommendation[]> {
+    try {
+      // Initialize vector search if needed
+      try {
+        await vectorSearchService.initialize();
+      } catch (error) {
+        console.log("[WorkflowAnalysis] Vector search initialization failed:", error);
+        return [];
+      }
+
+      // Check if vector search is ready
+      if (!vectorSearchService.isReady()) {
+        console.log("[WorkflowAnalysis] Vector search not ready, skipping");
+        return [];
+      }
+
+      // Perform hybrid vector search
+      const searchResults = await vectorSearchService.hybridSearch(
+        intent.rawDescription,
+        intent.keywords,
+        20 // Get top 20 results
+      );
+
+      console.log(`[WorkflowAnalysis] Vector search returned ${searchResults.length} results`);
+
+      // Debug: Log available server IDs
+      console.log(`[WorkflowAnalysis] Available server IDs:`, availableServers.map(s => s.id).slice(0, 5));
+      if (searchResults.length > 0) {
+        console.log(`[WorkflowAnalysis] Vector search result IDs:`, searchResults.map(r => r.serverId).slice(0, 5));
+      }
+
+      // Group by server and collect tools
+      const serverMap = new Map<string, {
+        server: MCPServer;
+        tools: Map<string, { score: number; description: string }>; // Track tool scores
+        maxScore: number;
+        reasons: string[];
+      }>();
+
+      for (const result of searchResults) {
+        console.log(`[WorkflowAnalysis] Processing result: serverId=${result.serverId}, matchType=${result.matchType}, score=${result.score}`);
+        
+        const server = availableServers.find(s => s.id === result.serverId);
+        if (!server) {
+          console.log(`[WorkflowAnalysis] Server ${result.serverId} not in available servers, skipping`);
+          continue;
+        }
+
+        if (!serverMap.has(result.serverId)) {
+          serverMap.set(result.serverId, {
+            server,
+            tools: new Map(),
+            maxScore: result.score,
+            reasons: [],
+          });
+          console.log(`[WorkflowAnalysis] Added ${result.serverId} to serverMap with score ${result.score}`);
+        }
+
+        const entry = serverMap.get(result.serverId)!;
+        
+        // Add matched tool if it's a tool match with decent score
+        if (result.matchType === "tool" && result.matchedToolName) {
+          // Score is now 0-1 range from hybrid search, convert to 0-100
+          const normalizedScore = result.score * 100;
+          
+          // More lenient threshold: include tools with >20% relevance (score > 0.2)
+          // This ensures we capture relevant tools from hybrid BM25+vector search
+          if (result.score > 0.2) {
+            entry.tools.set(result.matchedToolName, {
+              score: normalizedScore,
+              description: result.matchedToolDescription || "",
+            });
+            entry.reasons.push(`Tool "${result.matchedToolName}" matches workflow requirements`);
+            console.log(`[WorkflowAnalysis] Added tool ${result.matchedToolName} to ${result.serverId} (score: ${normalizedScore.toFixed(2)})`);
+          } else {
+            console.log(`[WorkflowAnalysis] Skipped low-score tool ${result.matchedToolName} (score: ${result.score.toFixed(3)})`);
           }
-        } catch (error) {
-          console.warn("Failed to fetch user LLM config:", error);
+        } else if (result.matchType === "server") {
+          // Server-level match - add reason but no specific tool
+          entry.reasons.push(`Server semantically matches workflow requirements`);
+          console.log(`[WorkflowAnalysis] Added server-level match for ${result.serverId}`);
+        } else {
+          console.log(`[WorkflowAnalysis] No match added: matchType=${result.matchType}, toolName=${result.matchedToolName}, reasons=${entry.reasons.length}`);
+        }
+        
+        // Update max score
+        entry.maxScore = Math.max(entry.maxScore, result.score);
+      }
+
+      console.log(`[WorkflowAnalysis] ServerMap has ${serverMap.size} entries`);
+
+      // Convert to recommendations
+      const recommendations: ToolRecommendation[] = [];
+
+      for (const [, entry] of serverMap.entries()) {
+        // Sort tools by score and map to recommendation format
+        const matchedTools = Array.from(entry.tools.entries())
+          .sort((a, b) => b[1].score - a[1].score) // Sort by score descending
+          .slice(0, 5) // Limit to top 5 most relevant tools
+          .map(([toolName, toolData]) => {
+            const tool = entry.server.tools.find(t => t.name === toolName);
+            if (!tool) return null;
+            
+            return {
+              name: tool.name,
+              description: tool.description || tool.name,
+              parameters: tool.parameters || [],
+              matchedKeywords: intent.keywords,
+              usageInWorkflow: tool.description || `Use ${tool.name}`,
+              required: toolData.score > 80, // High score = required
+            };
+          })
+          .filter((t): t is NonNullable<typeof t> => t !== null);
+
+        // Create recommendation if we have matched tools OR if server itself is a good match
+        // Require at least 2 relevant tools (>20% score each) OR 1 tool with very high score (>80%)
+        const hasMultipleTools = matchedTools.length >= 2;
+        const hasSingleHighScoreTool = matchedTools.length === 1 && matchedTools[0].required; // required = score > 80
+        const hasStrongServerMatch = entry.reasons.length > 0 && entry.maxScore > 0.6;
+        
+        if (hasMultipleTools || hasSingleHighScoreTool || hasStrongServerMatch) {
+          // Calculate confidence based on AVERAGE of top 3 tools (not just max)
+          // This prevents servers with 1 high-scoring tool from dominating
+          const toolScores = Array.from(entry.tools.values())
+            .map(t => t.score)
+            .sort((a, b) => b - a)
+            .slice(0, 3); // Top 3 tools
+          
+          const avgToolScore = toolScores.length > 0 
+            ? toolScores.reduce((sum, score) => sum + score, 0) / toolScores.length
+            : entry.maxScore * 100;
+          
+          // Blend average tool score (70%) with max score (30%) for balanced confidence
+          const normalizedScore = (avgToolScore * 0.7) + (entry.maxScore * 100 * 0.3);
+          
+          recommendations.push({
+            serverId: entry.server.id,
+            serverName: entry.server.name,
+            tools: matchedTools, // Already limited to top 5
+            reason: entry.reasons.slice(0, 5).join("; ") || "Semantically relevant to workflow", // Limit reason length
+            confidence: normalizedScore,
+            category: entry.server.category || "General",
+          });
         }
       }
 
-      // If no user config, try to get default from environment
-      if (!llmConfig || !llmConfig.enabled) {
-        llmConfig = LLMService.getDefaultConfig();
-      }
-
-      // Try AI-powered recommendation if LLM is configured
-      if (llmConfig && llmConfig.enabled && llmConfig.provider !== "none") {
-        return await this.recommendToolsWithAI(
-          intent,
-          availableServers,
-          llmConfig
-        );
-      }
+      console.log(`[WorkflowAnalysis] Vector search produced ${recommendations.length} server recommendations`);
+      return recommendations;
+      
     } catch (error) {
-      console.error("AI recommendation failed, using fallback:", error);
+      console.error("[WorkflowAnalysis] Vector search failed:", error);
+      return [];
+    }
+  }
+
+  /**
+   * Combine vector search and traditional recommendations with hybrid scoring
+   */
+  private combineRecommendations(
+    vectorResults: ToolRecommendation[],
+    traditionalResults: ToolRecommendation[]
+  ): ToolRecommendation[] {
+    console.log(`[WorkflowAnalysis] combineRecommendations called: ${vectorResults.length} vector, ${traditionalResults.length} traditional`);
+    console.log(`[WorkflowAnalysis] Vector confidence scores:`, vectorResults.map(r => `${r.serverName}: ${r.confidence.toFixed(2)}`));
+    console.log(`[WorkflowAnalysis] Traditional confidence scores:`, traditionalResults.map(r => `${r.serverName}: ${r.confidence.toFixed(2)}`));
+    
+    const VECTOR_WEIGHT = 0.7; // 70% weight to vector search
+    const TRADITIONAL_WEIGHT = 0.3; // 30% weight to traditional methods
+
+    // Create a map for combining results
+    const combinedMap = new Map<string, ToolRecommendation & { hybridConfidence: number }>();
+
+    // Add vector results
+    for (const rec of vectorResults) {
+      combinedMap.set(rec.serverId, {
+        ...rec,
+        hybridConfidence: rec.confidence * VECTOR_WEIGHT,
+      });
     }
 
-    // Fallback to pattern matching if AI is not available
-    return this.recommendToolsWithPatternMatching(intent, availableServers);
+    // Merge traditional results
+    for (const rec of traditionalResults) {
+      const existing = combinedMap.get(rec.serverId);
+      
+      if (existing) {
+        // Combine scores
+        existing.hybridConfidence += rec.confidence * TRADITIONAL_WEIGHT;
+        
+        // Merge tools (avoid duplicates)
+        const existingToolNames = new Set(existing.tools.map(t => t.name));
+        for (const tool of rec.tools) {
+          if (!existingToolNames.has(tool.name)) {
+            existing.tools.push(tool);
+          }
+        }
+        
+        // Combine reasons
+        existing.reason = `${existing.reason}; ${rec.reason}`;
+      } else {
+        // Add new server with traditional score
+        combinedMap.set(rec.serverId, {
+          ...rec,
+          hybridConfidence: rec.confidence * TRADITIONAL_WEIGHT,
+        });
+      }
+    }
+
+    // Convert to array and sort by hybrid confidence
+    const combined = Array.from(combinedMap.values())
+      .map(rec => ({
+        ...rec,
+        confidence: rec.hybridConfidence, // Use hybrid confidence as final confidence
+      }))
+      .sort((a, b) => b.confidence - a.confidence);
+
+    console.log(`[WorkflowAnalysis] Combined recommendations before filtering:`, 
+      combined.map(r => ({ server: r.serverName, confidence: r.confidence.toFixed(2) })));
+
+    // Lower threshold for advanced recommendations (25% instead of 45%)
+    // Advanced system already applies multi-factor scoring and compatibility boosting
+    const filtered = combined
+      .filter(rec => rec.confidence > 25) // More lenient threshold for advanced system
+      .slice(0, 6); // Limit to top 6 servers
+
+    console.log(`[WorkflowAnalysis] After >25% filter: ${filtered.length} recommendations`);
+
+    // Limit tools per server to top 5-8
+    for (const rec of filtered) {
+      if (rec.tools.length > 8) {
+        rec.tools = rec.tools.slice(0, 8);
+      }
+    }
+
+    console.log(`[WorkflowAnalysis] Combined ${vectorResults.length} vector + ${traditionalResults.length} traditional = ${filtered.length} final recommendations`);
+
+    return filtered;
   }
 
   /**
@@ -358,82 +874,104 @@ CRITICAL: Be selective. Don't recommend tools that aren't directly needed. Prefe
    */
   private async recommendToolsWithAI(
     intent: WorkflowIntent,
-    availableServers: MCPServer[],
-    llmConfig: LLMConfig
+    availableServers: MCPServer[]
   ): Promise<ToolRecommendation[]> {
-    const model = LLMService.createLLM(llmConfig);
-    if (!model) {
-      throw new Error("Failed to create LLM model");
-    }
+    const model = new ChatWatsonx({
+      model: process.env.WATSONX_MODEL_ID || "mistralai/mistral-medium-2505",
+      watsonxAIAuthType: "iam",
+      watsonxAIApikey: process.env.WATSONX_API_KEY!,
+      serviceUrl:
+        process.env.WATSONX_URL || "https://us-south.ml.cloud.ibm.com",
+      version: "2024-05-31",
+      projectId: process.env.WATSONX_PROJECT_ID!,
+      maxTokens: 2000,
+      temperature: 0.2, // Lower temperature for more focused results
+    });
 
     const structuredLlm = model.withStructuredOutput(ToolSelectionSchema);
 
-    // Create a concise list of available servers with their tools
+    // Create a comprehensive list of available servers with their tools
     const serversList = availableServers.map((server) => ({
       id: server.id,
       name: server.name,
       description: server.description,
       category: server.category,
-      tools: server.tools
+      toolCount: server.tools.length,
+      sampleTools: server.tools
+        .slice(0, 10) // Show first 10 tools as samples
         .map((t) => ({
           name: t.name,
           description: t.description || t.name,
-        }))
-        .slice(0, 20), // Limit to first 20 tools per server for context
+        })),
+      allToolNames: server.tools.map((t) => t.name), // Include all tool names for reference
     }));
 
-    const prompt = `You are an expert at selecting the MINIMAL set of MCP servers and tools needed for automation workflows.
+    const prompt = `You are an expert at analyzing workflow requirements and selecting the appropriate MCP servers and tools.
 
 WORKFLOW REQUIREMENT:
 "${intent.rawDescription}"
 
-AVAILABLE MCP SERVERS:
+DETECTED ACTIONS: ${intent.parsedActions.join(", ")}
+DETECTED KEYWORDS: ${intent.keywords.join(", ")}
+WORKFLOW COMPLEXITY: ${intent.complexity}
+
+AVAILABLE MCP SERVERS (${availableServers.length} total):
 ${JSON.stringify(serversList, null, 2)}
 
-INSTRUCTIONS:
-1. Select ONLY the servers that are absolutely necessary for this workflow
-2. For each server, select ONLY the specific tools that will be used (typically 2-5 tools per server)
-3. Avoid selecting entire server tool suites - be very selective
-4. Prioritize servers that are explicitly mentioned in the workflow description
-5. For example:
-   - "Create Salesforce case from GitHub issue" → Select GitHub server (search_issues, get_issue) + Salesforce server (salesforce_dml_records, salesforce_query_records)
-   - NOT all 60+ Salesforce tools or multiple Salesforce server variants
+CRITICAL INSTRUCTIONS:
+1. **Be selective and focused** - Select ONLY servers directly needed for this specific workflow
+2. **Quality over quantity** - Aim for 2-5 servers maximum, unless the workflow is genuinely complex
+3. **Choose essential tools only** - Select 2-5 tools per server that are absolutely necessary
+4. **Avoid tool redundancy** - Don't select multiple similar tools (e.g., if you select "get_file", don't also select "read_file")
+5. **High confidence only** - Only include servers with 60%+ confidence
+6. **Prioritize explicitly mentioned systems** - If workflow says "GitHub", prioritize GitHub server over generic file servers
 
-BE EXTREMELY SELECTIVE. Quality over quantity.`;
+CONFIDENCE SCORING:
+- 90-100%: System explicitly mentioned in workflow description
+- 70-89%: Strong contextual match (e.g., "code analysis" → GitHub)  
+- 60-69%: Supporting/complementary tool
+- <60%: Don't include
+
+TOOL SELECTION STRATEGY:
+- Read/List operations: Choose ONE primary tool (e.g., "list_workflows" not all list_* tools)
+- Write/Create operations: Choose ONE primary tool  
+- Analysis operations: Choose specific analysis tool needed
+- Integration operations: Choose minimal tools for data transfer
+
+EXAMPLE (Good):
+Workflow: "Create GitHub issue from Salesforce case"
+Selected: 2 servers, 4 tools total
+- GitHub MCP Server (95%): create_issue, get_repository  
+- Salesforce MCP Server (95%): salesforce_query_records, salesforce_describe_object
+
+EXAMPLE (Bad):
+Selecting 10 servers with 50+ tools for simple workflow above
+
+Think carefully. Be selective. Focus on what's truly needed.`;
 
     const result = await structuredLlm.invoke(prompt);
 
-    // Convert AI result to ToolRecommendation format
+    // Convert AI result - be more selective with filtering
     return result.selectedServers
-      .filter((s: { confidence: number }) => s.confidence > 50) // Only include high-confidence selections
-      .slice(0, 5) // Maximum 5 servers
-      .map(
-        (selected: {
-          serverId: string;
-          serverName: string;
-          selectedTools: { toolName: string; purpose: string; required: boolean }[];
-          reason: string;
-          confidence: number;
-        }) => ({
-          serverId: selected.serverId,
-          serverName: selected.serverName,
-          tools: selected.selectedTools.map(
-            (tool: { toolName: string; purpose: string; required: boolean }) => ({
-              name: tool.toolName,
-              description: tool.purpose,
-              parameters: [],
-              matchedKeywords: [],
-              usageInWorkflow: tool.purpose,
-              required: tool.required,
-            })
-          ),
-          reason: selected.reason,
-          confidence: selected.confidence,
-          category:
-            availableServers.find((s) => s.id === selected.serverId)?.category ||
-            "General",
-        })
-      );
+      .filter((s) => s.confidence > 60) // Increased threshold back to 60%
+      .slice(0, 8) // Cap at 8 servers maximum for any workflow
+      .map((selected) => ({
+        serverId: selected.serverId,
+        serverName: selected.serverName,
+        tools: selected.selectedTools.map((tool) => ({
+          name: tool.toolName,
+          description: tool.purpose,
+          parameters: [],
+          matchedKeywords: [],
+          usageInWorkflow: tool.purpose,
+          required: tool.required,
+        })),
+        reason: selected.reason,
+        confidence: selected.confidence,
+        category:
+          availableServers.find((s) => s.id === selected.serverId)?.category ||
+          "General",
+      }));
   }
 
   /**
@@ -445,20 +983,12 @@ BE EXTREMELY SELECTIVE. Quality over quantity.`;
   ): Promise<ToolRecommendation[]> {
     const recommendations: ToolRecommendation[] = [];
 
-    // First, identify which systems are actually mentioned in the description
+    // Identify which systems are mentioned in the description
     const mentionedSystems = this.identifyMentionedSystems(
       intent.rawDescription
     );
 
     for (const server of availableServers) {
-      // Skip servers not related to mentioned systems
-      if (
-        mentionedSystems.length > 0 &&
-        !this.isServerRelevant(server, mentionedSystems)
-      ) {
-        continue;
-      }
-
       const matchedTools = this.findMatchingTools(server, intent);
 
       if (matchedTools.length > 0) {
@@ -469,15 +999,18 @@ BE EXTREMELY SELECTIVE. Quality over quantity.`;
           mentionedSystems
         );
 
-        // Increased threshold to 50% to be more selective
-        if (confidence > 50) {
+        // More selective - only include high confidence matches (>60%)
+        if (confidence > 60) {
+          // Limit tools per server to top 5 most relevant
+          const topTools = matchedTools.slice(0, 5);
+          
           recommendations.push({
             serverId: server.id,
             serverName: server.name,
-            tools: matchedTools,
+            tools: topTools,
             reason: this.generateRecommendationReason(
               server,
-              matchedTools,
+              topTools,
               intent
             ),
             confidence,
@@ -487,19 +1020,22 @@ BE EXTREMELY SELECTIVE. Quality over quantity.`;
       }
     }
 
-    // Sort by confidence and limit to top 5 most relevant servers
+    // Sort by confidence and limit to top 6 servers
     return recommendations
       .sort((a, b) => {
         // Prioritize by confidence first
         if (b.confidence !== a.confidence) {
           return b.confidence - a.confidence;
         }
-        // Then by number of matched tools (fewer is better for focused servers)
+        // Then by fewer tools (more focused)
         return a.tools.length - b.tools.length;
       })
-      .slice(0, 5); // Limit to top 5 servers max
+      .slice(0, 6); // Cap at 6 servers
   }
 
+  /**
+   * Generates a complete workflow from intent and recommendations
+   */
   /**
    * Generates a complete workflow from intent and recommendations
    */
@@ -509,33 +1045,42 @@ BE EXTREMELY SELECTIVE. Quality over quantity.`;
   ): GeneratedWorkflow {
     const steps: WorkflowStep[] = [];
     const requiredServers = new Set<string>();
-
-    // Generate workflow steps based on parsed actions
-    intent.parsedActions.forEach((action, index) => {
-      const matchingRecs = recommendations.filter((rec) =>
-        rec.tools.some((tool) =>
-          tool.usageInWorkflow.toLowerCase().includes(action.toLowerCase())
-        )
-      );
-
-      if (matchingRecs.length > 0) {
-        const bestRec = matchingRecs[0];
-        const bestTool = bestRec.tools[0];
-
-        requiredServers.add(bestRec.serverId);
-
+    let stepIndex = 0;
+    
+    // Generate workflow steps with intelligent dependencies
+    recommendations.forEach((rec, recIndex) => {
+      requiredServers.add(rec.serverId);
+      
+      // Track the first step from this server for potential parallel execution
+      const firstStepInServer = stepIndex;
+      
+      // Use ALL tools from each recommendation
+      rec.tools.forEach((tool, toolIndex) => {
+        const actionVerb = this.extractActionVerb(tool, intent, stepIndex);
+        
+        // Determine dependencies intelligently
+        const dependencies = this.determineDependencies(
+          stepIndex,
+          firstStepInServer,
+          toolIndex,
+          recIndex,
+          tool
+        );
+        
         steps.push({
-          id: `step-${index + 1}`,
-          order: index + 1,
-          action,
-          toolName: bestTool.name,
-          serverId: bestRec.serverId,
-          inputs: bestTool.parameters,
-          outputs: [`${bestTool.name}_result`],
-          dependencies: index > 0 ? [`step-${index}`] : [],
-          description: `${action} using ${bestTool.name} from ${bestRec.serverName}`,
+          id: `step-${stepIndex + 1}`,
+          order: stepIndex + 1,
+          action: actionVerb,
+          toolName: tool.name,
+          serverId: rec.serverId,
+          inputs: tool.parameters,
+          outputs: [`${tool.name}_result`],
+          dependencies,
+          description: tool.usageInWorkflow || this.generateStepDescription(tool, rec.serverName, actionVerb),
         });
-      }
+        
+        stepIndex++;
+      });
     });
 
     // Generate workflow name from intent
@@ -553,6 +1098,96 @@ BE EXTREMELY SELECTIVE. Quality over quantity.`;
       complexity: intent.complexity,
       requiredServers: Array.from(requiredServers),
     };
+  }
+
+  /**
+   * Extract action verb from tool intelligently
+   */
+  private extractActionVerb(tool: RecommendedTool, intent: WorkflowIntent, stepIndex: number): string {
+    // Try to use parsed actions first
+    if (intent.parsedActions[stepIndex]) {
+      return intent.parsedActions[stepIndex];
+    }
+    
+    // Extract from usage description
+    if (tool.usageInWorkflow) {
+      const firstWord = tool.usageInWorkflow.split(' ')[0].toLowerCase();
+      if (firstWord.length > 2 && /^[a-z]+$/.test(firstWord)) {
+        return firstWord;
+      }
+    }
+    
+    // Extract from tool name (e.g., "create_file" -> "create")
+    const nameParts = tool.name.split('_');
+    if (nameParts.length > 0 && nameParts[0].length > 2) {
+      return nameParts[0];
+    }
+    
+    return 'execute';
+  }
+
+  /**
+   * Generate clear step description
+   */
+  private generateStepDescription(tool: RecommendedTool, serverName: string, actionVerb: string): string {
+    const toolNameReadable = tool.name.replace(/_/g, ' ');
+    return `${actionVerb.charAt(0).toUpperCase() + actionVerb.slice(1)} using ${toolNameReadable} from ${serverName}`;
+  }
+
+  /**
+   * Determine intelligent dependencies between steps
+   */
+  private determineDependencies(
+    currentStepIndex: number,
+    firstStepInServer: number,
+    toolIndexInServer: number,
+    serverIndex: number,
+    currentTool: RecommendedTool
+  ): string[] {
+    const dependencies: string[] = [];
+    
+    // First step has no dependencies
+    if (currentStepIndex === 0) {
+      return [];
+    }
+    
+    // For data modification tools, depend on previous data retrieval
+    const isModification = /create|update|delete|write|modify/i.test(currentTool.name);
+    const isRetrieval = /list|get|search|find|read|fetch/i.test(currentTool.name);
+    
+    if (isModification) {
+      // Modification steps should wait for retrieval steps
+      for (let i = 0; i < currentStepIndex; i++) {
+        const prevStep = `step-${i + 1}`;
+        // Add dependency on the most recent retrieval step
+        if (i >= firstStepInServer - 3 && i < currentStepIndex) {
+          dependencies.push(prevStep);
+        }
+      }
+      // If no specific dependencies found, depend on immediate previous
+      if (dependencies.length === 0 && currentStepIndex > 0) {
+        dependencies.push(`step-${currentStepIndex}`);
+      }
+    } else if (toolIndexInServer > 0) {
+      // Within same server, tools typically depend on previous tool from same server
+      dependencies.push(`step-${currentStepIndex}`);
+    } else if (serverIndex > 0) {
+      // First tool of a new server might be independent or depend on previous server's output
+      // For parallel execution potential, don't add dependency unless it's clearly sequential
+      const prevServerLastStep = currentStepIndex;
+      if (isRetrieval) {
+        // Retrieval operations can often run in parallel - no dependency
+        // But if it's late in the workflow, it might need earlier data
+        if (currentStepIndex > 3) {
+          dependencies.push(`step-${prevServerLastStep}`);
+        }
+      } else {
+        // Non-retrieval operations likely need previous context
+        dependencies.push(`step-${prevServerLastStep}`);
+      }
+    }
+    
+    return dependencies;
   }
 
   /**
@@ -784,7 +1419,7 @@ BE EXTREMELY SELECTIVE. Quality over quantity.`;
       // Calculate relevance score for this tool
       const relevanceScore = matchedKeywords.length * 2 + matchedActions.length;
 
-      // Stricter threshold: only include tools with relevance score >= 2
+      // Balanced threshold: include tools with relevance score >= 2
       if (relevanceScore >= 2) {
         matchedTools.push({
           name: tool.name,
@@ -797,7 +1432,14 @@ BE EXTREMELY SELECTIVE. Quality over quantity.`;
       }
     }
 
-    return matchedTools;
+    // Sort by relevance and return top 10 tools max per server
+    return matchedTools
+      .sort((a, b) => {
+        const scoreA = a.matchedKeywords.length + (a.required ? 10 : 0);
+        const scoreB = b.matchedKeywords.length + (b.required ? 10 : 0);
+        return scoreB - scoreA;
+      })
+      .slice(0, 10); // Limit to top 10 tools per server
   }
 
   private calculateConfidence(
@@ -858,9 +1500,18 @@ BE EXTREMELY SELECTIVE. Quality over quantity.`;
     matchedActions: string[]
   ): string {
     if (matchedActions.length > 0) {
-      return `Can be used to ${matchedActions.join(" and ")}`;
+      const action = matchedActions[0];
+      return `${action.charAt(0).toUpperCase() + action.slice(1)} ${tool.name.replace(/_/g, ' ')}`;
     }
-    return tool.description || `Execute ${tool.name}`;
+    // Extract meaningful description without "can be used to"
+    if (tool.description) {
+      // Remove common prefixes
+      const cleaned = tool.description
+        .replace(/^(can be used to|used to|use to|allows you to|enables|provides)\s+/i, '')
+        .trim();
+      return cleaned.charAt(0).toUpperCase() + cleaned.slice(1);
+    }
+    return `Execute ${tool.name.replace(/_/g, ' ')}`;
   }
 
   private generateWorkflowName(intent: WorkflowIntent): string {

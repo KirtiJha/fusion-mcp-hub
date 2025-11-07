@@ -2,7 +2,7 @@
 
 import { useState, useEffect, useMemo } from "react";
 import { useSession } from "next-auth/react";
-import { MotionDiv, AnimatePresence } from "@/lib/motion";
+import { MotionDiv,AnimatePresence } from "@/lib/motion";
 import {
   Card,
   CardContent,
@@ -26,12 +26,9 @@ import {
   Zap,
   Users,
   Wand2,
-  Info,
-  ArrowRight,
 } from "lucide-react";
 import { Navigation } from "@/components/navigation";
 import { Footer } from "@/components/Footer";
-import Link from "next/link";
 import { WorkflowTemplateCard } from "@/components/composition/WorkflowTemplateCard";
 import { TemplateFormModal } from "@/components/composition/TemplateFormModal";
 import { FilterPanel } from "@/components/composition/FilterPanel";
@@ -70,7 +67,6 @@ export default function SmartCompositionPage() {
   );
   const { analyzeCompatibility, clearAnalysis } = compatibility;
   const { servers } = useServers();
-  const [mounted, setMounted] = useState(false);
   const [activeTab, setActiveTab] = useState("intent");
   const [selectedTemplate, setSelectedTemplate] =
     useState<WorkflowTemplate | null>(null);
@@ -79,11 +75,6 @@ export default function SmartCompositionPage() {
     new Set()
   );
   const { selectedServers } = ui.uiState;
-
-  // Avoid hydration mismatch
-  useEffect(() => {
-    setMounted(true);
-  }, []);
 
   // Dialog states
   const [showSaveProfileDialog, setShowSaveProfileDialog] = useState(false);
@@ -146,20 +137,68 @@ export default function SmartCompositionPage() {
   const handleAnalyzeIntent = async (description: string) => {
     setIsAnalyzingIntent(true);
     try {
-      const response = await fetch("/api/composition/workflow/analyze", {
+      // Use new advanced workflow analysis API
+      const response = await fetch("/api/workflow/analyze", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ description }),
+        body: JSON.stringify({ 
+          workflowDescription: description,
+          useAdvanced: true  // Use advanced multi-stage recommendation system
+        }),
       });
 
       const result = await response.json();
 
       if (result.success) {
-        setWorkflowIntent(result.data.intent);
-        setWorkflowRecommendations(result.data.recommendations);
-        setGeneratedWorkflow(result.data.workflow);
+        const { recommendations, workflowSteps, metadata } = result.data;
+        
+        // Convert to expected format for compatibility with existing UI
+        setWorkflowRecommendations(recommendations);
+        
+        // Create workflow intent from metadata
+        setWorkflowIntent({
+          rawDescription: description,
+          parsedActions: metadata.parsedActions || [],
+          detectedEntities: metadata.detectedEntities || [],
+          keywords: [],
+          complexity: metadata.workflowComplexity || 'moderate',
+          estimatedSteps: metadata.estimatedSteps || 1
+        });
+        
+        // Create generated workflow with execution steps
+        setGeneratedWorkflow({
+          name: "Generated Workflow",
+          description: description,
+          steps: workflowSteps || [],
+          recommendations: recommendations,
+          estimatedExecutionTime: `~${metadata.estimatedSteps * 2}min`,
+          complexity: metadata.workflowComplexity || 'moderate',
+          requiredServers: recommendations.map((r: ToolRecommendation) => r.serverId),
+          metadata: {
+            totalTools: metadata.totalToolsRecommended,
+            totalServers: metadata.serversRecommended,
+            algorithm: metadata.algorithm,
+            // Advanced metadata
+            taskCount: metadata.taskCount,
+            graphComplexity: metadata.graphComplexity,
+            parallelTasks: metadata.parallelTasks,
+            criticalPathLength: metadata.criticalPathLength,
+            patternsMatched: metadata.patternsMatched,
+            topPatterns: metadata.topPatterns
+          }
+        });
+        
         setActiveTab("workflow-builder");
-        toast.success("Workflow analyzed successfully!");
+        
+        // Enhanced success message with pattern info
+        if (metadata.topPatterns && metadata.topPatterns.length > 0) {
+          const topPattern = metadata.topPatterns[0];
+          toast.success(
+            `Workflow analyzed! Matched pattern: ${topPattern.name} (${topPattern.similarity}% similarity)`
+          );
+        } else {
+          toast.success("Workflow analyzed with advanced AI system!");
+        }
       } else {
         toast.error(result.error || "Failed to analyze workflow");
       }
@@ -834,52 +873,6 @@ export default function SmartCompositionPage() {
                 and ready-to-use templates.
               </p>
             </MotionDiv>
-
-            {/* AI Configuration Info Banner */}
-            {mounted && (
-              <MotionDiv
-                initial={{ opacity: 0, y: 20 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ delay: 0.15 }}
-                className="mb-8"
-              >
-                <Card className="bg-gradient-to-r from-blue-500/10 to-purple-500/10 border-blue-500/20 backdrop-blur-sm">
-                  <CardContent className="pt-6">
-                    <div className="flex items-start gap-4">
-                      <div className="flex-shrink-0 mt-1">
-                        <div className="w-10 h-10 rounded-full bg-blue-500/20 flex items-center justify-center">
-                          <Info className="w-5 h-5 text-blue-400" />
-                        </div>
-                      </div>
-                      <div className="flex-1">
-                        <h3 className="text-lg font-semibold text-white mb-2 flex items-center gap-2">
-                          <Sparkles className="w-5 h-5 text-blue-400" />
-                          AI-Powered Smart Composition
-                        </h3>
-                        <p className="text-slate-300 mb-3">
-                          Smart Composition uses AI to analyze your workflow
-                          requirements and recommend the best MCP servers and
-                          tools. For optimal results, configure your preferred
-                          LLM provider (OpenAI, Anthropic, WatsonX, or Azure
-                          OpenAI) in Settings.
-                        </p>
-                        <Link href="/settings?tab=ai-config">
-                          <Button
-                            variant="outline"
-                            size="sm"
-                            className="bg-blue-500/10 border-blue-500/30 text-blue-400 hover:bg-blue-500/20 hover:border-blue-500/50 hover:text-blue-300"
-                          >
-                            <Settings className="w-4 h-4 mr-2" />
-                            Configure AI Provider
-                            <ArrowRight className="w-4 h-4 ml-2" />
-                          </Button>
-                        </Link>
-                      </div>
-                    </div>
-                  </CardContent>
-                </Card>
-              </MotionDiv>
-            )}
 
             {/* Quick Stats */}
             <MotionDiv

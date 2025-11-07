@@ -189,7 +189,7 @@ export function ServerConfigurationModal({
           </DialogTitle>
           <DialogDescription className="text-slate-400">
             {!configLoaded
-              ? "Please upload your mcp.json file to validate server configuration"
+              ? "Please upload your MCP configuration file to validate server configuration"
               : allConfigured
               ? "All required servers are configured and ready!"
               : "Some servers need to be configured in your local MCP setup"}
@@ -206,8 +206,8 @@ export function ServerConfigurationModal({
                     <AlertCircle className="w-12 h-12 text-blue-400 mx-auto" />
                     <h3 className="text-lg font-semibold text-white">
                       {showUploadSection
-                        ? "Re-upload your mcp.json configuration"
-                        : "Upload your mcp.json configuration"}
+                        ? "Re-upload your MCP configuration"
+                        : "Upload your MCP configuration"}
                     </h3>
                     <p className="text-sm text-slate-400">
                       Choose your preferred method to upload your configuration
@@ -242,12 +242,14 @@ export function ServerConfigurationModal({
                     {/* Upload File Tab */}
                     <TabsContent value="upload" className="space-y-4 mt-4">
                       <p className="text-sm text-slate-400 text-center">
-                        Click the button below to select your mcp.json file
+                        Click the button below to select your MCP configuration file
                       </p>
-                      <p className="text-xs text-slate-500 text-center">
-                        Location: ~/Library/Application
-                        Support/Code/User/mcp.json (macOS)
-                      </p>
+                      <div className="text-xs text-slate-500 space-y-1">
+                        <p className="font-semibold text-slate-400 text-center">Configuration Locations:</p>
+                        <p className="text-center">• <span className="text-blue-400">Copilot:</span> ~/Library/Application Support/Code/User/mcp.json</p>
+                        <p className="text-center">• <span className="text-purple-400">Claude:</span> ~/Library/Application Support/Claude/claude_desktop_config.json</p>
+                        <p className="text-center">• <span className="text-green-400">Bob:</span> ~/Library/Application Support/Bob-IDE/.../mcp_settings.json</p>
+                      </div>
                       <div className="flex justify-center">
                         <label className="cursor-pointer">
                           <input
@@ -263,7 +265,7 @@ export function ServerConfigurationModal({
                           >
                             <span>
                               <Upload className="w-4 h-4 mr-2" />
-                              Select mcp.json File
+                              Select Configuration File
                             </span>
                           </Button>
                         </label>
@@ -293,10 +295,10 @@ export function ServerConfigurationModal({
                         <p className="text-lg font-medium text-white mb-2">
                           {isDragging
                             ? "Drop your file here"
-                            : "Drag and drop your mcp.json file"}
+                            : "Drag and drop your MCP configuration file"}
                         </p>
                         <p className="text-sm text-slate-400">
-                          Drop your mcp.json file anywhere in this area
+                          Drop your configuration file anywhere in this area
                         </p>
                       </div>
                     </TabsContent>
@@ -304,7 +306,7 @@ export function ServerConfigurationModal({
                     {/* Paste JSON Tab */}
                     <TabsContent value="paste" className="space-y-4 mt-4">
                       <p className="text-sm text-slate-400 text-center">
-                        Paste the contents of your mcp.json file below
+                        Paste the contents of your MCP configuration file below
                       </p>
                       <Textarea
                         value={pastedJson}
@@ -586,7 +588,7 @@ export function ServerConfigurationModal({
             {!configLoaded ? (
               <>
                 <AlertCircle className="w-4 h-4 mr-2" />
-                Upload mcp.json First
+                Upload Configuration First
               </>
             ) : allConfigured ? (
               <>

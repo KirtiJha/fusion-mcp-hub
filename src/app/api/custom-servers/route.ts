@@ -4,6 +4,7 @@ import { ObjectId } from "mongodb";
 import { SelectedServer, SelectedTool } from "@/types/custom-server";
 import { auth } from "@/auth";
 import { verifyApiToken } from "@/lib/auth/token-utils";
+import { vectorSearchService } from "@/services/vectorSearchService";
 
 export const dynamic = 'force-dynamic';
 
@@ -294,6 +295,43 @@ export async function POST(request: NextRequest) {
     };
 
     await db.collection("mcp_servers").insertOne(mainServerEntry);
+
+    // Sync with vector search index (async, don't block response)
+    vectorSearchService.updateServerIndex({
+      id: customServer.id,
+      name: customServer.name,
+      description: customServer.description,
+      category: customServer.category,
+      tools: selectedServers.flatMap((server: SelectedServer) => 
+        server.tools.map(tool => ({
+          name: tool.name,
+          description: tool.description || tool.name,
+          parameters: tool.parameters || [],
+        }))
+      ),
+      features: ["Custom Tool Composition", "HTTP Server", "Bridge Architecture"],
+      useCases: ["Custom tool composition", "Selective functionality deployment"],
+      setupInstructions: [],
+      tags: [customServer.category, "custom"],
+      version: "1.0.0",
+      language: "JavaScript",
+      icon: customServer.icon,
+      color: customServer.color,
+      status: "approved",
+      submittedBy: session.user.email || "",
+      submittedAt: new Date(),
+      downloadCount: 0,
+      viewCount: 0,
+      ratingAvg: 0,
+      ratingCount: 0,
+      lastUpdated: new Date(),
+      author: {
+        name: session.user.name || "Unknown",
+        email: session.user.email,
+      },
+    }).catch(err => {
+      console.error("[VectorSearch] Failed to sync custom server:", err);
+    });
 
     return NextResponse.json({
       success: true,

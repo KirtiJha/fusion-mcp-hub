@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useState, useEffect, useRef } from "react";
 import { MotionDiv } from "@/lib/motion";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
@@ -19,6 +19,7 @@ import {
   Loader2,
   Plus,
   X,
+  ChevronRight,
 } from "lucide-react";
 import {
   Dialog,
@@ -80,6 +81,21 @@ export function WorkflowAnalysisResults({
   const [newSelectedTools, setNewSelectedTools] = useState<Set<string>>(
     new Set()
   );
+  
+  // State for tracking which server groups are expanded in workflow steps
+  const [expandedServerGroups, setExpandedServerGroups] = useState<Set<string>>(new Set());
+  const initializedRef = useRef(false);
+
+  // Initialize expanded state with first server group when workflow changes
+  useEffect(() => {
+    if (workflow.steps.length > 0 && !initializedRef.current) {
+      const firstServerId = workflow.steps[0]?.serverId;
+      if (firstServerId) {
+        setExpandedServerGroups(new Set([firstServerId]));
+        initializedRef.current = true;
+      }
+    }
+  }, [workflow.steps]);
 
   const toggleServer = (serverId: string) => {
     const newSelected = new Set(selectedServers);
@@ -369,6 +385,88 @@ export function WorkflowAnalysisResults({
               </div>
             </div>
           )}
+
+          {/* Advanced AI Analysis (if available) */}
+          {workflow.metadata && (
+            <div className="space-y-3 border-t border-slate-700 pt-4 mt-4">
+              <div className="flex items-center gap-2">
+                <Badge className="bg-purple-500/20 text-purple-300 border-purple-500/30">
+                  <Wrench className="w-3 h-3 mr-1" />
+                  Advanced AI Analysis
+                </Badge>
+                {workflow.metadata.algorithm && (
+                  <span className="text-xs text-slate-500">
+                    {workflow.metadata.algorithm}
+                  </span>
+                )}
+              </div>
+
+              <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
+                {workflow.metadata.taskCount !== undefined && (
+                  <div className="bg-slate-800/50 rounded-lg p-3">
+                    <p className="text-xs text-slate-400 mb-1">Task Graph</p>
+                    <p className="text-lg font-semibold text-white">
+                      {workflow.metadata.taskCount} tasks
+                    </p>
+                  </div>
+                )}
+                {workflow.metadata.graphComplexity !== undefined && (
+                  <div className="bg-slate-800/50 rounded-lg p-3">
+                    <p className="text-xs text-slate-400 mb-1">Graph Complexity</p>
+                    <p className="text-lg font-semibold text-white">
+                      {workflow.metadata.graphComplexity}
+                    </p>
+                  </div>
+                )}
+                {workflow.metadata.parallelTasks !== undefined && (
+                  <div className="bg-slate-800/50 rounded-lg p-3">
+                    <p className="text-xs text-slate-400 mb-1">Parallelism</p>
+                    <p className="text-lg font-semibold text-white">
+                      {workflow.metadata.parallelTasks}x
+                    </p>
+                  </div>
+                )}
+                {workflow.metadata.patternsMatched !== undefined && (
+                  <div className="bg-slate-800/50 rounded-lg p-3">
+                    <p className="text-xs text-slate-400 mb-1">Patterns Matched</p>
+                    <p className="text-lg font-semibold text-white">
+                      {workflow.metadata.patternsMatched}
+                    </p>
+                  </div>
+                )}
+              </div>
+
+              {/* Top Matched Patterns */}
+              {workflow.metadata.topPatterns && workflow.metadata.topPatterns.length > 0 && (
+                <div className="space-y-2">
+                  <p className="text-sm text-slate-400">Matched Workflow Patterns:</p>
+                  <div className="space-y-2">
+                    {workflow.metadata.topPatterns.map((pattern: { name: string; similarity: number; successRate: number }, index: number) => (
+                      <div
+                        key={index}
+                        className="flex items-center justify-between bg-slate-800/50 rounded-lg p-3"
+                      >
+                        <div className="flex items-center gap-2">
+                          <Badge className="bg-green-500/20 text-green-300">
+                            #{index + 1}
+                          </Badge>
+                          <span className="text-sm text-white">{pattern.name}</span>
+                        </div>
+                        <div className="flex items-center gap-3 text-xs">
+                          <span className="text-slate-400">
+                            {pattern.similarity}% match
+                          </span>
+                          <span className="text-green-400">
+                            {pattern.successRate}% success
+                          </span>
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              )}
+            </div>
+          )}
         </CardContent>
       </Card>
 
@@ -461,13 +559,10 @@ export function WorkflowAnalysisResults({
                             <h4 className="text-white font-medium">
                               {rec.serverName}
                             </h4>
-                            <p className="text-sm text-slate-400 mt-0.5">
-                              {rec.reason}
-                            </p>
                           </div>
                           <div className="flex items-center gap-2 shrink-0">
                             <Badge className="bg-purple-500/20 text-purple-300">
-                              {rec.confidence}% match
+                              {rec.confidence.toFixed(1)}% match
                             </Badge>
                             {onUpdateRecommendations && (
                               <Button
@@ -523,13 +618,12 @@ export function WorkflowAnalysisResults({
                                   key={tool.name}
                                   variant="secondary"
                                   className={`text-xs ${
-                                    tool.required
+                                    selectedServers.has(rec.serverId)
                                       ? "bg-green-500/20 text-green-300 border border-green-500/30"
-                                      : "bg-slate-700/50 text-slate-400"
+                                      : "bg-slate-700/50 text-slate-300"
                                   }`}
                                 >
                                   {tool.name}
-                                  {tool.required && " *"}
                                   {onUpdateRecommendations && (
                                     <button
                                       onClick={(e) => {
@@ -561,48 +655,147 @@ export function WorkflowAnalysisResults({
         </CardContent>
       </Card>
 
-      {/* Workflow Steps Preview */}
-      {workflow.steps.length > 0 && (
-        <Card className="bg-slate-800/30 border-slate-700">
-          <CardHeader>
-            <CardTitle className="text-white flex items-center gap-2">
-              <Layers className="w-5 h-5 text-green-400" />
-              Workflow Steps ({workflow.steps.length})
-            </CardTitle>
-          </CardHeader>
-          <CardContent>
-            <div className="space-y-3">
-              {workflow.steps.map((step, index) => (
-                <div key={step.id} className="flex gap-3">
-                  <div className="flex flex-col items-center">
-                    <div className="w-8 h-8 rounded-full bg-blue-500/20 border border-blue-500/50 flex items-center justify-center text-blue-300 text-sm font-medium">
-                      {index + 1}
-                    </div>
-                    {index < workflow.steps.length - 1 && (
-                      <div className="w-0.5 h-full bg-slate-600 my-1" />
-                    )}
-                  </div>
-                  <div className="flex-1 pb-4">
-                    <div className="flex items-center gap-2 mb-1">
-                      <span className="text-white font-medium">
-                        {step.action}
-                      </span>
-                      <ArrowRight className="w-4 h-4 text-slate-500" />
-                      <Badge
-                        variant="outline"
-                        className="bg-purple-500/10 text-purple-300 border-purple-500/30"
-                      >
-                        {step.toolName}
-                      </Badge>
-                    </div>
-                    <p className="text-sm text-slate-400">{step.description}</p>
-                  </div>
+      {/* Workflow Steps Preview - Grouped by Server */}
+      {workflow.steps.length > 0 && (() => {
+        // Group steps by server
+        const stepsByServer = workflow.steps.reduce((acc, step, index) => {
+          const serverRec = recommendations.find(r => r.serverId === step.serverId);
+          const serverId = step.serverId || 'unknown';
+          const serverName = serverRec?.serverName || 'Unknown Server';
+          
+          if (!acc[serverId]) {
+            acc[serverId] = {
+              serverName,
+              serverId,
+              steps: [],
+            };
+          }
+          acc[serverId].steps.push({ ...step, originalIndex: index });
+          return acc;
+        }, {} as Record<string, { serverName: string; serverId: string; steps: Array<typeof workflow.steps[0] & { originalIndex: number }> }>);
+
+        const serverGroups = Object.values(stepsByServer);
+        
+        const toggleServerGroup = (serverId: string) => {
+          const newExpanded = new Set(expandedServerGroups);
+          if (newExpanded.has(serverId)) {
+            newExpanded.delete(serverId);
+          } else {
+            newExpanded.add(serverId);
+          }
+          setExpandedServerGroups(newExpanded);
+        };
+        
+        return (
+          <Card className="bg-slate-800/30 border-slate-700">
+            <CardHeader>
+              <div className="flex items-center justify-between">
+                <div>
+                  <CardTitle className="text-white flex items-center gap-2">
+                    <Layers className="w-5 h-5 text-green-400" />
+                    Workflow Execution Plan
+                  </CardTitle>
+                  <p className="text-sm text-slate-400 mt-1">
+                    {workflow.steps.length} steps across {serverGroups.length} server{serverGroups.length !== 1 ? 's' : ''}
+                  </p>
                 </div>
-              ))}
-            </div>
-          </CardContent>
-        </Card>
-      )}
+              </div>
+            </CardHeader>
+            <CardContent>
+              <div className="space-y-4">
+                {serverGroups.map((group) => {
+                  const isExpanded = expandedServerGroups.has(group.serverId);
+                  
+                  return (
+                    <div
+                      key={group.serverId}
+                      className="rounded-lg border border-slate-700 bg-slate-800/30 overflow-hidden"
+                    >
+                      {/* Server Group Header */}
+                      <button
+                        onClick={() => toggleServerGroup(group.serverId)}
+                        className="w-full px-4 py-3 flex items-center justify-between hover:bg-slate-800/50 transition-colors"
+                      >
+                        <div className="flex items-center gap-3">
+                          <div className={`transition-transform duration-200 ${isExpanded ? 'rotate-90' : ''}`}>
+                            <ChevronRight className="w-4 h-4 text-slate-400" />
+                          </div>
+                          <Server className="w-4 h-4 text-blue-400" />
+                          <span className="text-white font-medium">{group.serverName}</span>
+                          <Badge variant="outline" className="bg-slate-700/50 text-slate-300 border-slate-600">
+                            {group.steps.length} step{group.steps.length !== 1 ? 's' : ''}
+                          </Badge>
+                        </div>
+                        {/* Quick preview of tools when collapsed */}
+                        {!isExpanded && group.steps.length <= 3 && (
+                          <div className="flex items-center gap-2">
+                            {group.steps.slice(0, 3).map((step) => (
+                              <Badge
+                                key={step.id}
+                                className="bg-purple-500/10 text-purple-300 text-xs"
+                              >
+                                {step.toolName}
+                              </Badge>
+                            ))}
+                          </div>
+                        )}
+                      </button>
+
+                      {/* Expandable Steps */}
+                      {isExpanded && (
+                        <div className="px-4 pb-4 space-y-3">
+                          {group.steps.map((step) => (
+                            <div
+                              key={step.id}
+                              className="flex gap-3 p-3 rounded-lg bg-slate-800/50 border border-slate-700/50 hover:border-slate-600 transition-colors"
+                            >
+                              {/* Step Number Badge */}
+                              <div className="flex-shrink-0">
+                                <div className="w-8 h-8 rounded-md bg-gradient-to-br from-blue-500/20 to-purple-500/20 border border-blue-500/30 flex items-center justify-center">
+                                  <span className="text-blue-300 text-xs font-semibold">
+                                    {step.originalIndex + 1}
+                                  </span>
+                                </div>
+                              </div>
+
+                              {/* Step Details */}
+                              <div className="flex-1 min-w-0 space-y-1.5">
+                                {/* Action & Tool */}
+                                <div className="flex items-center gap-2 flex-wrap">
+                                  <span className="text-white font-medium text-sm">
+                                    {step.action}
+                                  </span>
+                                  <ArrowRight className="w-3 h-3 text-slate-500 flex-shrink-0" />
+                                  <Badge className="bg-purple-500/20 text-purple-300 border-purple-500/30 text-xs">
+                                    {step.toolName}
+                                  </Badge>
+                                </div>
+
+                                {/* Description */}
+                                <p className="text-xs text-slate-400 leading-relaxed">
+                                  {step.description}
+                                </p>
+
+                                {/* Dependencies */}
+                                {step.dependencies && step.dependencies.length > 0 && (
+                                  <div className="flex items-center gap-1.5 text-xs text-slate-500">
+                                    <Clock className="w-3 h-3" />
+                                    <span>Depends on step {step.dependencies.map(dep => workflow.steps.findIndex(s => s.id === dep) + 1).join(', ')}</span>
+                                  </div>
+                                )}
+                              </div>
+                            </div>
+                          ))}
+                        </div>
+                      )}
+                    </div>
+                  );
+                })}
+              </div>
+            </CardContent>
+          </Card>
+        );
+      })()}
 
       {/* Generation Summary & Actions */}
       <Card className="bg-gradient-to-br from-purple-900/20 to-blue-900/20 border-purple-500/30">

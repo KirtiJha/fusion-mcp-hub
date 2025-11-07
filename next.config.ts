@@ -48,6 +48,21 @@ const nextConfig: NextConfig = {
     '@langchain/anthropic',
     '@langchain/langgraph',
     'langchain',
+    'vectordb',
+    'lancedb',
+    '@lancedb/lancedb',
+    '@lancedb/lancedb-darwin-x64',
+    '@lancedb/lancedb-darwin-arm64',
+    '@lancedb/lancedb-linux-x64-gnu',
+    '@lancedb/lancedb-linux-arm64-gnu',
+    '@lancedb/lancedb-win32-x64-msvc',
+    '@lancedb/vectordb-darwin-x64',
+    '@lancedb/vectordb-darwin-arm64',
+    '@lancedb/vectordb-linux-x64-gnu',
+    '@lancedb/vectordb-win32-x64-msvc',
+    '@xenova/transformers',
+    'onnxruntime-node',
+    'sharp',
   ],
 
   // Configure bundle splitting for better caching
@@ -77,7 +92,22 @@ const nextConfig: NextConfig = {
         ws: 'commonjs ws',
         bufferutil: 'commonjs bufferutil',
         'utf-8-validate': 'commonjs utf-8-validate',
+        '@lancedb/lancedb': 'commonjs @lancedb/lancedb',
       });
+    }
+
+    // Ignore .node files (native binaries) - they should not be bundled
+    config.module = config.module || {};
+    config.module.rules = config.module.rules || [];
+    config.module.rules.push({
+      test: /\.node$/,
+      use: 'node-loader',
+    });
+
+    // Also add as external to prevent bundling attempts
+    config.externals = config.externals || [];
+    if (Array.isArray(config.externals)) {
+      config.externals.push(/\.node$/);
     }
 
     // Ensure SVGs can be imported as React components

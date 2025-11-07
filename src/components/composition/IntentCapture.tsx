@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { MotionDiv } from "@/lib/motion";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
@@ -83,6 +83,39 @@ export function IntentCapture({
   const [selectedExample, setSelectedExample] = useState<number | null>(null);
   const [charCount, setCharCount] = useState(0);
   const [showExamples, setShowExamples] = useState(true);
+  const [currentStep, setCurrentStep] = useState(0);
+
+  // Simulate progress through stages when analyzing
+  useEffect(() => {
+    if (isAnalyzing) {
+      setCurrentStep(0);
+      
+      // Stage 1: Decomposing workflow (0-2s)
+      const timer1 = setTimeout(() => setCurrentStep(1), 1500);
+      
+      // Stage 2: Matching patterns (2-4s)
+      const timer2 = setTimeout(() => setCurrentStep(2), 3000);
+      
+      // Stage 3: Retrieving tools (4-6s)
+      const timer3 = setTimeout(() => setCurrentStep(3), 4500);
+      
+      // Stage 4: Applying compatibility (6-8s)
+      const timer4 = setTimeout(() => setCurrentStep(4), 6000);
+      
+      // Stage 5: Validating with AI (8-10s)
+      const timer5 = setTimeout(() => setCurrentStep(5), 7500);
+
+      return () => {
+        clearTimeout(timer1);
+        clearTimeout(timer2);
+        clearTimeout(timer3);
+        clearTimeout(timer4);
+        clearTimeout(timer5);
+      };
+    } else {
+      setCurrentStep(0);
+    }
+  }, [isAnalyzing]);
 
   const handleDescriptionChange = (value: string) => {
     setDescription(value);
@@ -121,6 +154,29 @@ export function IntentCapture({
 
   // Show loading overlay when analyzing
   if (isAnalyzing) {
+    const stages = [
+      { 
+        label: "Decomposing workflow into task graph", 
+        description: "Breaking down your workflow into individual tasks"
+      },
+      { 
+        label: "Matching workflow patterns", 
+        description: "Finding similar workflows from our library"
+      },
+      { 
+        label: "Retrieving task-specific tools", 
+        description: "Searching for the best tools for each task"
+      },
+      { 
+        label: "Applying compatibility boosting", 
+        description: "Optimizing tool combinations"
+      },
+      { 
+        label: "Validating with AI", 
+        description: "Final quality check and recommendations"
+      },
+    ];
+
     return (
       <div className="space-y-6">
         <MotionDiv
@@ -143,53 +199,55 @@ export function IntentCapture({
                     Analyzing Your Workflow
                   </h3>
                   <p className="text-sm text-slate-400">
-                    Our AI is understanding your requirements and finding the
-                    best tools...
+                    {stages[currentStep]?.description || "Processing your request..."}
                   </p>
                 </div>
 
                 <div className="w-full space-y-3 mt-4">
-                  <MotionDiv
-                    initial={{ opacity: 0, x: -10 }}
-                    animate={{ opacity: 1, x: 0 }}
-                    transition={{ delay: 0.2 }}
-                    className="flex items-center text-sm text-slate-300"
-                  >
-                    <Loader2 className="w-4 h-4 mr-2 text-purple-400 animate-spin" />
-                    Understanding workflow intent
-                  </MotionDiv>
-                  <MotionDiv
-                    initial={{ opacity: 0, x: -10 }}
-                    animate={{ opacity: 1, x: 0 }}
-                    transition={{ delay: 0.4 }}
-                    className="flex items-center text-sm text-slate-400"
-                  >
-                    <div className="w-4 h-4 mr-2 rounded-full border-2 border-slate-600" />
-                    Identifying required servers
-                  </MotionDiv>
-                  <MotionDiv
-                    initial={{ opacity: 0, x: -10 }}
-                    animate={{ opacity: 1, x: 0 }}
-                    transition={{ delay: 0.6 }}
-                    className="flex items-center text-sm text-slate-400"
-                  >
-                    <div className="w-4 h-4 mr-2 rounded-full border-2 border-slate-600" />
-                    Selecting optimal tools
-                  </MotionDiv>
-                  <MotionDiv
-                    initial={{ opacity: 0, x: -10 }}
-                    animate={{ opacity: 1, x: 0 }}
-                    transition={{ delay: 0.8 }}
-                    className="flex items-center text-sm text-slate-400"
-                  >
-                    <div className="w-4 h-4 mr-2 rounded-full border-2 border-slate-600" />
-                    Generating workflow steps
-                  </MotionDiv>
+                  {stages.map((stage, index) => {
+                    const isActive = index === currentStep;
+                    const isCompleted = index < currentStep;
+                    
+                    return (
+                      <MotionDiv
+                        key={index}
+                        initial={{ opacity: 0, x: -10 }}
+                        animate={{ opacity: 1, x: 0 }}
+                        transition={{ delay: 0.1 * index }}
+                        className={`flex items-center text-sm ${
+                          isActive 
+                            ? "text-purple-300 font-medium" 
+                            : isCompleted 
+                            ? "text-green-400" 
+                            : "text-slate-500"
+                        }`}
+                      >
+                        {isActive && (
+                          <Loader2 className="w-4 h-4 mr-2 text-purple-400 animate-spin flex-shrink-0" />
+                        )}
+                        {isCompleted && (
+                          <svg 
+                            className="w-4 h-4 mr-2 text-green-400 flex-shrink-0" 
+                            fill="none" 
+                            strokeWidth="2" 
+                            stroke="currentColor" 
+                            viewBox="0 0 24 24"
+                          >
+                            <path strokeLinecap="round" strokeLinejoin="round" d="M5 13l4 4L19 7" />
+                          </svg>
+                        )}
+                        {!isActive && !isCompleted && (
+                          <div className="w-4 h-4 mr-2 rounded-full border-2 border-slate-600 flex-shrink-0" />
+                        )}
+                        <span className="line-clamp-1">{stage.label}</span>
+                      </MotionDiv>
+                    );
+                  })}
                 </div>
 
                 <div className="flex items-center gap-2 text-xs text-slate-500 mt-4">
                   <Clock className="w-3 h-3" />
-                  <span>This usually takes 5-10 seconds</span>
+                  <span>Stage {currentStep + 1} of {stages.length} • Usually takes 8-12 seconds</span>
                 </div>
               </div>
             </CardContent>
