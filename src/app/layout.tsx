@@ -9,6 +9,7 @@ import { GlobalLoadingIndicator } from "@/components/GlobalLoadingIndicator";
 import { FeedbackButton } from "@/components/FeedbackButton";
 import { ErrorBoundary } from "@/components/ErrorBoundary";
 import { Toaster } from "sonner";
+import { Toaster as ToasterUI } from "@/components/ui/toaster";
 import NextAuthSessionProvider from "@/components/SessionProvider";
 import { auth } from "@/auth";
 import { SpeedInsights } from "@vercel/speed-insights/next";
@@ -85,6 +86,7 @@ export default async function RootLayout({
             </ErrorBoundary>
             <FeedbackButton />
           </div>
+          <ToasterUI />
           <Toaster />
           {/* Only load Vercel analytics in production */}
           {process.env.NODE_ENV === "production" && (

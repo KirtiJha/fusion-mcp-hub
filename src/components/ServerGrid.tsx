@@ -46,6 +46,7 @@ export function ServerGrid({ initialServers, initialSession }: ServerGridProps) 
     customServers,
     isLoading: customLoading,
     error: customError,
+    refetch: refetchCustomServers,
   } = useCustomServers({ workspaceId: currentWorkspace?.id });
 
   // Wait for component to mount before showing overlay
@@ -334,6 +335,7 @@ export function ServerGrid({ initialServers, initialSession }: ServerGridProps) 
                               server={server}
                               index={index}
                               onCardClick={handleCustomServerClick}
+                              onDelete={refetchCustomServers}
                             />
                           ))}
                         </div>

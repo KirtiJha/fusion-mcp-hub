@@ -181,7 +181,7 @@ export function Navigation() {
           {/* Desktop Navigation */}
           <div className="hidden md:flex items-center space-x-3 flex-1 justify-end">
             {/* Main Nav Links */}
-            <div className="flex items-center space-x-1">
+            <div className="flex items-center space-x-1 ml-6">
               {navLinks.map((link) =>
                 link.show ? (
                   <Link key={link.href} href={link.href}>

@@ -10,7 +10,17 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog";
-import { Download, Copy, ExternalLink, Layers, Zap } from "lucide-react";
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+} from "@/components/ui/alert-dialog";
+import { Download, Copy, ExternalLink, Layers, Zap, Trash2 } from "lucide-react";
 import { MotionDiv } from "@/lib/motion";
 import { CopyToWorkspaceDialog } from "@/components/workspace";
 import { useWorkspaceContext } from "@/contexts/WorkspaceContext";
@@ -20,6 +30,7 @@ import {
   TooltipProvider,
   TooltipTrigger,
 } from "@/components/ui/tooltip";
+import { useToast } from "@/hooks/use-toast";
 
 interface CustomServer {
   _id?: string;
@@ -63,17 +74,22 @@ interface CustomServerCardProps {
   server: CustomServer;
   index: number;
   onCardClick: (serverId: string) => void;
+  onDelete?: () => void;
 }
 
 export function CustomServerCard({
   server,
   index,
   onCardClick,
+  onDelete,
 }: CustomServerCardProps) {
   const [showSourceServersModal, setShowSourceServersModal] = useState(false);
   const [showToolsModal, setShowToolsModal] = useState(false);
   const [showCopyDialog, setShowCopyDialog] = useState(false);
+  const [showDeleteDialog, setShowDeleteDialog] = useState(false);
+  const [isDeleting, setIsDeleting] = useState(false);
   const { currentWorkspace } = useWorkspaceContext();
+  const { toast } = useToast();
 
   const totalTools =
     server.selectedServers?.reduce((total, s) => total + s.tools.length, 0) ||
@@ -103,6 +119,45 @@ export function CustomServerCard({
   const handleToolsClick = (e: React.MouseEvent) => {
     e.stopPropagation();
     setShowToolsModal(true);
+  };
+
+  const handleDelete = (e: React.MouseEvent) => {
+    e.stopPropagation();
+    setShowDeleteDialog(true);
+  };
+
+  const confirmDelete = async () => {
+    setIsDeleting(true);
+    try {
+      const response = await fetch(`/api/custom-servers/${server.id}`, {
+        method: "DELETE",
+      });
+
+      if (!response.ok) {
+        throw new Error("Failed to delete server");
+      }
+
+      toast({
+        title: "Server Deleted",
+        description: `${server.name} has been successfully deleted.`,
+      });
+
+      // Call the onDelete callback to refresh the list
+      if (onDelete) {
+        onDelete();
+      }
+    } catch (error) {
+      console.error("Error deleting server:", error);
+      toast({
+        title: "Delete Failed",
+        description:
+          error instanceof Error ? error.message : "Failed to delete server",
+        variant: "destructive",
+      });
+    } finally {
+      setIsDeleting(false);
+      setShowDeleteDialog(false);
+    }
   };
 
   const handleCloseSourceServersModal = (open: boolean) => {
@@ -182,6 +237,25 @@ export function CustomServerCard({
                   className="bg-slate-900 border-slate-600 text-white"
                 >
                   <p className="text-xs font-medium">View Details</p>
+                </TooltipContent>
+              </Tooltip>
+
+              <Tooltip>
+                <TooltipTrigger asChild>
+                  <Button
+                    size="icon"
+                    variant="ghost"
+                    onClick={handleDelete}
+                    className="h-7 w-7 hover:bg-red-600/90 hover:text-white transition-all"
+                  >
+                    <Trash2 className="h-3.5 w-3.5" />
+                  </Button>
+                </TooltipTrigger>
+                <TooltipContent
+                  side="top"
+                  className="bg-slate-900 border-slate-600 text-white"
+                >
+                  <p className="text-xs font-medium">Delete Server</p>
                 </TooltipContent>
               </Tooltip>
             </div>
@@ -381,6 +455,30 @@ export function CustomServerCard({
           </div>
         </DialogContent>
       </Dialog>
+
+      {/* Delete Confirmation Dialog */}
+      <AlertDialog open={showDeleteDialog} onOpenChange={setShowDeleteDialog}>
+        <AlertDialogContent className="bg-slate-800 border-slate-700">
+          <AlertDialogHeader>
+            <AlertDialogTitle className="text-white">Delete Server</AlertDialogTitle>
+            <AlertDialogDescription className="text-slate-300">
+              Are you sure you want to delete &ldquo;{server.name}&rdquo;? This action cannot be undone.
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel className="bg-slate-700 text-white hover:bg-slate-600 border-slate-600">
+              Cancel
+            </AlertDialogCancel>
+            <AlertDialogAction
+              onClick={confirmDelete}
+              disabled={isDeleting}
+              className="bg-red-600 hover:bg-red-700 text-white"
+            >
+              {isDeleting ? "Deleting..." : "Delete"}
+            </AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
     </>
   );
 }
