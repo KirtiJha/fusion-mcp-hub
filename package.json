@@ -117,5 +117,9 @@
     "tailwindcss": "^4",
     "tsx": "^4.20.5",
     "typescript": "^5"
+  },
+  "optionalDependencies": {
+    "lightningcss-linux-x64-gnu": "^1.28.3",
+    "lightningcss-linux-x64-musl": "^1.28.3"
   }
 }
