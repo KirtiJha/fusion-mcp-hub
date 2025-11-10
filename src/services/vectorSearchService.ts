@@ -1,6 +1,6 @@
 import * as lancedb from "@lancedb/lancedb";
 import { pipeline } from "@xenova/transformers";
-import { MCPServer } from "@/types/community";
+import { MCPServer, SetupStep, ServerAuthor } from "@/types/community";
 import path from "path";
 import fs from "fs/promises";
 
@@ -149,6 +149,10 @@ class VectorSearchService {
         } catch (error) {
           console.warn("[VectorSearch] Could not check/create FTS index:", error);
         }
+      } else {
+        console.log("[VectorSearch] Table does not exist - will need reindexing");
+        // Note: Auto-reindexing on cold start would be too slow for serverless
+        // Recommend using external vector DB (Pinecone/Qdrant) or persistent storage for production
       }
 
       this.isInitialized = true;
@@ -356,8 +360,21 @@ class VectorSearchService {
     await this.initialize();
 
     if (!this.serverTable) {
-      console.warn("[VectorSearch] Table not initialized, returning empty results");
-      return [];
+      console.log("[VectorSearch] Table not initialized - auto-indexing from database...");
+      // Auto-reindex on first request
+      try {
+        await this.autoReindexFromDatabase();
+        console.log("[VectorSearch] Auto-reindex complete");
+      } catch (error) {
+        console.error("[VectorSearch] Auto-reindex failed:", error);
+        return [];
+      }
+      
+      // Check again after reindex
+      if (!this.serverTable) {
+        console.error("[VectorSearch] Table still not available after reindex");
+        return [];
+      }
     }
 
     try {
@@ -366,8 +383,8 @@ class VectorSearchService {
       // Generate query embedding
       const queryVector = await this.generateEmbedding(query);
 
-      // Perform vector search
-      const results = await this.serverTable
+      // Perform vector search - at this point serverTable is guaranteed to be non-null
+      const results = await this.serverTable!
         .search(queryVector)
         .limit(limit)
         .toArray();
@@ -416,8 +433,21 @@ class VectorSearchService {
     await this.initialize();
 
     if (!this.serverTable) {
-      console.warn("[VectorSearch] Table not initialized, returning empty results");
-      return [];
+      console.log("[VectorSearch] Table not initialized - auto-indexing from database...");
+      // Auto-reindex on first request
+      try {
+        await this.autoReindexFromDatabase();
+        console.log("[VectorSearch] Auto-reindex complete");
+      } catch (error) {
+        console.error("[VectorSearch] Auto-reindex failed:", error);
+        return [];
+      }
+      
+      // Check again after reindex
+      if (!this.serverTable) {
+        console.error("[VectorSearch] Table still not available after reindex");
+        return [];
+      }
     }
 
     try {
@@ -430,7 +460,7 @@ class VectorSearchService {
       const fullTextQuery = keywords.length > 0 ? keywords.join(" ") : query;
 
       // Perform native hybrid search: full-text + vector + RRF reranking
-      const results = await this.serverTable
+      const results = await this.serverTable!
         .search(queryVector)
         .fullTextSearch(fullTextQuery)
         .limit(limit)
@@ -558,6 +588,64 @@ class VectorSearchService {
    */
   isReady(): boolean {
     return this.isInitialized && this.serverTable !== null;
+  }
+
+  /**
+   * Auto-reindex from MongoDB database on first request
+   */
+  private async autoReindexFromDatabase(): Promise<void> {
+    try {
+      console.log("[VectorSearch] Auto-reindexing from MongoDB...");
+      
+      // Dynamically import to avoid circular dependencies
+      const connectDB = (await import("@/lib/db/mongodb")).default;
+      const db = await connectDB();
+      
+      const servers = await db
+        .collection("mcp_servers")
+        .find({})
+        .toArray();
+
+      console.log(`[VectorSearch] Found ${servers.length} servers in MongoDB`);
+
+      if (servers.length === 0) {
+        console.warn("[VectorSearch] No servers found in database");
+        return;
+      }
+
+      // Index all servers (cast to MCPServer type with all required fields)
+      await this.indexServers(
+        servers.map((server: Record<string, unknown>) => ({
+          id: server.id as string,
+          name: server.name as string,
+          description: (server.description as string) || "",
+          category: (server.category as string) || "custom",
+          tools: (server.tools as Array<{ name: string; description?: string }>) || [],
+          features: (server.features as string[]) || [],
+          useCases: (server.useCases as string[]) || [],
+          setupInstructions: (server.setupInstructions as SetupStep[]) || [],
+          tags: (server.tags as string[]) || [],
+          version: (server.version as string) || "1.0.0",
+          language: (server.language as string) || "typescript",
+          icon: (server.icon as string) || "",
+          color: (server.color as string) || "#6366f1",
+          status: (server.status as "pending" | "approved" | "rejected" | "archived") || "approved",
+          submittedBy: (server.submittedBy as string) || "",
+          submittedAt: server.submittedAt ? new Date(server.submittedAt as string) : new Date(),
+          downloadCount: (server.downloadCount as number) || 0,
+          viewCount: (server.viewCount as number) || 0,
+          ratingAvg: (server.ratingAvg as number) || 0,
+          ratingCount: (server.ratingCount as number) || 0,
+          lastUpdated: server.lastUpdated ? new Date(server.lastUpdated as string) : new Date(),
+          author: (server.author as ServerAuthor) || { name: "" },
+        } as MCPServer))
+      );
+
+      console.log("[VectorSearch] Auto-reindex completed successfully");
+    } catch (error) {
+      console.error("[VectorSearch] Auto-reindex failed:", error);
+      throw error;
+    }
   }
 }
 
