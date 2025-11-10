@@ -196,13 +196,11 @@ export async function POST(request: NextRequest) {
 
     // Re-analyze to get fresh recommendations using AI
     const intent = await workflowAnalysisService.analyzeIntentWithAI(
-      description,
-      userId
+      description
     );
     let recommendations = await workflowAnalysisService.recommendTools(
       intent,
-      allServers,
-      userId
+      allServers
     );
 
     // Filter to only selected recommendations if provided
