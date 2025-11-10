@@ -83,6 +83,31 @@ const nextConfig: NextConfig = {
     optimizeCss: true,
   },
 
+  // Include only the Linux GNU binary for Vercel (x64) for specific routes
+  outputFileTracingIncludes: {
+    '/api/vector-search/**': ['node_modules/@lancedb/lancedb-linux-x64-gnu/**/*'],
+    '/api/vector-search': ['node_modules/@lancedb/lancedb-linux-x64-gnu/**/*'],
+    '/api/composition/workflow/analyze': ['node_modules/@lancedb/lancedb-linux-x64-gnu/**/*'],
+    '/api/composition/workflow/generate': ['node_modules/@lancedb/lancedb-linux-x64-gnu/**/*'],
+    '/api/workflow/analyze': ['node_modules/@lancedb/lancedb-linux-x64-gnu/**/*'],
+    '/api/custom-servers': ['node_modules/@lancedb/lancedb-linux-x64-gnu/**/*'],
+  },
+
+  // Exclude unused platform binaries to reduce bundle size
+  outputFileTracingExcludes: {
+    '/api/**': [
+      'node_modules/@lancedb/lancedb-linux-x64-musl',
+      'node_modules/@lancedb/lancedb-linux-arm64-musl',
+      'node_modules/@lancedb/lancedb-linux-arm64-gnu',
+      'node_modules/@lancedb/lancedb-darwin-x64',
+      'node_modules/@lancedb/lancedb-darwin-arm64',
+      'node_modules/@lancedb/lancedb-win32-x64-msvc',
+      'node_modules/@lancedb/vectordb-darwin-x64',
+      'node_modules/@lancedb/vectordb-darwin-arm64',
+      'node_modules/@lancedb/vectordb-win32-x64-msvc',
+    ],
+  },
+
   // Webpack optimizations
   webpack: (config, { isServer }) => {
     if (isServer) {
