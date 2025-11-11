@@ -8,6 +8,11 @@
 [![TypeScript](https://img.shields.io/badge/TypeScript-5.0-blue?style=for-the-badge&logo=typescript)](https://www.typescriptlang.org/)
 [![Next.js](https://img.shields.io/badge/Next.js-15-black?style=for-the-badge&logo=next.js)](https://nextjs.org/)
 
+**Companion Tools:**
+
+[![NPM - CLI](https://img.shields.io/badge/NPM-fusion--mcp--cli-CB3837?style=for-the-badge&logo=npm)](https://www.npmjs.com/package/fusion-mcp-cli)
+[![NPM - Proxy](https://img.shields.io/badge/NPM-fusion--mcp--proxy-CB3837?style=for-the-badge&logo=npm)](https://www.npmjs.com/package/fusion-mcp-proxy)
+
 </div>
 
 ---
@@ -35,6 +40,70 @@ Need Jira issue tracking + GitHub PRs? Take 2 tools from Atlassian, 2 from GitHu
 Want AI recommendations? Describe your workflow in plain English—we'll suggest the perfect tool combo using semantic search and multi-factor scoring.
 
 **🚀 Try it live**: [fusion-mcp-hub.vercel.app](https://fusion-mcp-hub.vercel.app)
+
+---
+
+## 🛠️ Complete Toolchain
+
+Fusion MCP Hub is a **full ecosystem** for managing MCP servers:
+
+### 🌐 Web Hub (This Repository)
+The main platform for discovering, composing, and testing MCP servers.
+- Browse 300+ tools across 16+ servers
+- Create custom server compositions
+- Test with AI agents in real-time
+- Validate configurations before deployment
+
+### 📦 [Fusion MCP CLI](https://www.npmjs.com/package/fusion-mcp-cli)
+Command-line tool for installing and managing custom servers locally.
+
+```bash
+# Install globally
+npm install -g fusion-mcp-cli
+
+# Login to your workspace
+npx fusion-mcp-cli auth login -u https://fusion-mcp-hub.vercel.app
+
+# Pull a custom server from the hub
+npx fusion-mcp-cli server pull my-custom-server
+
+# Auto-configure Claude Desktop / Bob IDE / Copilot Chat
+npx fusion-mcp-cli config set --client claude
+
+# Install community servers from the hub
+npx fusion-mcp-cli server install github-server
+```
+
+**Key Features:**
+- 🔄 Pull/push custom servers to/from workspaces
+- ⚙️ Auto-configure Claude Desktop, Bob IDE, Copilot Chat
+- 📦 Install pre-built servers from the gallery
+- 🔧 Manage project-level and global configurations
+
+### 🔌 [Fusion MCP Proxy](https://www.npmjs.com/package/fusion-mcp-proxy)
+WebSocket proxy for testing local stdio MCP servers from the web playground.
+
+```bash
+# Install globally
+npm install -g fusion-mcp-proxy
+
+# Start proxy (auto-detects your mcp.json from Claude/Bob/Copilot)
+fmcp-proxy start
+
+# Or specify a custom config
+fmcp-proxy start --config ./my-mcp-config.json
+```
+
+**Key Features:**
+- 🌉 Bridge browser clients to local stdio servers
+- 🤖 Run AI agents with direct MCP server access (eliminates timing issues)
+- 🔍 Auto-detect mcp.json from Claude, Bob, or Copilot
+- 📡 Real-time streaming of agent execution
+
+**Use Cases:**
+- Test local stdio servers in the web playground
+- Run ReAct agents that need synchronous tool execution
+- Debug MCP servers during development
 
 ---
 
@@ -99,58 +168,17 @@ Organize your work by project or team:
 
 ---
 
-## 🛠️ Platform Components
+## 🚀 Getting Started
 
-### 1. Web Application (This Repository)
-The main hub interface built with Next.js 15, TypeScript, and Tailwind CSS.
+### Tech Stack
 
-**Tech Stack**:
+**Web Application:**
 - Next.js 15.5.6 with App Router
 - TypeScript 5
 - Tailwind CSS v4 with shadcn/ui
 - MongoDB for server metadata
 - LanceDB + Xenova Transformers for semantic search
 - LangChain + LangGraph for agent orchestration
-
-### 2. Fusion MCP CLI
-Command-line interface for managing servers from your terminal.
-
-**NPM Package**: [`fusion-mcp-cli`](https://www.npmjs.com/package/fusion-mcp-cli)
-
-**Features**:
-- Pull/push custom servers to/from workspaces
-- Auto-configure Claude Desktop, Bob IDE, and Copilot Chat
-- Install community servers from the hub
-- Manage project-level and global configurations
-
-**Quick Start**:
-```bash
-# No installation needed
-npx fusion-mcp-cli auth login -u https://fusion-mcp-hub.vercel.app
-npx fusion-mcp-cli server pull my-custom-server
-```
-
-### 3. Fusion MCP Proxy
-WebSocket proxy for testing local stdio MCP servers from the web playground.
-
-**NPM Package**: [`fusion-mcp-proxy`](https://www.npmjs.com/package/fusion-mcp-proxy)
-
-**Features**:
-- Bridge browser clients to local stdio servers
-- Run AI agents with direct MCP server access (eliminates timing issues)
-- Auto-detect mcp.json from Claude, Bob, or Copilot
-- Real-time streaming of agent execution
-
-**Quick Start**:
-```bash
-npm install -g fusion-mcp-proxy
-fmcp-proxy start
-# Use in playground with "Proxy Agent" mode
-```
-
----
-
-## 🚀 Getting Started
 
 ### Prerequisites
 
@@ -379,29 +407,6 @@ curl http://localhost:3000/api/vector-search
 
 - [Advanced Recommendation System](./ADVANCED_RECOMMENDATION_SYSTEM.md) - Deep dive into AI-powered recommendations
 - [Vercel Deployment Guide](./VERCEL_DEPLOYMENT.md) - Troubleshooting and optimization
-
----
-
-## 🗺️ Roadmap
-
-### Q1 2025
-- ✅ Smart Composition with hybrid search
-- ✅ Interactive Playground with proxy integration
-- ✅ Configuration validation
-- ✅ CLI and Proxy tools
-- ✅ Workspace management
-
-### Q2 2025
-- [ ] Explainable AI - show reasoning for recommendations
-- [ ] Feedback system - improve recommendations over time
-- [ ] Server templates - pre-built compositions
-- [ ] Marketplace - community-contributed servers
-
-### Q3 2025
-- [ ] Team collaboration features
-- [ ] Role-based access control
-- [ ] Server versioning and rollback
-- [ ] Enterprise deployment options
 
 ---
 
