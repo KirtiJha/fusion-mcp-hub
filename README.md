@@ -1,14 +1,40 @@
 # Fusion MCP Hub
 
-**The Universal Platform for Model Context Protocol (MCP) Server Management**
+<div align="center">
 
-Create lean, custom MCP servers by selecting only the tools you need from 300+ available tools across 16+ servers. **Solve the token bloat problem**: Stop flooding LLM context with 40+ unnecessary tools that increase costs and cause hallucinations.
+[![Live Demo](https://img.shields.io/badge/demo-live-brightgreen?style=for-the-badge)](https://fusion-mcp-hub.vercel.app)
+[![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg?style=for-the-badge)](./LICENSE)
+[![PRs Welcome](https://img.shields.io/badge/PRs-welcome-brightgreen.svg?style=for-the-badge)](./CONTRIBUTING.md)
+[![TypeScript](https://img.shields.io/badge/TypeScript-5.0-blue?style=for-the-badge&logo=typescript)](https://www.typescriptlang.org/)
+[![Next.js](https://img.shields.io/badge/Next.js-15-black?style=for-the-badge&logo=next.js)](https://nextjs.org/)
 
-Discover, test, compose, and deploy purpose-built MCP servers for your exact workflow—manually or with AI-powered recommendations. Seamlessly integrate with Claude Desktop, Bob IDE, Copilot Chat, and any MCP-compatible client.
+</div>
 
-🚀 **Live Instances**:
-- **Public**: [https://fusion-mcp-hub.vercel.app](https://fusion-mcp-hub.vercel.app)
-- **IBM Internal**: https://fusion-mcp-prod.isc-code-connect.dal.app.cirrus.ibm.com
+---
+
+## 🎯 The Problem
+
+You install an MCP server for GitHub. Great! But wait—it comes with **50+ tools**. You only need 3.
+
+Now your LLM's system prompt is bloated with 47 unnecessary tool descriptions. **Result?**
+- 💸 Higher API costs (tokens aren't free)
+- 🤯 More hallucinations (too many options confuse the model)
+- 🐌 Slower responses (processing overhead)
+- 😤 Worse accuracy (signal lost in noise)
+
+**Every. Single. Request.**
+
+## ✨ The Solution
+
+**Fusion MCP Hub** lets you build custom MCP servers with *only* the tools you actually need.
+
+Browse 300+ tools across 16+ servers. Click the ones you want. Download a lean, production-ready package. Done.
+
+Need Jira issue tracking + GitHub PRs? Take 2 tools from Atlassian, 2 from GitHub. **4 tools instead of 60+.** Your LLM will thank you.
+
+Want AI recommendations? Describe your workflow in plain English—we'll suggest the perfect tool combo using semantic search and multi-factor scoring.
+
+**🚀 Try it live**: [fusion-mcp-hub.vercel.app](https://fusion-mcp-hub.vercel.app)
 
 ---
 
@@ -381,31 +407,59 @@ curl http://localhost:3000/api/vector-search
 
 ## 🤝 Contributing
 
-We welcome contributions! Please see our contributing guidelines before submitting PRs.
+We welcome contributions! Whether you're fixing bugs, adding features, or improving documentation, your help is appreciated.
 
-### Code Style
+Please read our [Contributing Guide](CONTRIBUTING.md) to get started.
 
-- TypeScript with strict mode
-- Prettier with 2-space indents
-- ESLint with Next.js rules
-- Functional components with hooks
+### Quick Start
+1. Fork the repository
+2. Create a feature branch: `git checkout -b feature/amazing-feature`
+3. Make your changes and commit: `git commit -m 'feat: add amazing feature'`
+4. Push to your fork: `git push origin feature/amazing-feature`
+5. Open a Pull Request
+
+### Development Guidelines
+- Follow TypeScript and React best practices
+- Write meaningful commit messages ([Conventional Commits](https://www.conventionalcommits.org/))
+- Add tests for new features
+- Update documentation as needed
 
 ---
 
-## 📝 License
+## 📄 License
 
-This project is licensed under the MIT License.
+This project is licensed under the MIT License - see the [LICENSE](LICENSE) file for details.
+
+---
+
+## 📜 Code of Conduct
+
+We are committed to providing a welcoming and inclusive experience for everyone. Please read our [Code of Conduct](CODE_OF_CONDUCT.md).
 
 ---
 
 ## 🙏 Acknowledgments
 
-- **Anthropic** for the Model Context Protocol specification
-- **LangChain** and **LangGraph** for agent orchestration
-- **Vercel** for hosting platform
-- **MongoDB** for database services
-- The open-source community for MCP server implementations
+- Built with [Next.js](https://nextjs.org/), [TypeScript](https://www.typescriptlang.org/), and [Tailwind CSS](https://tailwindcss.com/)
+- UI components from [shadcn/ui](https://ui.shadcn.com/)
+- Vector search powered by [LanceDB](https://lancedb.com/) and [Xenova Transformers](https://huggingface.co/docs/transformers.js)
+- Agent orchestration with [LangChain](https://js.langchain.com/) and [LangGraph](https://langchain-ai.github.io/langgraphjs/)
+- Inspired by the amazing [Model Context Protocol](https://modelcontextprotocol.io/) community
 
 ---
 
-**Built with ❤️ by the Fusion MCP Team**
+## 💬 Community & Support
+
+- 🐛 **Bug Reports**: [Open an issue](https://github.com/KirtiJha/fusion-mcp-hub/issues)
+- 💡 **Feature Requests**: [Start a discussion](https://github.com/KirtiJha/fusion-mcp-hub/discussions)
+- 📧 **Contact**: Open an issue for any questions
+
+---
+
+<div align="center">
+
+**Built with ❤️ by the MCP community**
+
+[⭐ Star on GitHub](https://github.com/KirtiJha/fusion-mcp-hub) · [🚀 Try Live Demo](https://fusion-mcp-hub.vercel.app) · [📖 Read the Docs](https://github.com/KirtiJha/fusion-mcp-hub#readme)
+
+</div>
