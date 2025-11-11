@@ -278,7 +278,7 @@ export function Hero({ servers = [], isLoading = false }: HeroProps) {
                               1. Start Bridge
                             </div>
                             <code className="block bg-black/30 p-2 rounded text-gray-300 mt-1">
-                              node mcp-bridge-admin.js
+                              node bridges/mcp-bridge-admin.js
                             </code>
                             <div className="text-gray-400 mt-1">
                               Bridge server on WebSocket ports
