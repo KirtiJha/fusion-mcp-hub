@@ -2,7 +2,9 @@
 
 **The Universal Platform for Model Context Protocol (MCP) Server Management**
 
-A comprehensive web-based platform for discovering, managing, testing, and deploying MCP servers. Create custom server compositions with AI-powered recommendations, validate configurations, test tools in an interactive playground, and seamlessly integrate with AI development environments.
+Create lean, custom MCP servers by selecting only the tools you need from 300+ available tools across 16+ servers. **Solve the token bloat problem**: Stop flooding LLM context with 40+ unnecessary tools that increase costs and cause hallucinations.
+
+Discover, test, compose, and deploy purpose-built MCP servers for your exact workflow—manually or with AI-powered recommendations. Seamlessly integrate with Claude Desktop, Bob IDE, Copilot Chat, and any MCP-compatible client.
 
 🚀 **Live Instances**:
 - **Public**: [https://fusion-mcp-hub.vercel.app](https://fusion-mcp-hub.vercel.app)
@@ -12,13 +14,30 @@ A comprehensive web-based platform for discovering, managing, testing, and deplo
 
 ## 🌟 Key Features
 
-### 🎨 Smart Composition Studio
-Create custom MCP servers with AI-powered tool recommendations:
+### 🔧 Custom Server Composition
+**Solve the Token Bloat Problem**: Create lean, purpose-built MCP servers with only the tools you need.
+
+**The Problem**: Full MCP servers expose 20-50+ tools, flooding LLM context with unnecessary information. This increases costs, causes hallucinations, and reduces accuracy.
+
+**The Solution**: Compose custom servers by selecting specific tools from multiple servers:
+- **Manual Selection**: Browse 300+ tools across 16+ servers and cherry-pick exactly what you need
+- **AI-Powered Recommendations**: Describe your workflow in plain English, get intelligent tool suggestions
+- **Visual Workflow Builder**: See server dependencies and tool relationships organized by source
+- **One-Click Download**: Export as a complete, production-ready NPM package
+- **CLI Integration**: Install and configure custom servers directly via `fusion-mcp-cli`
+
+**Example**: Need Jira + GitHub? Don't load 40+ tools from both servers. Compose a custom server with just:
+- `jira_get_issue`, `jira_search_issues` (2 tools from Atlassian server)
+- `github_create_pull_request`, `github_list_commits` (2 tools from GitHub server)
+
+Result: **4 focused tools** instead of 40+ unnecessary ones = lower costs, better accuracy.
+
+### 🎨 Smart Composition (AI-Powered Mode)
+Accelerate custom server creation with intelligent recommendations:
 - **Natural Language Intent**: Describe your workflow in plain English
 - **Hybrid Search**: Vector embeddings + keyword matching for intelligent tool discovery
 - **Multi-Factor Scoring**: Intent alignment, pattern matching, and semantic similarity
-- **Visual Workflow Builder**: See server dependencies and tool relationships organized by server
-- **One-Click Download**: Get complete, production-ready server packages
+- **Confidence Scores**: See reasoning behind each recommendation with transparency
 
 ### 🎮 Interactive Playground
 Test MCP servers and AI agents in real-time:
@@ -162,7 +181,27 @@ fmcp-proxy start
 
 ## 💡 Core Features
 
-### Smart Composition Workflow
+### Custom Server Creation
+
+**Manual Composition Workflow**:
+
+1. **Browse the Server Gallery**:
+   - Explore 16+ MCP servers across different categories
+   - Filter by Development, Business, Data, AI, and more
+   - View detailed tool documentation for each server
+
+2. **Select Tools**:
+   - Click individual tools from multiple servers
+   - Build your custom tool collection
+   - See real-time preview of selected tools organized by source server
+
+3. **Download & Deploy**:
+   - Export as production-ready NPM package
+   - Install locally: `npm install ./my-custom-server.tgz`
+   - Configure with: `npx fusion-mcp-cli server install my-custom-server`
+   - Use in Claude Desktop, Bob IDE, or any MCP client
+
+**Smart Composition Workflow (AI-Powered)**:
 
 1. **Describe Your Intent**:
    ```
